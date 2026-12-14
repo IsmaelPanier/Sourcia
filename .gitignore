@@ -1,9 +1,63 @@
+# Secrets et configuration privée
 .env
 .env.*
 !.env.example
 *.pem
 *.key
+/auth.json
+
+# Dépendances
 /vendor/
 /node_modules/
+
+# Stockage applicatif
 /storage/uploads/
 /storage/logs/
+/storage/pail
+/public/storage
+
+# Fichiers générés (build, SSR, Wayfinder)
+/public/build
+/public/hot
+/public/fonts-manifest.dev.json
+/bootstrap/ssr
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder
+
+# Tests
+/.phpunit.cache
+.phpunit.result.cache
+
+# Logs npm / yarn
+npm-debug.log
+yarn-error.log
+
+# Éditeurs et environnements locaux
+.DS_Store
+.phpactor.json
+Homestead.json
+Homestead.yaml
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+
+# Assistants IA
+/.agents
+/.amp
+/.claude
+/.codex
+/.cursor
+/.factory
+/.grok
+/.junie
+/.kiro
+/.pi
+/.mcp.json
+/AGENTS.md
+/CLAUDE.md
+/boost.json
+/opencode.json
+/opencode.jsonc
