@@ -4,13 +4,13 @@ Projet Web 2A — EPITA. Chaque utilisateur pose des questions sur ses documents
 
 ## Équipe et relecture
 
-Répartition proposée, à confirmer en équipe. Chacun utilise son propre compte GitHub.
+Les contributions détaillées et le circuit de relecture restent à confirmer en équipe. Chacun utilise son propre compte GitHub.
 
 | Membre | Responsabilité | Contribution IA | Relit le travail de |
 | --- | --- | --- | --- |
-| Ismael Panier (@IsmaelPanier) | Backend, API, SQL, isolation des comptes | Filtrage par propriétaire et recherche | Ryme |
-| Hans Hookoom (@HansHookoom) | Frontend, connexion et documents | Découpage et vectorisation | Ismael |
-| Ryme Lehna (@Rymuu) | Frontend, conversation et références | Génération et contrôle des sources | Hans |
+| Ismael Panier (@IsmaelPanier) | Intelligence artificielle (RAG) | Vectorisation, recherche des passages et génération des réponses sourcées | Ryme |
+| Hans Hookoom (@HansHookoom) | Backend, API, SQL et authentification | Isolation des documents par propriétaire avant la recherche | Ismael |
+| Ryme Lehna (@Rymuu) | Frontend, connexion, documents et conversation | Affichage des réponses et des références | Hans |
 
 ## Production et accès
 
