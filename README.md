@@ -1,0 +1,42 @@
+# Sourcia · Assistant documentaire
+
+Projet Web 2A — EPITA. Chaque utilisateur pose des questions sur ses documents et peut vérifier les passages utilisés dans la réponse.
+
+## Équipe et relecture
+
+Répartition proposée, à confirmer en équipe. Chacun utilise son propre compte GitHub.
+
+| Membre | Responsabilité | Contribution IA | Relit le travail de |
+| --- | --- | --- | --- |
+| Ismael Panier (@IsmaelPanier) | Backend, API, SQL, isolation des comptes | Filtrage par propriétaire et recherche | Ryme |
+| Hans Hookoom (@HansHookoom) | Frontend, connexion et documents | Découpage et vectorisation | Ismael |
+| Ryme Lehna (@Rymuu) | Frontend, conversation et références | Génération et contrôle des sources | Hans |
+
+## Production et accès
+
+- Dépôt commun privé [IsmaelPanier/Sourcia](https://github.com/IsmaelPanier/Sourcia), branche principale `main`.
+- Adresse HTTPS du VPS de démonstration **à renseigner avant le développement**.
+- Déploiement proposé à Ismael, avec Hans en relais. Chacun doit pouvoir remettre en ligne la même révision avec son propre accès.
+- [ ] Confirmer que le trinôme et le professeur peuvent ouvrir le dépôt et son historique.
+- [ ] Transmettre au professeur le lien GitHub, l’adresse HTTPS et la répartition confirmée avant de coder.
+- [ ] Tester le relais sur le VPS. Le second opérateur redéploie la version validée puis vérifie le parcours ci-dessous et consigne le SHA et le résultat.
+
+## Premier test commun
+
+1. Créer deux comptes de test distincts, Alice et Bruno.
+2. Alice dépose `procedure.txt` contenant « Le justificatif doit être envoyé dans les 30 jours suivant la dépense. »
+3. Alice demande « Quel est le délai pour envoyer mon justificatif ? ». Attendre « 30 jours » avec une référence vérifiable à `procedure.txt` et au passage 1.
+4. Bruno pose la même question sans avoir déposé de document. Attendre une indication de sources insuffisantes, sans extrait, nom de fichier ou lien appartenant à Alice.
+5. Le relecteur note dans la pull request la révision, le résultat observé et la preuve qu’il expliquera en soutenance.
+
+## Premier jalon · H0 à H1
+
+- Web — lancer le site en HTTPS et préparer les deux comptes.
+- Données — fixer le schéma SQL, vectoriser le passage et vérifier la dimension du vecteur.
+- IA — interroger le modèle sur ce passage connu et vérifier la réponse sourcée. Garder la clé côté serveur dans un fichier `.env` exclu de Git.
+
+Format proposé pour un passage interne : `{"owner_id":1,"document_id":42,"source":"procedure.txt","passage":1,"text":"…"}`. Le serveur déduit le propriétaire de la session et filtre avant le classement. La réponse expose `answer` et `sources`, chaque source identifiant le document et le passage.
+
+## Du changement à la production
+
+Créer une branche par tâche, ouvrir une pull request vers `main` puis attendre les contrôles et la relecture d’un autre membre. Celui-ci teste aussi le code généré par IA. Déployer uniquement la révision validée après fusion. Ne jamais déposer de clé, mot de passe ou document privé dans Git.
