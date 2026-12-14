@@ -2,7 +2,7 @@
 set -euo pipefail
 test -s README.md
 git check-ignore -q --no-index .env
-if [[ -n "$(git ls-files -- '*.pem' '*.key' '.env' '*/.env' '.env.*' '*/.env.*' ':!**/.env.example')" ]]; then
+if [[ -n "$(git ls-files -- '*.pem' '*.key' '.env' '*/.env' '.env.*' '*/.env.*' ':!.env.example' ':!**/.env.example')" ]]; then
   echo "Fichier de configuration privé ou clé suivi dans Git."
   exit 1
 fi
