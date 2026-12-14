@@ -40,3 +40,51 @@ Format proposé pour un passage interne : `{"owner_id":1,"document_id":42,"sourc
 ## Du changement à la production
 
 Créer une branche par tâche, ouvrir une pull request vers `main` puis attendre les contrôles et la relecture d’un autre membre. Celui-ci teste aussi le code généré par IA. Déployer uniquement la révision validée après fusion. Ne jamais déposer de clé, mot de passe ou document privé dans Git.
+
+## Lancer le projet en local
+
+Prérequis : Docker et Docker Compose. PHP et Node ne sont pas nécessaires sur la machine, tout tourne dans les conteneurs.
+
+### Première installation
+
+```bash
+git clone git@github.com:IsmaelPanier/Sourcia.git
+cd Sourcia
+cp .env.example .env
+docker compose up -d --build
+docker compose exec -u app app composer install
+docker compose exec -u app app php artisan key:generate
+docker compose exec -u app app php artisan migrate
+docker compose exec -u app app npm ci
+```
+
+Si `id -u` ne renvoie pas `1000`, lancer `export UID; export GID=$(id -g)` avant `docker compose up -d --build`, pour que les fichiers créés dans les conteneurs vous appartiennent.
+
+### Au quotidien
+
+```bash
+docker compose up -d                              # démarre app, db et mailpit
+docker compose exec -u app app npm run dev        # Vite, à laisser ouvert dans un terminal
+docker compose stop                               # arrête tout, la base est conservée
+```
+
+Toujours lancer les commandes PHP, Composer et npm dans le conteneur, avec `-u app` :
+`docker compose exec -u app app <commande>`.
+
+### Adresses
+
+| Service | Adresse |
+| --- | --- |
+| Site | http://localhost:8000 |
+| Mails de dev (Mailpit) | http://localhost:8025 |
+| MariaDB (outil SQL) | `127.0.0.1:3307`, base `sourcia`, utilisateur `sourcia`, mot de passe `sourcia` |
+
+### Tests
+
+```bash
+bash ci/test.sh
+```
+
+Arrêter Vite avant : le script réinstalle `node_modules/`. Il lance Pint, PHPStan et les tests, comme la CI.
+
+Ne jamais utiliser `docker compose down -v` : l'option `-v` supprime la base de données.
