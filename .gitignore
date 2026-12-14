@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/vendor/
+/node_modules/
+/storage/uploads/
+/storage/logs/
