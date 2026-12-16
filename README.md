@@ -45,31 +45,27 @@ Créer une branche par tâche, ouvrir une pull request vers `main` puis attendre
 
 Prérequis : Docker et Docker Compose. PHP et Node ne sont pas nécessaires sur la machine, tout tourne dans les conteneurs.
 
-### Première installation
+### Installation et mise à jour
 
 ```bash
 git clone git@github.com:IsmaelPanier/Sourcia.git
 cd Sourcia
-cp .env.example .env
-docker compose up -d --build
-docker compose exec -u app app composer install
-docker compose exec -u app app php artisan key:generate
-docker compose exec -u app app php artisan migrate
-docker compose exec -u app app npm ci
+./setup.sh
 ```
 
-Si `id -u` ne renvoie pas `1000`, lancer `export UID; export GID=$(id -g)` avant `docker compose up -d --build`, pour que les fichiers créés dans les conteneurs vous appartiennent.
+Le script se relance sans risque, par exemple après un `git pull` : il ne supprime rien et ne remplace jamais un `.env` existant. Il vérifie Docker, crée le `.env` s'il manque, construit l'image avec votre UID, attend que la base soit prête, installe les dépendances, génère la clé si elle manque et applique les nouvelles migrations.
 
 ### Au quotidien
 
 ```bash
-docker compose up -d                              # démarre app, db et mailpit
-docker compose exec -u app app npm run dev        # Vite, à laisser ouvert dans un terminal
-docker compose stop                               # arrête tout, la base est conservée
+docker compose up -d      # démarre web, db et mailpit
+./run npm run dev         # Vite, à laisser ouvert dans un terminal
+docker compose stop       # arrête tout, la base est conservée
 ```
 
-Toujours lancer les commandes PHP, Composer et npm dans le conteneur, avec `-u app` :
-`docker compose exec -u app app <commande>`.
+Toute commande PHP, Composer, npm ou Artisan passe par `./run`, qui l'exécute dans le conteneur `web` avec le bon utilisateur. Exemples : `./run php artisan migrate`, `./run composer require <paquet>`, `./run npm install <paquet>`.
+
+Après une modification du Dockerfile, relancer `./setup.sh` pour reconstruire l'image avec le bon UID.
 
 ### Adresses
 

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Lance une commande dans le conteneur "web", avec l'utilisateur "app".
+# Exemples : ./run npm run dev | ./run php artisan migrate | ./run composer install
+set -euo pipefail
+cd "$(dirname "$0")"
+
+if [[ $# -eq 0 ]]; then
+  echo "Usage : ./run <commande>   (exemple : ./run php artisan migrate)" >&2
+  exit 1
+fi
+
+# Terminal interactif si possible (couleurs, Ctrl+C), sinon mode script (-T)
+tty_flag=()
+[[ -t 0 && -t 1 ]] || tty_flag=(-T)
+
+exec docker compose exec "${tty_flag[@]}" -u app web "$@"
