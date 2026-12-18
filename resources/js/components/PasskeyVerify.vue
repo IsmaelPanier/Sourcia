@@ -3,9 +3,9 @@ import type { UrlMethodPair } from '@inertiajs/core';
 import { router } from '@inertiajs/vue3';
 import { usePasskeyVerify } from '@laravel/passkeys/vue';
 import { KeyRound } from '@lucide/vue';
+import { computed } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
 
 type Props = {
@@ -33,6 +33,13 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
         router.visit(response.redirect ?? '/dashboard');
     },
 });
+
+// La bibliothèque renvoie ses erreurs en anglais : on affiche un message français, sans détail technique.
+const messageErreur = computed(() =>
+    error.value
+        ? 'La connexion avec une clé d’accès n’a pas abouti. Réessayez, ou utilisez votre email.'
+        : undefined,
+);
 </script>
 
 <template>
@@ -41,7 +48,7 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
             <Button
                 type="button"
                 variant="outline"
-                class="w-full"
+                class="h-11 w-full bg-white text-[15px]"
                 @click="verify"
                 :disabled="isLoading"
             >
@@ -49,25 +56,21 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
                 <KeyRound v-else class="h-4 w-4" />
                 {{
                     isLoading
-                        ? (props.loadingLabel ?? 'Authenticating...')
-                        : (props.label ?? 'Sign in with a passkey')
+                        ? (props.loadingLabel ?? 'Vérification…')
+                        : (props.label ?? 'Se connecter avec une clé d’accès')
                 }}
             </Button>
 
-            <div v-if="error" class="text-center">
-                <InputError :message="error" />
+            <div v-if="messageErreur" class="text-center">
+                <InputError :message="messageErreur" />
             </div>
         </div>
 
-        <div class="relative my-6">
-            <div class="absolute inset-0 flex items-center">
-                <Separator class="w-full" />
-            </div>
-            <div class="relative flex justify-center text-xs uppercase">
-                <span class="bg-background px-2 text-muted-foreground">
-                    {{ props.separator ?? 'Or continue with email' }}
-                </span>
-            </div>
+        <!-- Séparateur : un trait de chaque côté du texte, sans fond -->
+        <div class="my-6 flex items-center gap-3 text-sm text-muted-foreground">
+            <span class="h-px flex-1 bg-input" aria-hidden="true"></span>
+            {{ props.separator ?? 'ou' }}
+            <span class="h-px flex-1 bg-input" aria-hidden="true"></span>
         </div>
     </div>
 </template>
