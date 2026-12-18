@@ -84,3 +84,7 @@ bash ci/test.sh
 Arrêter Vite avant : le script réinstalle `node_modules/`. Il lance Pint, PHPStan et les tests, comme la CI.
 
 Ne jamais utiliser `docker compose down -v` : l'option `-v` supprime la base de données.
+
+### Comptes de test
+
+`./setup.sh` crée deux comptes déjà vérifiés, pour le premier test commun : `alice@sourcia.test` et `bruno@sourcia.test`, mot de passe `password`. Pour le développement uniquement : jamais sur le VPS de production avec ce mot de passe.
