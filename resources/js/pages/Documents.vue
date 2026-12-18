@@ -10,14 +10,17 @@ import {
     Upload,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import { toast } from 'vue-sonner';
+import DepotDialog from '@/components/DepotDialog.vue';
 
 type Etat = 'pret' | 'analyse' | 'erreur';
+type Format = 'PDF' | 'DOCX' | 'TXT';
 
 type DocumentDemo = {
     id: number;
     titre: string;
     description: string;
-    format: 'PDF' | 'DOCX' | 'TXT';
+    format: Format;
     ajouteLe: string;
     mois: string;
     etat: Etat;
@@ -25,12 +28,12 @@ type DocumentDemo = {
 };
 
 // Données de démo, à remplacer par celles envoyées par le contrôleur.
-const documents: DocumentDemo[] = [
+const documents = ref<DocumentDemo[]>([
     { id: 1, titre: 'Procédure de remboursement', description: 'Notes de frais et justificatifs', format: 'TXT', ajouteLe: '16 déc. 2026', mois: '2026-12', etat: 'pret' },
     { id: 2, titre: 'Modèle de contrat de travail', description: 'Contrat type CDI', format: 'PDF', ajouteLe: '15 déc. 2026', mois: '2026-12', etat: 'pret' },
     { id: 3, titre: 'Règlement intérieur', description: 'Version en vigueur', format: 'DOCX', ajouteLe: '12 déc. 2026', mois: '2026-12', etat: 'analyse' },
     { id: 4, titre: 'Facture fournisseur', description: '', format: 'PDF', ajouteLe: '28 nov. 2026', mois: '2026-11', etat: 'erreur', erreur: 'Aucun texte trouvé : ce PDF est peut-être scanné.' },
-];
+]);
 const questionsRestantes = 12;
 
 const etats: Record<Etat, { libelle: string; badge: string; point: string }> = {
@@ -45,12 +48,12 @@ const filtreEtat = ref<'' | Etat>('');
 const filtreFormat = ref('');
 const filtreDate = ref('');
 
-const moisDisponibles = [...new Set(documents.map((d) => d.mois))];
+const moisDisponibles = computed(() => [...new Set(documents.value.map((d) => d.mois))]);
 const nomMois = (mois: string) =>
     new Date(`${mois}-01`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
 const documentsFiltres = computed(() =>
-    documents.filter(
+    documents.value.filter(
         (d) =>
             d.titre.toLowerCase().includes(recherche.value.trim().toLowerCase()) &&
             (filtreEtat.value === '' || d.etat === filtreEtat.value) &&
@@ -83,10 +86,42 @@ const filtres = computed(() => [
         modele: filtreDate,
         options: [
             { valeur: '', libelle: 'Toutes' },
-            ...moisDisponibles.map((m) => ({ valeur: m, libelle: nomMois(m) })),
+            ...moisDisponibles.value.map((m) => ({ valeur: m, libelle: nomMois(m) })),
         ],
     },
 ]);
+
+// Fenêtre de dépôt
+const depotOuvert = ref(false);
+const fichierDepose = ref<File | null>(null);
+const survolZone = ref(false);
+
+function ouvrirDepot(fichier: File | null = null) {
+    fichierDepose.value = fichier;
+    depotOuvert.value = true;
+}
+
+function deposerSurZone(e: DragEvent) {
+    survolZone.value = false;
+    ouvrirDepot(e.dataTransfer?.files[0] ?? null);
+}
+
+// En démo : le document apparaît en haut de la liste, « En cours d'analyse ».
+function surDepose(donnees: { fichier: File; titre: string; description: string }) {
+    const maintenant = new Date();
+
+    documents.value.unshift({
+        id: Date.now(),
+        titre: donnees.titre,
+        description: donnees.description,
+        format: (donnees.fichier.name.split('.').pop()?.toUpperCase() ?? 'TXT') as Format,
+        ajouteLe: maintenant.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }),
+        mois: `${maintenant.getFullYear()}-${String(maintenant.getMonth() + 1).padStart(2, '0')}`,
+        etat: 'analyse',
+    });
+
+    toast.success(`« ${donnees.titre} » a été déposé. Analyse en cours.`);
+}
 </script>
 
 <template>
@@ -220,9 +255,15 @@ const filtres = computed(() => [
                 </li>
             </ul>
 
-            <!-- Zone de dépôt -->
-            <label
-                class="flex cursor-pointer flex-wrap items-center justify-center gap-x-4 gap-y-3 rounded-[18px] border-[1.5px] border-dashed border-input bg-[#fafbfd] px-5 py-[26px] text-center"
+            <!-- Zone de dépôt : ouvre la fenêtre, au clic ou en y glissant un fichier -->
+            <button
+                type="button"
+                class="flex w-full cursor-pointer flex-wrap items-center justify-center gap-x-4 gap-y-3 rounded-[18px] border-[1.5px] border-dashed bg-[#fafbfd] px-5 py-[26px] text-center transition-colors hover:border-ciel"
+                :class="survolZone ? 'border-marine' : 'border-input'"
+                @click="ouvrirDepot()"
+                @dragover.prevent="survolZone = true"
+                @dragleave="survolZone = false"
+                @drop.prevent="deposerSurZone"
             >
                 <span class="flex size-12 items-center justify-center rounded-[14px] bg-muted">
                     <Upload class="size-6 text-marine" aria-hidden="true" />
@@ -234,8 +275,9 @@ const filtres = computed(() => [
                     </span>
                     <span class="text-sm text-muted-foreground">PDF texte, DOCX ou TXT · 20 Mo maximum</span>
                 </span>
-                <input type="file" accept=".pdf,.docx,.txt" class="sr-only" />
-            </label>
+            </button>
         </section>
     </div>
+
+    <DepotDialog v-model:open="depotOuvert" :fichier-depose="fichierDepose" @depose="surDepose" />
 </template>
