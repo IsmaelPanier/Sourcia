@@ -3,13 +3,12 @@ import { Head } from '@inertiajs/vue3';
 import {
     ChevronDown,
     FileText,
-    MessageCircle,
     Pencil,
     Search,
     Trash2,
     Upload,
 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import DepotDialog from '@/components/DepotDialog.vue';
 
@@ -34,7 +33,6 @@ const documents = ref<DocumentDemo[]>([
     { id: 3, titre: 'Règlement intérieur', description: 'Version en vigueur', format: 'DOCX', ajouteLe: '12 déc. 2026', mois: '2026-12', etat: 'analyse' },
     { id: 4, titre: 'Facture fournisseur', description: '', format: 'PDF', ajouteLe: '28 nov. 2026', mois: '2026-11', etat: 'erreur', erreur: 'Aucun texte trouvé : ce PDF est peut-être scanné.' },
 ]);
-const questionsRestantes = 12;
 
 const etats: Record<Etat, { libelle: string; badge: string; point: string }> = {
     pret: { libelle: 'Prêt', badge: 'bg-statut-ok text-statut-ok-texte', point: 'bg-[#2e8b4a]' },
@@ -106,6 +104,13 @@ function deposerSurZone(e: DragEvent) {
     ouvrirDepot(e.dataTransfer?.files[0] ?? null);
 }
 
+// Arrivée depuis le raccourci « Déposer un document » (/documents?depot=1)
+onMounted(() => {
+    if (new URLSearchParams(window.location.search).get('depot') === '1') {
+        ouvrirDepot();
+    }
+});
+
 // En démo : le document apparaît en haut de la liste, « En cours d'analyse ».
 function surDepose(donnees: { fichier: File; titre: string; description: string }) {
     const maintenant = new Date();
@@ -128,30 +133,19 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
     <Head title="Mes documents" />
 
     <div class="flex flex-1 flex-col gap-6 px-[clamp(20px,3.5vw,48px)] pt-7 pb-10">
-        <!-- Recherche et questions restantes -->
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <label
-                class="flex h-[46px] flex-[0_1_360px] items-center gap-2.5 rounded-xl bg-white px-4 text-muted-foreground shadow-[0_4px_14px_rgba(54,76,132,0.06)]"
-            >
-                <Search class="size-[18px]" aria-hidden="true" />
-                <span class="sr-only">Rechercher par titre</span>
-                <input
-                    v-model="recherche"
-                    type="search"
-                    placeholder="Rechercher par titre…"
-                    class="min-w-0 flex-1 bg-transparent text-[15px] text-foreground"
-                />
-            </label>
-            <a
-                href="#"
-                class="flex min-h-11 items-center gap-2.5 rounded-full bg-white px-4 text-sm text-muted-foreground shadow-[0_4px_14px_rgba(54,76,132,0.06)]"
-            >
-                <MessageCircle class="size-[18px] text-marine" aria-hidden="true" />
-                Questions restantes :
-                <span class="font-bold text-foreground">{{ questionsRestantes }}</span>
-                <span class="font-semibold text-marine underline">Recharger</span>
-            </a>
-        </div>
+        <!-- Recherche -->
+        <label
+            class="flex h-[46px] max-w-[360px] items-center gap-2.5 rounded-xl bg-white px-4 text-muted-foreground shadow-[0_4px_14px_rgba(54,76,132,0.06)]"
+        >
+            <Search class="size-[18px]" aria-hidden="true" />
+            <span class="sr-only">Rechercher par titre</span>
+            <input
+                v-model="recherche"
+                type="search"
+                placeholder="Rechercher par titre…"
+                class="min-w-0 flex-1 bg-transparent text-[15px] text-foreground"
+            />
+        </label>
 
         <!-- Titre et filtres -->
         <div class="flex flex-wrap items-center justify-between gap-4">

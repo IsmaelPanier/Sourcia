@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     CalendarDays,
     ChartColumn,
@@ -11,31 +11,34 @@ import {
     Upload,
 } from '@lucide/vue';
 import { computed } from 'vue';
+import { chat, credits, documents } from '@/routes';
 
 const page = usePage();
 const prenom = computed(() => page.props.auth.user.name.split(' ')[0]);
 
-// Liens vers les pages pas encore créées : on mettra les vraies routes ensuite.
 const liens = {
-    nouvelleQuestion: '#',
-    depot: '#',
-    chat: '#',
-    documents: '#',
-    credits: '#',
+    chat: chat().url,
+    nouvelleQuestion: `${chat().url}?nouvelle=1`,
+    documents: documents().url,
+    depot: `${documents().url}?depot=1`,
+    credits: credits().url,
 };
+
+const lienConversation = (id: number) => `${chat().url}?conversation=${id}`;
 
 const raccourcis = [
     { titre: 'Déposer un document', icone: Upload, fond: 'bg-ciel-pale', href: liens.depot },
-    { titre: 'Poser une question', icone: MessageCircle, fond: 'bg-anis', href: liens.chat },
+    { titre: 'Poser une question', icone: MessageCircle, fond: 'bg-anis', href: liens.nouvelleQuestion },
     { titre: 'Mes documents', icone: FileText, fond: 'bg-ciel-pale', href: liens.documents },
     { titre: 'Acheter des crédits', icone: CreditCard, fond: 'bg-anis', href: liens.credits },
 ];
 
-// Données de démo, à remplacer par celles de l'API.
+// Données de démo, à remplacer par celles envoyées par le contrôleur.
+// conversationId correspond aux conversations de démo du Chat.
 const dernieresQuestions = [
-    { question: 'Quel est le délai pour envoyer mon justificatif ?', detail: 'Source : procedure.txt · 16 déc.', fond: 'bg-anis' },
-    { question: 'Quelle est la procédure de remboursement ?', detail: 'Source : procedure.txt · 15 déc.', fond: 'bg-ciel-pale' },
-    { question: 'Quels délais de préavis dans mes contrats ?', detail: '2 sources · 12 déc.', fond: 'bg-anis' },
+    { conversationId: 2, question: 'Quel est le délai pour envoyer mon justificatif ?', detail: 'Source : procedure.txt · 16 déc.', fond: 'bg-anis' },
+    { conversationId: 3, question: 'Quelle est la procédure de remboursement ?', detail: 'Source : procedure.txt · 15 déc.', fond: 'bg-ciel-pale' },
+    { conversationId: 4, question: 'Quels délais de préavis dans mes contrats ?', detail: '2 sources · 12 déc.', fond: 'bg-anis' },
 ];
 
 const chiffres = [
@@ -63,13 +66,13 @@ const chiffres = [
                     class="min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-offset-4"
                 />
             </label>
-            <a
+            <Link
                 :href="liens.nouvelleQuestion"
                 class="flex h-[46px] items-center gap-2 rounded-xl bg-marine px-5 text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] hover:bg-marine-fonce"
             >
                 <Plus class="size-[18px]" aria-hidden="true" />
                 Nouvelle question
-            </a>
+            </Link>
         </div>
 
         <div class="flex flex-wrap gap-7">
@@ -83,7 +86,7 @@ const chiffres = [
                         Que cherchez-vous dans vos documents aujourd'hui ?
                     </p>
                     <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
-                        <a
+                        <Link
                             v-for="raccourci in raccourcis"
                             :key="raccourci.titre"
                             :href="raccourci.href"
@@ -96,7 +99,7 @@ const chiffres = [
                                 <component :is="raccourci.icone" class="size-4 text-marine" aria-hidden="true" />
                             </span>
                             {{ raccourci.titre }}
-                        </a>
+                        </Link>
                     </div>
                 </div>
                 <svg
@@ -120,12 +123,12 @@ const chiffres = [
             <section class="flex flex-[1_1_300px] flex-col gap-3.5">
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="text-[19px] font-semibold">Dernières questions</h2>
-                    <a :href="liens.chat" class="text-sm font-semibold text-marine hover:text-marine-fonce">Tout voir</a>
+                    <Link :href="liens.chat" class="text-sm font-semibold text-marine hover:text-marine-fonce">Tout voir</Link>
                 </div>
-                <a
+                <Link
                     v-for="item in dernieresQuestions"
                     :key="item.question"
-                    :href="liens.chat"
+                    :href="lienConversation(item.conversationId)"
                     class="flex items-center gap-3.5 rounded-[18px] bg-white p-4 text-foreground shadow-[0_6px_18px_rgba(54,76,132,0.06)]"
                 >
                     <span
@@ -138,16 +141,16 @@ const chiffres = [
                         <span class="text-[15px] font-medium">{{ item.question }}</span>
                         <span class="text-[13px] text-muted-foreground">{{ item.detail }}</span>
                     </span>
-                </a>
+                </Link>
             </section>
         </div>
 
-        <!-- Chiffres -->
+        <!-- Chiffres : contenu centré dans chaque carte -->
         <section aria-label="En chiffres" class="flex flex-wrap gap-6">
             <div
                 v-for="chiffre in chiffres"
                 :key="chiffre.libelle"
-                class="flex flex-[1_1_200px] flex-col gap-3.5 rounded-[20px] bg-white p-6 shadow-[0_8px_22px_rgba(54,76,132,0.07)]"
+                class="flex flex-[1_1_200px] flex-col items-center gap-3.5 rounded-[20px] bg-white p-6 text-center shadow-[0_8px_22px_rgba(54,76,132,0.07)]"
             >
                 <span
                     class="flex size-11 items-center justify-center rounded-xl"
