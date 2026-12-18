@@ -45,7 +45,11 @@ fi
 info "Migrations"
 ./run php artisan migrate
 
-# 8. Dépendances JS : réinstallées seulement si package-lock.json a changé
+# 8. Comptes de test Alice et Bruno (créés ou remis à zéro, sans doublon)
+info "Comptes de test"
+./run php artisan db:seed
+
+# 9. Dépendances JS : réinstallées seulement si package-lock.json a changé
 if [[ ! -d node_modules || package-lock.json -nt node_modules/.package-lock.json ]]; then
   info "Dépendances JS (arrêtez Vite s'il tourne)"
   ./run npm ci
@@ -57,5 +61,6 @@ info "Prêt !"
 cat <<'MSG'
   Site     : http://localhost:8000
   Mails    : http://localhost:8025
+  Comptes  : alice@sourcia.test et bruno@sourcia.test, mot de passe "password"
   Ensuite  : ./run npm run dev
 MSG
