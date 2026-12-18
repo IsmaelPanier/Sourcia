@@ -7,11 +7,14 @@ import { initializeFlashToast } from '@/lib/flashToast';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
+// Pages publiques : elles ont leur propre en-tête et pied de page, sans gabarit
+const pagesPubliques = ['Welcome', 'APropos'];
+
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'Welcome':
+            case pagesPubliques.includes(name):
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
