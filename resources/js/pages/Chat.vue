@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import { ArrowRight, Check, FileText, Plus, SearchX } from '@lucide/vue';
-import { computed, nextTick, ref } from 'vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { ArrowRight, Check, FileText, MessageCircle, Plus, SearchX } from '@lucide/vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
+import { credits, documents } from '@/routes';
 
 type Source = {
     document: string;
@@ -104,8 +105,8 @@ const conversations = ref<Conversation[]>([
     },
 ]);
 
+// Solde du compte (1 crédit = 1 question)
 const questionsRestantes = ref(12);
-const lienDepot = '#';
 
 const idActif = ref<number | null>(1);
 const conversationActive = computed(
@@ -114,15 +115,35 @@ const conversationActive = computed(
 
 const question = ref('');
 const zoneMessages = ref<HTMLElement | null>(null);
+const champQuestion = ref<HTMLTextAreaElement | null>(null);
 
 // Découpe « texte **gras** texte » en morceaux, sans HTML injecté
 const morceaux = (texte: string) =>
     texte.split(/\*\*(.+?)\*\*/).map((partie, i) => ({ partie, gras: i % 2 === 1 }));
 
-function nouvelleQuestion() {
+async function nouvelleQuestion() {
     idActif.value = null;
     question.value = '';
+    await nextTick();
+    champQuestion.value?.focus();
 }
+
+// Arrivée depuis le tableau de bord : /chat?nouvelle=1 ou /chat?conversation=2
+onMounted(() => {
+    const parametres = new URLSearchParams(window.location.search);
+
+    if (parametres.get('nouvelle') === '1') {
+        nouvelleQuestion();
+
+        return;
+    }
+
+    const id = Number(parametres.get('conversation'));
+
+    if (conversations.value.some((c) => c.id === id)) {
+        idActif.value = id;
+    }
+});
 
 async function defilerEnBas() {
     await nextTick();
@@ -179,7 +200,7 @@ function surTouche(e: KeyboardEvent) {
         >
             <button
                 type="button"
-                class="flex h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.24)] hover:bg-marine-fonce"
+                class="flex h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.24)] hover:bg-marine-fonce"
                 @click="nouvelleQuestion"
             >
                 <Plus class="size-[18px]" :stroke-width="2.2" aria-hidden="true" />
@@ -204,19 +225,34 @@ function surTouche(e: KeyboardEvent) {
                     <span class="text-[13px] font-normal text-muted-foreground">{{ conversation.date }}</span>
                 </button>
             </nav>
+
+            <!-- Solde du compte, séparé de la conversation -->
+            <section
+                aria-label="Votre solde"
+                class="mt-auto flex shrink-0 flex-col gap-2 rounded-2xl border border-white bg-white/70 p-4"
+            >
+                <span class="text-[13px] font-semibold text-muted-foreground">Votre solde</span>
+                <span class="flex items-center gap-2 text-[15px]">
+                    <MessageCircle class="size-[18px] text-marine" aria-hidden="true" />
+                    <span>
+                        <strong>{{ questionsRestantes }}</strong>
+                        question{{ questionsRestantes > 1 ? 's' : '' }} restante{{ questionsRestantes > 1 ? 's' : '' }}
+                    </span>
+                </span>
+                <Link
+                    :href="credits()"
+                    class="self-start text-sm font-semibold text-marine underline hover:text-marine-fonce"
+                >
+                    Recharger
+                </Link>
+            </section>
         </aside>
 
         <!-- Conversation -->
         <main
             class="flex min-w-0 flex-[999_1_520px] flex-col gap-6 px-[clamp(20px,3.5vw,48px)] pt-8 pb-7"
         >
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <h1 class="text-[26px] font-semibold">Chat</h1>
-                <span class="flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm text-muted-foreground">
-                    Questions restantes :
-                    <span class="font-bold text-foreground">{{ questionsRestantes }}</span>
-                </span>
-            </div>
+            <h1 class="text-[26px] font-semibold">Chat</h1>
 
             <div ref="zoneMessages" class="min-h-0 flex-1 overflow-y-auto">
                 <div class="mx-auto flex w-full max-w-[880px] flex-col gap-[22px]">
@@ -257,7 +293,7 @@ function surTouche(e: KeyboardEvent) {
                                     <p class="text-base font-semibold">Je ne trouve pas cette information dans vos documents.</p>
                                     <p class="text-[15px] text-muted-foreground">
                                         Essayez de reformuler votre question, ou
-                                        <a :href="lienDepot" class="text-marine underline hover:text-marine-fonce">déposez le document</a>
+                                        <Link :href="documents()" class="text-marine underline hover:text-marine-fonce">déposez le document</Link>
                                         qui la contient.
                                     </p>
                                 </div>
@@ -311,13 +347,14 @@ function surTouche(e: KeyboardEvent) {
                     <label class="flex flex-1">
                         <span class="sr-only">Votre question</span>
                         <textarea
+                            ref="champQuestion"
                             v-model="question"
                             rows="2"
                             :disabled="questionsRestantes <= 0"
                             :placeholder="
                                 questionsRestantes > 0
                                     ? 'Posez votre question sur vos documents…'
-                                    : 'Plus de questions disponibles : rechargez vos crédits.'
+                                    : 'Plus de questions disponibles : rechargez votre solde.'
                             "
                             class="flex-1 resize-none bg-transparent py-2 text-base outline-none"
                             @keydown="surTouche"
