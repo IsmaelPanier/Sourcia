@@ -19,8 +19,8 @@ import PasskeyVerify from '@/components/PasskeyVerify.vue';
 
 defineOptions({
     layout: {
-        title: 'Log in to your account',
-        description: 'Enter your email and password below to log in',
+        title: 'Connexion',
+        description: 'Saisissez votre email et votre mot de passe pour accéder à vos documents.',
     },
 });
 
@@ -31,11 +31,12 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Log in" />
+    <Head title="Connexion" />
 
     <div
         v-if="status"
-        class="mb-4 text-center text-sm font-medium text-green-600"
+        role="status"
+        class="rounded-xl bg-statut-ok px-4 py-3 text-center text-sm font-medium text-statut-ok-texte"
     >
         {{ status }}
     </div>
@@ -44,15 +45,17 @@ defineProps<{
     <PasskeyVerify />
     <!-- @end-chisel-passkeys -->
 
+    <!-- novalidate : pas de bulle du navigateur, Laravel valide et répond en français sous chaque champ -->
     <Form
         v-bind="store.form()"
+        novalidate
         :reset-on-success="['password']"
         v-slot="{ errors, processing }"
         class="flex flex-col gap-6"
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">Adresse email</Label>
                 <Input
                     id="email"
                     type="email"
@@ -61,21 +64,21 @@ defineProps<{
                     v-focus
                     :tabindex="1"
                     autocomplete="email"
-                    placeholder="email@example.com"
+                    placeholder="vous@exemple.fr"
                 />
                 <InputError :message="errors.email" />
             </div>
 
             <div class="grid gap-2">
                 <div class="flex items-center justify-between">
-                    <Label for="password">Password</Label>
+                    <Label for="password">Mot de passe</Label>
                     <TextLink
                         v-if="canResetPassword"
                         :href="request()"
                         class="text-sm"
                         :tabindex="5"
                     >
-                        Forgot your password?
+                        Mot de passe oublié ?
                     </TextLink>
                 </div>
                 <PasswordInput
@@ -84,7 +87,7 @@ defineProps<{
                     required
                     :tabindex="2"
                     autocomplete="current-password"
-                    placeholder="Password"
+                    placeholder="Votre mot de passe"
                 />
                 <InputError :message="errors.password" />
             </div>
@@ -92,26 +95,26 @@ defineProps<{
             <div class="flex items-center justify-between">
                 <Label for="remember" class="flex items-center space-x-3">
                     <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <span>Remember me</span>
+                    <span>Se souvenir de moi</span>
                 </Label>
             </div>
 
             <Button
                 type="submit"
-                class="mt-4 w-full"
+                class="mt-4 h-11 w-full text-[15px]"
                 :tabindex="4"
                 :disabled="processing"
                 data-test="login-button"
             >
                 <Spinner v-if="processing" />
-                Log in
+                Se connecter
             </Button>
         </div>
 
         <!-- @chisel-registration -->
         <div class="text-center text-sm text-muted-foreground">
-            Don't have an account?
-            <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
+            Pas encore de compte ?
+            <TextLink :href="register()" :tabindex="5">Créer un compte</TextLink>
         </div>
         <!-- @end-chisel-registration -->
     </Form>

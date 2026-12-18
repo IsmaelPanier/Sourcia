@@ -16,15 +16,15 @@ import PasskeyVerify from '@/components/PasskeyVerify.vue';
 
 defineOptions({
     layout: {
-        title: 'Confirm password',
+        title: 'Confirmez votre mot de passe',
         description:
-            'This is a secure area of the application. Please confirm your password before continuing.',
+            'Cette partie est protégée. Confirmez votre mot de passe pour continuer.',
     },
 });
 </script>
 
 <template>
-    <Head title="Confirm password" />
+    <Head title="Confirmation du mot de passe" />
 
     <!-- @chisel-passkeys -->
     <PasskeyVerify
@@ -32,20 +32,21 @@ defineOptions({
             options: confirmOptions(),
             submit: confirmStore(),
         }"
-        label="Confirm with passkey"
-        loading-label="Confirming..."
-        separator="Or confirm with password"
+        label="Confirmer avec une clé d’accès"
+        loading-label="Confirmation…"
+        separator="ou"
     />
     <!-- @end-chisel-passkeys -->
 
     <Form
         v-bind="store.form()"
+        novalidate
         reset-on-success
         v-slot="{ errors, processing }"
     >
         <div class="space-y-6">
             <div class="grid gap-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">Mot de passe</Label>
                 <PasswordInput
                     id="password"
                     name="password"
@@ -60,12 +61,12 @@ defineOptions({
 
             <div class="flex items-center">
                 <Button
-                    class="w-full"
+                    class="h-11 w-full text-[15px]"
                     :disabled="processing"
                     data-test="confirm-password-button"
                 >
                     <Spinner v-if="processing" />
-                    Confirm password
+                    Confirmer
                 </Button>
             </div>
         </div>

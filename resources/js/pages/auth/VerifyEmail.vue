@@ -8,9 +8,9 @@ import { send } from '@/routes/verification';
 
 defineOptions({
     layout: {
-        title: 'Email verification',
+        title: 'Validez votre email',
         description:
-            'Please verify your email address by clicking on the link we just emailed to you.',
+            'Nous vous avons envoyé un lien par email. Cliquez dessus pour activer votre compte.',
     },
 });
 
@@ -20,14 +20,14 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Email verification" />
+    <Head title="Validation de l'email" />
 
     <div
         v-if="status === 'verification-link-sent'"
-        class="mb-4 text-center text-sm font-medium text-green-600"
+        role="status"
+        class="rounded-xl bg-statut-ok px-4 py-3 text-center text-sm font-medium text-statut-ok-texte"
     >
-        A new verification link has been sent to the email address you provided
-        during registration.
+        Un nouveau lien de validation vient d'être envoyé à votre adresse email.
     </div>
 
     <Form
@@ -35,13 +35,13 @@ defineProps<{
         class="space-y-6 text-center"
         v-slot="{ processing }"
     >
-        <Button :disabled="processing" variant="secondary">
+        <Button :disabled="processing" variant="secondary" class="h-11 w-full text-[15px]">
             <Spinner v-if="processing" />
-            Resend verification email
+            Renvoyer l'email
         </Button>
 
         <TextLink :href="logout()" as="button" class="mx-auto block text-sm">
-            Log out
+            Se déconnecter
         </TextLink>
     </Form>
 </template>
