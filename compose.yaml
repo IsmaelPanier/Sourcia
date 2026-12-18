@@ -1,0 +1,44 @@
+# Environnement de développement Sourcia (non utilisé en production)
+services:
+  # Laravel + Vue : PHP 8.4, Apache, Node
+  web:
+    build:
+      context: ./docker/app
+      args:
+        UID: ${HOST_UID:-1000}   # fourni par setup.sh
+        GID: ${HOST_GID:-1000}
+    ports:
+      - "8000:80"     # site : http://localhost:8000
+      - "5173:5173"   # Vite (rechargement automatique de Vue)
+    volumes:
+      - .:/var/www/html   # le code est partagé, pas copié
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Base de données (type VECTOR disponible)
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: sourcia
+      MARIADB_USER: sourcia
+      MARIADB_PASSWORD: sourcia      # mot de passe de dev uniquement
+      MARIADB_ROOT_PASSWORD: root    # mot de passe de dev uniquement
+    ports:
+      - "127.0.0.1:3307:3306"   # accès depuis un outil SQL de ta machine
+    volumes:
+      - db-data:/var/lib/mysql  # les données survivent aux redémarrages
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Faux serveur mail : les mails de validation s'affichent sur http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+volumes:
+  db-data:
