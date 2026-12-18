@@ -13,7 +13,7 @@ import {
 export type OffreChoisie = {
     nom: string;
     prix: number;
-    questions: number;
+    credits: number;
     type: 'pack' | 'abonnement';
 };
 
@@ -80,7 +80,8 @@ function payer() {
                         <span>{{ euros(offre.prix) }}{{ offre.type === 'abonnement' ? ' / mois' : '' }}</span>
                     </div>
                     <p class="text-sm text-muted-foreground">
-                        {{ offre.questions }} questions ajoutées à votre solde{{ offre.type === 'abonnement' ? ' chaque mois' : '' }}
+                        {{ offre.credits }} crédits ajoutés à votre solde{{ offre.type === 'abonnement' ? ' chaque mois' : '' }}
+                        (1 crédit = 1 question)
                     </p>
                     <div class="h-px bg-[#ede8d4]"></div>
                     <div class="flex justify-between gap-3 text-[17px] font-bold">

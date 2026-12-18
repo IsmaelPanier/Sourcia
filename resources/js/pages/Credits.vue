@@ -11,7 +11,7 @@ type TypeOffre = 'pack' | 'abonnement';
 type Offre = {
     nom: string;
     description: string;
-    questions: number;
+    credits: number;
     prix: Record<TypeOffre, number>;
     recommandee?: boolean;
 };
@@ -23,18 +23,19 @@ type Achat = {
     montant: number;
 };
 
-// Valeurs de démo : prix et nombres de questions à décider avec l'équipe.
+// Valeurs de démo : prix et nombres de crédits à décider avec l'équipe.
+// Règle retenue : 1 crédit = 1 question.
 const offres: Offre[] = [
-    { nom: 'Découverte', description: 'Pour essayer Sourcia sur quelques documents.', questions: 20, prix: { pack: 4.99, abonnement: 3.99 } },
-    { nom: 'Pro', description: 'Pour un usage régulier en équipe.', questions: 100, prix: { pack: 14.99, abonnement: 11.99 }, recommandee: true },
-    { nom: 'Entreprise', description: 'Pour interroger un gros volume de documents.', questions: 500, prix: { pack: 49, abonnement: 39 } },
+    { nom: 'Découverte', description: 'Pour essayer Sourcia sur quelques documents.', credits: 20, prix: { pack: 4.99, abonnement: 3.99 } },
+    { nom: 'Pro', description: 'Pour un usage régulier en équipe.', credits: 100, prix: { pack: 14.99, abonnement: 11.99 }, recommandee: true },
+    { nom: 'Entreprise', description: 'Pour interroger un gros volume de documents.', credits: 500, prix: { pack: 49, abonnement: 39 } },
 ];
 
 const avantages = ['Réponses avec leurs sources', 'Documents PDF, DOCX et TXT', 'Factures PDF et XML'];
 
 // Données de démo, à remplacer par celles envoyées par le contrôleur.
-const questionsRestantes = ref(12);
-const questionsGratuites = 3;
+const creditsRestants = ref(12);
+const creditsGratuits = 3;
 const achats = ref<Achat[]>([
     { id: 2, date: '10 déc. 2026', offre: 'Pack Pro', montant: 14.99 },
     { id: 1, date: '2 nov. 2026', offre: 'Pack Découverte', montant: 4.99 },
@@ -53,7 +54,7 @@ function choisir(offre: Offre) {
     offreChoisie.value = {
         nom: offre.nom,
         prix: offre.prix[typeOffre.value],
-        questions: offre.questions,
+        credits: offre.credits,
         type: typeOffre.value,
     };
     paiementOuvert.value = true;
@@ -75,9 +76,9 @@ function surPaye() {
         offre: libelle,
         montant: offre.prix,
     });
-    questionsRestantes.value += offre.questions;
+    creditsRestants.value += offre.credits;
 
-    toast.success(`${libelle} acheté : ${offre.questions} questions ajoutées.`);
+    toast.success(`${libelle} acheté : ${offre.credits} crédits ajoutés.`);
 }
 
 const libelleBouton = computed(() => (typeOffre.value === 'pack' ? 'Choisir' : "S'abonner à"));
@@ -94,8 +95,8 @@ const libelleBouton = computed(() => (typeOffre.value === 'pack' ? 'Choisir' : "
             >
                 <MessageCircle class="size-[18px] text-marine" aria-hidden="true" />
                 <span>
-                    Il vous reste <strong class="text-foreground">{{ questionsRestantes }} questions</strong>,
-                    dont {{ questionsGratuites }} gratuites
+                    Il vous reste <strong class="text-foreground">{{ creditsRestants }} crédits</strong>,
+                    dont {{ creditsGratuits }} gratuits
                 </span>
             </span>
         </div>
@@ -120,7 +121,7 @@ const libelleBouton = computed(() => (typeOffre.value === 'pack' ? 'Choisir' : "
                     :class="typeOffre === type ? 'bg-marine text-white' : 'text-marine hover:bg-ciel-pale'"
                     @click="typeOffre = type"
                 >
-                    {{ type === 'pack' ? 'Packs de questions' : 'Abonnement mensuel' }}
+                    {{ type === 'pack' ? 'Packs de crédits' : 'Abonnement mensuel' }}
                 </button>
             </div>
         </header>
@@ -158,7 +159,7 @@ const libelleBouton = computed(() => (typeOffre.value === 'pack' ? 'Choisir' : "
                 <ul class="flex flex-col gap-3">
                     <li class="flex gap-2.5 text-[15px] font-semibold">
                         <Check class="size-[18px] shrink-0" :class="offre.recommandee ? 'text-anis' : 'text-marine'" :stroke-width="2.4" aria-hidden="true" />
-                        {{ offre.questions }} questions{{ typeOffre === 'abonnement' ? ' par mois' : '' }}
+                        {{ offre.credits }} crédits{{ typeOffre === 'abonnement' ? ' par mois' : '' }}
                     </li>
                     <li v-for="avantage in avantages" :key="avantage" class="flex items-start gap-2.5 text-[15px]">
                         <Check class="size-[18px] shrink-0" :class="offre.recommandee ? 'text-anis' : 'text-marine'" :stroke-width="2.4" aria-hidden="true" />
@@ -181,7 +182,7 @@ const libelleBouton = computed(() => (typeOffre.value === 'pack' ? 'Choisir' : "
         </section>
 
         <p class="-mt-3 text-center text-sm text-muted-foreground">
-            Paiement simulé · Facture PDF et XML après chaque achat · Sans engagement
+            1 crédit = 1 question · Paiement simulé · Facture PDF et XML après chaque achat · Sans engagement
         </p>
 
         <!-- Historique des achats -->
