@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { FileText, LayoutGrid } from '@lucide/vue';
+import { CreditCard, FileText, LayoutGrid, MessageCircle } from '@lucide/vue';
 import { computed } from 'vue';
 import {
     DropdownMenu,
@@ -9,10 +9,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
-import { dashboard, documents } from '@/routes';
+import { chat, credits, dashboard, documents } from '@/routes';
 import type { NavItem } from '@/types';
 
-// On ajoutera Chat et Crédits ici au fur et à mesure des pages.
 const items: NavItem[] = [
     {
         title: 'Tableau de bord',
@@ -23,6 +22,16 @@ const items: NavItem[] = [
         title: 'Documents',
         href: documents(),
         icon: FileText,
+    },
+    {
+        title: 'Chat',
+        href: chat(),
+        icon: MessageCircle,
+    },
+    {
+        title: 'Crédits',
+        href: credits(),
+        icon: CreditCard,
     },
 ];
 
