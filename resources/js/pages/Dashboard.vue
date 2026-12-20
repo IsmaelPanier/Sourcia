@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     ArrowRight,
     CalendarDays,
@@ -11,7 +11,7 @@ import {
     Search,
     Upload,
 } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import Apparition from '@/components/Apparition.vue';
 import { chat, credits, documents } from '@/routes';
 
@@ -27,6 +27,15 @@ const liens = {
 };
 
 const lienConversation = (id: number) => `${chat().url}?conversation=${id}`;
+
+// Recherche : ouvre la page Documents, déjà filtrée (/documents?recherche=…)
+const recherche = ref('');
+
+function rechercher() {
+    const texte = recherche.value.trim();
+
+    router.visit(texte === '' ? liens.documents : `${liens.documents}?recherche=${encodeURIComponent(texte)}`);
+}
 
 const raccourcis = [
     { titre: 'Déposer un document', icone: Upload, fond: 'bg-ciel-pale', href: liens.depot },
@@ -83,17 +92,38 @@ const miniChiffres = [
     <div class="flex flex-1 flex-col gap-6 px-[clamp(16px,3.5vw,48px)] pt-5 pb-8 sm:gap-7 sm:pt-7 sm:pb-10">
         <!-- Recherche et bouton principal : l'un sous l'autre sur téléphone -->
         <Apparition class="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-            <label
-                class="flex h-[46px] w-full items-center gap-2.5 rounded-xl bg-white px-4 text-muted-foreground shadow-[0_4px_14px_rgba(54,76,132,0.06)] sm:w-auto sm:flex-[0_1_340px]"
-            >
-                <Search class="size-[18px]" aria-hidden="true" />
-                <span class="sr-only">Rechercher</span>
-                <input
-                    type="search"
-                    placeholder="Rechercher un document…"
-                    class="min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-offset-4"
-                />
-            </label>
+            <form role="search" class="w-full sm:w-auto sm:flex-[0_1_340px]" @submit.prevent="rechercher">
+                <div
+                    class="flex h-[46px] items-center gap-2.5 rounded-xl bg-white pr-[3px] pl-4 text-muted-foreground shadow-[0_4px_14px_rgba(54,76,132,0.06)] transition focus-within:shadow-[0_0_0_2px_#95b1ee,0_4px_14px_rgba(54,76,132,0.06)]"
+                >
+                    <Search class="size-[18px] shrink-0" aria-hidden="true" />
+                    <label for="recherche-documents" class="sr-only">Rechercher un document par titre</label>
+                    <input
+                        id="recherche-documents"
+                        v-model="recherche"
+                        type="search"
+                        enterkeyhint="search"
+                        placeholder="Rechercher un document…"
+                        class="h-full min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none"
+                    />
+                    <!-- Flèche de validation : apparaît dès qu'on a tapé quelque chose -->
+                    <Transition
+                        enter-active-class="transition duration-200 ease-out motion-reduce:transition-none"
+                        enter-from-class="scale-75 opacity-0"
+                        leave-active-class="transition duration-150 ease-in motion-reduce:transition-none"
+                        leave-to-class="scale-75 opacity-0"
+                    >
+                        <button
+                            v-if="recherche.trim() !== ''"
+                            type="submit"
+                            aria-label="Lancer la recherche"
+                            class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-marine text-white shadow-[0_4px_10px_rgba(54,76,132,0.25)] transition-colors hover:bg-marine-fonce"
+                        >
+                            <ArrowRight class="size-[18px]" :stroke-width="2.2" aria-hidden="true" />
+                        </button>
+                    </Transition>
+                </div>
+            </form>
             <Link
                 :href="liens.nouvelleQuestion"
                 class="group flex h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-marine px-5 text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] transition hover:-translate-y-0.5 hover:bg-marine-fonce sm:w-auto"

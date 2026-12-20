@@ -125,9 +125,14 @@ function deposerSurZone(e: DragEvent) {
     ouvrirDepot(e.dataTransfer?.files[0] ?? null);
 }
 
-// Arrivée depuis le raccourci « Déposer un document » (/documents?depot=1)
+// Arrivée depuis le tableau de bord :
+// /documents?depot=1 ouvre le dépôt, /documents?recherche=contrat remplit la recherche
 onMounted(() => {
-    if (new URLSearchParams(window.location.search).get('depot') === '1') {
+    const parametres = new URLSearchParams(window.location.search);
+
+    recherche.value = parametres.get('recherche') ?? '';
+
+    if (parametres.get('depot') === '1') {
         ouvrirDepot();
     }
 });

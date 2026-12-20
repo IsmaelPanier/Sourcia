@@ -133,3 +133,17 @@
         @apply bg-background text-foreground;
     }
 }
+
+/*
+ * Téléphone : champs en 16 px minimum.
+ * Sous 16 px, Safari sur iPhone zoome tout seul quand on touche un champ.
+ * Règle placée hors des couches (@layer) : elle passe donc avant les classes Tailwind
+ * comme text-[15px], sans !important. Sur ordinateur, rien ne change.
+ */
+@media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+}
