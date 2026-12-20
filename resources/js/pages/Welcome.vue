@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ArrowRight, Check, FileText } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import Apparition from '@/components/Apparition.vue';
+import GrilleOffres from '@/components/GrilleOffres.vue';
 import SiteFooter from '@/components/SiteFooter.vue';
 import SiteHeader from '@/components/SiteHeader.vue';
+import { offres } from '@/lib/offres';
+import type { TypeOffre } from '@/lib/offres';
 import { credits, dashboard, register } from '@/routes';
 
 const page = usePage();
@@ -16,6 +19,13 @@ const actionPrincipale = computed(() =>
         ? { titre: 'Accéder à mon espace', href: dashboard().url }
         : { titre: 'Créer un compte gratuit', href: register().url },
 );
+
+// Tarifs : choisir une offre mène à l'inscription, ou à la page Crédits si on est connecté
+const typeOffre = ref<TypeOffre>('pack');
+
+function choisirOffre() {
+    router.visit(connecte.value ? credits().url : register().url);
+}
 
 // \u00a0 = espace insécable : les guillemets et le « ? » restent collés à leur mot
 const etapes = [
@@ -161,8 +171,14 @@ const documentsDemo = [
                 </div>
             </Apparition>
 
+            <!--
+                Sections du menu : l'espace avant chaque section est une marge extérieure (mt),
+                pour que le lien du menu s'arrête au début du contenu.
+                scroll-mt-20 laisse la place du menu s'il est visible.
+            -->
+
             <!-- Comment ça marche -->
-            <section id="fonctionnement" aria-labelledby="fonctionnement-titre" class="mx-auto flex max-w-[1180px] scroll-mt-28 flex-col items-center gap-9 pt-20 md:pt-[110px]">
+            <section id="fonctionnement" aria-labelledby="fonctionnement-titre" class="mx-auto mt-20 flex max-w-[1180px] scroll-mt-20 flex-col items-center gap-9 md:mt-[110px]">
                 <Apparition class="flex flex-col items-center gap-2.5 text-center">
                     <span class="text-sm font-bold tracking-[0.06em] text-marine uppercase">Comment ça marche</span>
                     <h2 id="fonctionnement-titre" class="text-[clamp(26px,3.2vw,38px)] font-semibold tracking-[-0.01em] text-balance">
@@ -187,7 +203,7 @@ const documentsDemo = [
             </section>
 
             <!-- Avantages -->
-            <section id="avantages" aria-labelledby="avantages-titre" class="mx-auto max-w-[1180px] scroll-mt-28 pt-20 md:pt-[100px]">
+            <section id="avantages" aria-labelledby="avantages-titre" class="mx-auto mt-20 max-w-[1180px] scroll-mt-20 md:mt-[100px]">
                 <Apparition
                     class="flex flex-wrap items-center gap-8 rounded-[28px] bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_55%,#26386a_100%)] p-6 text-white shadow-[0_30px_60px_rgba(54,76,132,0.3)] sm:p-8 md:gap-10 md:rounded-[32px] md:p-12"
                 >
@@ -218,29 +234,28 @@ const documentsDemo = [
                 </Apparition>
             </section>
 
-            <!-- Tarifs -->
-            <section id="tarifs" aria-labelledby="tarifs-titre" class="mx-auto max-w-[900px] scroll-mt-28 pt-20 pb-20 md:pt-[100px] md:pb-[100px]">
-                <Apparition class="flex flex-col items-center gap-4 text-center">
+            <!-- Tarifs : la même grille que la page Crédits -->
+            <section id="tarifs" aria-labelledby="tarifs-titre" class="mx-auto mt-20 flex max-w-[1180px] scroll-mt-20 flex-col gap-6 pb-20 md:mt-[100px] md:pb-[100px]">
+                <Apparition class="flex flex-col items-center gap-3 text-center">
                     <span class="text-sm font-bold tracking-[0.06em] text-marine uppercase">Tarifs</span>
                     <h2 id="tarifs-titre" class="text-[clamp(26px,3.2vw,38px)] font-semibold tracking-[-0.01em]">Commencez gratuitement</h2>
                     <p class="max-w-[560px] text-base leading-normal text-muted-foreground sm:text-lg">
                         Des questions offertes à l'inscription. Ensuite, rechargez avec un pack de crédits ou passez à
                         l'abonnement mensuel.
                     </p>
-                    <div class="mt-2 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-                        <Link
-                            :href="actionPrincipale.href"
-                            class="flex h-[50px] items-center justify-center rounded-[14px] bg-marine px-6 text-base font-semibold text-white shadow-[0_10px_22px_rgba(54,76,132,0.3)] transition hover:-translate-y-0.5 hover:bg-marine-fonce"
-                        >
-                            {{ actionPrincipale.titre }}
-                        </Link>
-                        <Link
-                            :href="credits()"
-                            class="flex h-[50px] items-center justify-center rounded-[14px] border-[1.5px] border-anis-bord bg-anis px-[22px] text-base font-bold text-marine-fonce transition hover:-translate-y-0.5 hover:bg-[#dbe890]"
-                        >
-                            Voir les offres
-                        </Link>
-                    </div>
+                </Apparition>
+
+                <GrilleOffres v-model:type="typeOffre" :offres="offres" @choisir="choisirOffre" />
+
+                <Apparition class="flex flex-col items-center gap-3 text-center md:-mt-3">
+                    <p class="text-[13px] text-muted-foreground">1 crédit = 1 question · Sans engagement</p>
+                    <Link
+                        v-if="!connecte"
+                        :href="register()"
+                        class="text-[15px] font-semibold text-marine underline underline-offset-4 hover:text-marine-fonce"
+                    >
+                        Ou créez un compte gratuit pour essayer d'abord
+                    </Link>
                 </Apparition>
             </section>
         </main>
