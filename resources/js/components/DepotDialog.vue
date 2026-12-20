@@ -116,29 +116,36 @@ function deposer() {
             <DialogOverlay
                 class="fixed inset-0 z-50 bg-[#26386a]/55 backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
             />
+            <!--
+                Téléphone : panneau qui monte du bas de l'écran.
+                À partir de 640 px : fenêtre centrée.
+            -->
             <DialogContent
-                class="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-[580px] -translate-x-1/2 -translate-y-1/2 flex-col gap-[22px] overflow-y-auto rounded-3xl bg-[linear-gradient(180deg,#e8eefb_0%,#ffffff_150px)] p-8 shadow-[0_24px_60px_rgba(31,41,55,0.35)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+                class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92svh] flex-col gap-5 overflow-y-auto rounded-t-3xl bg-[linear-gradient(180deg,#e8eefb_0%,#ffffff_150px)] px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(31,41,55,0.25)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-10 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100svh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-[580px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:gap-[22px] sm:rounded-3xl sm:p-8 sm:shadow-[0_24px_60px_rgba(31,41,55,0.35)]"
             >
+                <!-- Poignée du panneau : téléphone seulement -->
+                <span aria-hidden="true" class="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-[#c9d3e6] sm:hidden"></span>
+
                 <form class="contents" @submit.prevent="deposer">
                     <!-- En-tête -->
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="flex items-center gap-4">
+                    <div class="flex items-start justify-between gap-3 sm:gap-4">
+                        <div class="flex items-center gap-3 sm:gap-4">
                             <span
                                 aria-hidden="true"
-                                class="flex size-[52px] shrink-0 items-center justify-center rounded-[15px] bg-marine shadow-[0_8px_18px_rgba(54,76,132,0.28)]"
+                                class="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-marine shadow-[0_8px_18px_rgba(54,76,132,0.28)] sm:size-[52px] sm:rounded-[15px]"
                             >
-                                <Upload class="size-[26px] text-anis" :stroke-width="2.2" />
+                                <Upload class="size-[22px] text-anis sm:size-[26px]" :stroke-width="2.2" />
                             </span>
-                            <div class="flex flex-col gap-1.5">
-                                <DialogTitle class="text-[26px] font-semibold">Déposer un document</DialogTitle>
-                                <DialogDescription class="text-[15px] text-muted-foreground">
+                            <div class="flex flex-col gap-1">
+                                <DialogTitle class="text-xl font-semibold sm:text-[26px]">Déposer un document</DialogTitle>
+                                <DialogDescription class="text-sm text-muted-foreground sm:text-[15px]">
                                     Il sera analysé pour que vous puissiez l'interroger.
                                 </DialogDescription>
                             </div>
                         </div>
                         <DialogClose
                             aria-label="Fermer"
-                            class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground hover:bg-white"
+                            class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-white"
                         >
                             <X class="size-5" :stroke-width="2.2" />
                         </DialogClose>
@@ -146,18 +153,24 @@ function deposer() {
 
                     <!-- Zone de dépôt -->
                     <label
-                        class="flex cursor-pointer flex-col items-center gap-2.5 rounded-[18px] border-2 border-dashed bg-[linear-gradient(135deg,#eef3fd_0%,#f7fae4_100%)] px-5 py-8 text-center transition-colors"
+                        class="group flex cursor-pointer flex-col items-center gap-2.5 rounded-[18px] border-2 border-dashed bg-[linear-gradient(135deg,#eef3fd_0%,#f7fae4_100%)] px-5 py-6 text-center transition-colors sm:py-8"
                         :class="enSurvol ? 'border-marine' : 'border-ciel'"
                         @dragover.prevent="enSurvol = true"
                         @dragleave="enSurvol = false"
                         @drop.prevent="surDepot"
                     >
-                        <span class="flex size-14 items-center justify-center rounded-2xl bg-white shadow-[0_6px_16px_rgba(54,76,132,0.12)]">
+                        <span
+                            class="flex size-14 items-center justify-center rounded-2xl bg-white shadow-[0_6px_16px_rgba(54,76,132,0.12)] transition-transform group-hover:-translate-y-1"
+                            :class="{ 'scale-110': enSurvol }"
+                        >
                             <Upload class="size-7 text-marine" aria-hidden="true" />
                         </span>
                         <span class="text-base font-medium">
-                            Glissez votre fichier ici, ou
-                            <span class="font-semibold text-marine underline">parcourez vos fichiers</span>
+                            <span class="sm:hidden">Touchez pour <span class="font-semibold text-marine underline">choisir un fichier</span></span>
+                            <span class="hidden sm:inline">
+                                Glissez votre fichier ici, ou
+                                <span class="font-semibold text-marine underline">parcourez vos fichiers</span>
+                            </span>
                         </span>
                         <span class="text-sm text-muted-foreground">PDF texte, DOCX ou TXT · 20 Mo maximum</span>
                         <input type="file" accept=".pdf,.docx,.txt" class="sr-only" @change="surChoix" />
@@ -170,9 +183,9 @@ function deposer() {
                     <!-- Fichier choisi -->
                     <div
                         v-if="fichier"
-                        class="flex items-center gap-3 rounded-[14px] border border-[#f0ecdc] bg-creme px-3.5 py-3"
+                        class="flex items-center gap-3 rounded-[14px] border border-[#f0ecdc] bg-creme px-3.5 py-3 animate-in fade-in slide-in-from-top-2"
                     >
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-anis text-[11px] font-bold text-marine-fonce">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-anis-bord bg-anis text-[11px] font-bold text-marine-fonce">
                             {{ extension(fichier).toUpperCase() }}
                         </span>
                         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -182,7 +195,7 @@ function deposer() {
                         <button
                             type="button"
                             :aria-label="`Retirer ${fichier.name}`"
-                            class="flex size-11 cursor-pointer items-center justify-center rounded-[10px] text-muted-foreground hover:bg-white"
+                            class="flex size-11 cursor-pointer items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-white"
                             @click="fichier = null"
                         >
                             <X class="size-[18px]" :stroke-width="2.2" />
@@ -199,7 +212,7 @@ function deposer() {
                             v-model="titre"
                             type="text"
                             required
-                            class="h-12 rounded-xl border-[1.5px] border-input bg-white px-3.5 text-[15px]"
+                            class="h-12 rounded-xl border-[1.5px] border-input bg-white px-3.5 text-[15px] transition-colors focus:border-ciel"
                         />
                     </label>
 
@@ -211,22 +224,22 @@ function deposer() {
                             v-model="description"
                             rows="3"
                             placeholder="Ex. : notes de frais et justificatifs"
-                            class="resize-y rounded-xl border-[1.5px] border-input bg-white px-3.5 py-3 text-[15px]"
+                            class="resize-y rounded-xl border-[1.5px] border-input bg-white px-3.5 py-3 text-[15px] transition-colors focus:border-ciel"
                         ></textarea>
                     </label>
 
-                    <!-- Boutons -->
-                    <div class="flex flex-wrap justify-end gap-3">
+                    <!-- Boutons : côte à côte en pleine largeur sur téléphone -->
+                    <div class="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
                         <DialogClose
                             type="button"
-                            class="h-[46px] cursor-pointer rounded-xl bg-background px-5 text-[15px] font-semibold text-marine hover:bg-ciel-pale"
+                            class="h-12 cursor-pointer rounded-xl bg-background px-5 text-[15px] font-semibold text-marine transition-colors hover:bg-ciel-pale sm:h-[46px]"
                         >
                             Annuler
                         </DialogClose>
                         <button
                             type="submit"
                             :disabled="!peutDeposer"
-                            class="h-[46px] cursor-pointer rounded-xl bg-marine px-[22px] text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] hover:bg-marine-fonce disabled:cursor-not-allowed disabled:opacity-50"
+                            class="h-12 cursor-pointer rounded-xl bg-marine px-[22px] text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] transition hover:bg-marine-fonce disabled:cursor-not-allowed disabled:opacity-50 sm:h-[46px]"
                         >
                             Déposer
                         </button>
