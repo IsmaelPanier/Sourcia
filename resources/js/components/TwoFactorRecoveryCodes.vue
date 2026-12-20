@@ -42,11 +42,11 @@ onMounted(async () => {
     <Card class="w-full">
         <CardHeader>
             <CardTitle class="flex gap-3">
-                <LockKeyhole class="size-4" />2FA recovery codes
+                <LockKeyhole class="size-4 text-marine" />Codes de secours
             </CardTitle>
             <CardDescription>
-                Recovery codes let you regain access if you lose your 2FA
-                device. Store them in a secure password manager.
+                Ils vous permettent de retrouver l'accès à votre compte si vous perdez votre téléphone.
+                Gardez-les dans un gestionnaire de mots de passe.
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -58,8 +58,7 @@ onMounted(async () => {
                         :is="isRecoveryCodesVisible ? EyeOff : Eye"
                         class="size-4"
                     />
-                    {{ isRecoveryCodesVisible ? 'Hide' : 'View' }} recovery
-                    codes
+                    {{ isRecoveryCodesVisible ? 'Masquer les codes' : 'Afficher les codes' }}
                 </Button>
 
                 <Form
@@ -75,7 +74,7 @@ onMounted(async () => {
                         type="submit"
                         :disabled="processing"
                     >
-                        <RefreshCw /> Regenerate codes
+                        <RefreshCw /> Générer de nouveaux codes
                     </Button>
                 </Form>
             </div>
@@ -111,10 +110,8 @@ onMounted(async () => {
                         </div>
                     </div>
                     <p class="text-xs text-muted-foreground select-none">
-                        Each recovery code can be used once to access your
-                        account and will be removed after use. If you need more,
-                        click
-                        <span class="font-bold">Regenerate codes</span> above.
+                        Chaque code ne sert qu'une fois, puis il est supprimé. S'il vous en faut d'autres,
+                        cliquez sur <span class="font-bold">Générer de nouveaux codes</span>.
                     </p>
                 </div>
             </div>

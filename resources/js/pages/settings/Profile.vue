@@ -20,7 +20,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Profile settings',
+                title: 'Paramètres du profil',
                 href: edit(),
             },
         ],
@@ -32,24 +32,25 @@ const user = computed(() => page.props.auth.user);
 </script>
 
 <template>
-    <Head title="Profile settings" />
+    <Head title="Profil" />
 
-    <h1 class="sr-only">Profile settings</h1>
+    <h1 class="sr-only">Paramètres du profil</h1>
 
     <div class="flex flex-col space-y-6">
         <Heading
             variant="small"
-            title="Profile"
-            description="Update your name and email address"
+            title="Profil"
+            description="Modifiez votre nom et votre adresse email"
         />
 
         <Form
             v-bind="ProfileController.update.form()"
             class="space-y-6"
+            novalidate
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-2">
-                <Label for="name">Name</Label>
+                <Label for="name">Nom</Label>
                 <Input
                     id="name"
                     class="mt-1 block w-full"
@@ -57,13 +58,13 @@ const user = computed(() => page.props.auth.user);
                     :default-value="user.name"
                     required
                     autocomplete="name"
-                    placeholder="Full name"
+                    placeholder="Prénom Nom"
                 />
                 <InputError class="mt-2" :message="errors.name" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">Adresse email</Label>
                 <Input
                     id="email"
                     type="email"
@@ -72,7 +73,7 @@ const user = computed(() => page.props.auth.user);
                     :default-value="user.email"
                     required
                     autocomplete="username"
-                    placeholder="Email address"
+                    placeholder="vous@exemple.fr"
                 />
                 <InputError class="mt-2" :message="errors.email" />
             </div>
@@ -80,28 +81,28 @@ const user = computed(() => page.props.auth.user);
             <!-- @chisel-email-verification -->
             <div v-if="page.props.mustVerifyEmail && !user.email_verified_at">
                 <p class="-mt-4 text-sm text-muted-foreground">
-                    Your email address is unverified.
+                    Votre adresse email n'est pas encore vérifiée.
                     <Link
                         :href="send()"
                         as="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                        class="text-marine underline underline-offset-4 transition-colors hover:text-marine-fonce"
                     >
-                        Click here to re-send the verification email.
+                        Renvoyer l'email de vérification
                     </Link>
                 </p>
 
                 <div
                     v-if="page.props.status === 'verification-link-sent'"
-                    class="mt-2 text-sm font-medium text-green-600"
+                    class="mt-2 rounded-xl bg-statut-ok px-3.5 py-2.5 text-sm font-medium text-statut-ok-texte"
                 >
-                    A new verification link has been sent to your email address.
+                    Un nouveau lien de vérification vient d'être envoyé à votre adresse email.
                 </div>
             </div>
             <!-- @end-chisel-email-verification -->
 
             <div class="flex items-center gap-4">
                 <Button :disabled="processing" data-test="update-profile-button"
-                    >Save</Button
+                    >Enregistrer</Button
                 >
             </div>
         </Form>

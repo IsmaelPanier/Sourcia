@@ -46,26 +46,26 @@ const pinInputContainerRef = useTemplateRef('pinInputContainerRef');
 const modalConfig = computed<TwoFactorConfigContent>(() => {
     if (props.twoFactorEnabled) {
         return {
-            title: 'Two-factor authentication enabled',
+            title: 'Double authentification activée',
             description:
-                'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-            buttonText: 'Close',
+                "La double authentification est activée. Scannez le QR code ou saisissez la clé dans votre application d'authentification.",
+            buttonText: 'Fermer',
         };
     }
 
     if (showVerificationStep.value) {
         return {
-            title: 'Verify authentication code',
-            description: 'Enter the 6-digit code from your authenticator app',
-            buttonText: 'Continue',
+            title: 'Vérifier le code',
+            description: "Saisissez le code à 6 chiffres affiché dans votre application d'authentification",
+            buttonText: 'Continuer',
         };
     }
 
     return {
-        title: 'Enable two-factor authentication',
+        title: 'Activer la double authentification',
         description:
-            'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-        buttonText: 'Continue',
+            "Pour terminer, scannez le QR code ou saisissez la clé dans votre application d'authentification",
+        buttonText: 'Continuer',
     };
 });
 
@@ -117,7 +117,7 @@ watch(
                     class="mb-3 w-auto rounded-full border border-border bg-card p-0.5 shadow-sm"
                 >
                     <div
-                        class="relative overflow-hidden rounded-full border border-border bg-muted p-2.5"
+                        class="relative overflow-hidden rounded-full border border-border bg-ciel-pale p-2.5"
                     >
                         <div
                             class="absolute inset-0 grid grid-cols-5 opacity-50"
@@ -138,7 +138,7 @@ watch(
                             />
                         </div>
                         <ScanLine
-                            class="relative z-20 size-6 text-foreground"
+                            class="relative z-20 size-6 text-marine"
                         />
                     </div>
                 </div>
@@ -196,8 +196,8 @@ watch(
                             <div
                                 class="absolute inset-0 top-1/2 h-px w-full bg-border"
                             />
-                            <span class="relative bg-card px-2 py-1"
-                                >or, enter the code manually</span
+                            <span class="relative bg-card px-2 py-1 text-sm text-muted-foreground"
+                                >ou saisissez la clé manuellement</span
                             >
                         </div>
 
@@ -217,16 +217,19 @@ watch(
                                     <input
                                         type="text"
                                         readonly
+                                        aria-label="Clé de configuration"
                                         :value="manualSetupKey"
                                         class="h-full w-full bg-background p-3 text-foreground"
                                     />
                                     <button
+                                        type="button"
+                                        :aria-label="copied ? 'Clé copiée' : 'Copier la clé'"
                                         @click="copy(manualSetupKey || '')"
                                         class="relative block h-auto border-l border-border px-3 hover:bg-muted"
                                     >
                                         <Check
                                             v-if="copied"
-                                            class="w-4 text-green-500"
+                                            class="w-4 text-statut-ok-texte"
                                         />
                                         <Copy v-else class="w-4" />
                                     </button>
@@ -279,14 +282,14 @@ watch(
                                     @click="showVerificationStep = false"
                                     :disabled="processing"
                                 >
-                                    Back
+                                    Retour
                                 </Button>
                                 <Button
                                     type="submit"
                                     class="w-auto flex-1"
                                     :disabled="processing || code.length < 6"
                                 >
-                                    Confirm
+                                    Confirmer
                                 </Button>
                             </div>
                         </div>
