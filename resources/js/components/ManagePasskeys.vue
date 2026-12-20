@@ -33,11 +33,11 @@ const handleRegisterSuccess = () => {
     <div v-if="canManagePasskeys" class="space-y-6">
         <Heading
             variant="small"
-            title="Passkeys"
-            description="Manage your passkeys for passwordless sign-in"
+            title="Clés d'accès"
+            description="Connectez-vous sans mot de passe, avec l'empreinte, le visage ou le code de votre appareil"
         />
 
-        <div class="overflow-hidden rounded-lg border border-border">
+        <div class="overflow-hidden rounded-2xl border border-border bg-white">
             <template v-if="passkeys.length">
                 <PasskeyItem
                     v-for="passkey in passkeys"
@@ -49,13 +49,13 @@ const handleRegisterSuccess = () => {
 
             <div v-else class="p-8 text-center">
                 <div
-                    class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted"
+                    class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-ciel-pale"
                 >
-                    <KeyRound class="h-7 w-7 text-muted-foreground" />
+                    <KeyRound class="h-7 w-7 text-marine" />
                 </div>
-                <p class="font-medium">No passkeys yet</p>
+                <p class="font-medium">Aucune clé d'accès pour l'instant</p>
                 <p class="mt-1 text-sm text-muted-foreground">
-                    Add a passkey to sign in without a password
+                    Ajoutez une clé d'accès pour vous connecter sans mot de passe
                 </p>
             </div>
         </div>
