@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CreditCard, Info, Lock, X } from '@lucide/vue';
+import { CreditCard, Info, LoaderCircle, Lock, X } from '@lucide/vue';
 import {
     DialogClose,
     DialogContent,
@@ -9,6 +9,7 @@ import {
     DialogRoot,
     DialogTitle,
 } from 'reka-ui';
+import { ref, watch } from 'vue';
 
 export type OffreChoisie = {
     nom: string;
@@ -30,9 +31,26 @@ const emit = defineEmits<{
 const euros = (montant: number) =>
     montant.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
 
+// Paiement simulé : un court « Paiement en cours… » avant de confirmer
+const enCours = ref(false);
+
+watch(open, (ouvert) => {
+    if (ouvert) {
+        enCours.value = false;
+    }
+});
+
 function payer() {
-    emit('paye');
-    open.value = false;
+    if (enCours.value) {
+        return;
+    }
+
+    enCours.value = true;
+
+    window.setTimeout(() => {
+        emit('paye');
+        open.value = false;
+    }, 1000);
 }
 </script>
 
@@ -42,36 +60,43 @@ function payer() {
             <DialogOverlay
                 class="fixed inset-0 z-50 bg-[#26386a]/55 backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
             />
+            <!--
+                Téléphone : panneau qui monte du bas de l'écran.
+                À partir de 640 px : fenêtre centrée.
+            -->
             <DialogContent
                 v-if="offre"
-                class="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2 flex-col gap-[22px] overflow-y-auto rounded-3xl bg-[linear-gradient(180deg,#e8eefb_0%,#ffffff_150px)] p-8 shadow-[0_24px_60px_rgba(31,41,55,0.35)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+                class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92svh] flex-col gap-5 overflow-y-auto rounded-t-3xl bg-[linear-gradient(180deg,#e8eefb_0%,#ffffff_150px)] px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(31,41,55,0.25)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-10 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100svh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-[520px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:gap-[22px] sm:rounded-3xl sm:p-8 sm:shadow-[0_24px_60px_rgba(31,41,55,0.35)]"
             >
+                <!-- Poignée du panneau : téléphone seulement -->
+                <span aria-hidden="true" class="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-[#c9d3e6] sm:hidden"></span>
+
                 <!-- En-tête -->
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex items-center gap-4">
+                <div class="flex items-start justify-between gap-3 sm:gap-4">
+                    <div class="flex items-center gap-3 sm:gap-4">
                         <span
                             aria-hidden="true"
-                            class="flex size-[52px] shrink-0 items-center justify-center rounded-[15px] bg-marine shadow-[0_8px_18px_rgba(54,76,132,0.28)]"
+                            class="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-marine shadow-[0_8px_18px_rgba(54,76,132,0.28)] sm:size-[52px] sm:rounded-[15px]"
                         >
-                            <CreditCard class="size-[26px] text-anis" :stroke-width="2.2" />
+                            <CreditCard class="size-[22px] text-anis sm:size-[26px]" :stroke-width="2.2" />
                         </span>
-                        <div class="flex flex-col gap-1.5">
-                            <DialogTitle class="text-[26px] font-semibold">Confirmer l'achat</DialogTitle>
-                            <DialogDescription class="text-[15px] text-muted-foreground">
+                        <div class="flex flex-col gap-1">
+                            <DialogTitle class="text-xl font-semibold sm:text-[26px]">Confirmer l'achat</DialogTitle>
+                            <DialogDescription class="text-sm text-muted-foreground sm:text-[15px]">
                                 Vérifiez votre commande avant de payer.
                             </DialogDescription>
                         </div>
                     </div>
                     <DialogClose
                         aria-label="Fermer"
-                        class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground hover:bg-white"
+                        class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-white"
                     >
                         <X class="size-5" :stroke-width="2.2" />
                     </DialogClose>
                 </div>
 
                 <!-- Récapitulatif -->
-                <div class="flex flex-col gap-3 rounded-2xl border border-[#f0ecdc] bg-creme p-5">
+                <div class="flex flex-col gap-3 rounded-2xl border border-[#f0ecdc] bg-creme p-4 sm:p-5">
                     <div class="flex justify-between gap-3 text-[15px]">
                         <span class="flex items-center gap-2 font-semibold">
                             {{ offre.type === 'pack' ? 'Pack' : 'Abonnement' }}
@@ -99,21 +124,24 @@ function payer() {
                     </span>
                 </div>
 
-                <!-- Boutons -->
-                <div class="flex flex-wrap justify-end gap-3">
+                <!-- Boutons : côte à côte en pleine largeur sur téléphone -->
+                <div class="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
                     <DialogClose
                         type="button"
-                        class="h-[46px] cursor-pointer rounded-xl bg-background px-5 text-[15px] font-semibold text-marine hover:bg-ciel-pale"
+                        :disabled="enCours"
+                        class="h-12 cursor-pointer rounded-xl bg-background px-5 text-[15px] font-semibold text-marine transition-colors hover:bg-ciel-pale disabled:cursor-not-allowed disabled:opacity-50 sm:h-[46px]"
                     >
                         Annuler
                     </DialogClose>
                     <button
                         type="button"
-                        class="flex h-[46px] cursor-pointer items-center gap-2 rounded-xl bg-marine px-[22px] text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] hover:bg-marine-fonce"
+                        :aria-busy="enCours"
+                        class="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine px-4 text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] transition hover:bg-marine-fonce sm:h-[46px] sm:px-[22px]"
                         @click="payer"
                     >
-                        <Lock class="size-[18px]" :stroke-width="2.2" aria-hidden="true" />
-                        Payer {{ euros(offre.prix) }}
+                        <LoaderCircle v-if="enCours" class="size-[18px] animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                        <Lock v-else class="size-[18px]" :stroke-width="2.2" aria-hidden="true" />
+                        {{ enCours ? 'Paiement en cours…' : `Payer ${euros(offre.prix)}` }}
                     </button>
                 </div>
             </DialogContent>

@@ -25,7 +25,11 @@ const fond = [
     <AppShell variant="sidebar">
         <SourciaRail />
         <AppContent variant="sidebar" class="min-w-0 overflow-x-clip">
-            <div class="flex flex-1 flex-col" :style="{ background: fond }">
+            <!-- Sur téléphone : marge en bas pour que la barre de navigation ne cache pas le contenu -->
+            <div
+                class="flex flex-1 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0"
+                :style="{ background: fond }"
+            >
                 <slot />
             </div>
         </AppContent>
