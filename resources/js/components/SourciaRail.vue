@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { CreditCard, FileText, LayoutGrid, MessageCircle } from '@lucide/vue';
+import { CreditCard, FileText, LayoutGrid, MessageCircle, ShieldCheck } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
     DropdownMenu,
@@ -10,6 +10,7 @@ import {
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { chat, credits, dashboard, documents } from '@/routes';
+import { apercu } from '@/routes/admin';
 
 // « court » : libellé affiché sous l'icône sur téléphone
 const items = [
@@ -23,7 +24,7 @@ const page = usePage();
 const user = computed(() => page.props.auth.user);
 const initiale = computed(() => user.value.name.charAt(0).toUpperCase());
 
-const { isCurrentUrl } = useCurrentUrl();
+const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 
 // Menu du compte : vers la droite sur ordinateur, vers le haut sur téléphone
 const cote = ref<'right' | 'top'>('right');
@@ -81,6 +82,23 @@ onBeforeUnmount(() => {
                     <span class="md:hidden">{{ item.court }}</span>
                     <span class="hidden md:inline">{{ item.title }}</span>
                 </span>
+            </Link>
+
+            <!-- Admins seulement. Sur téléphone, le lien est dans le menu du compte, faute de place ici -->
+            <Link
+                v-if="user.est_admin"
+                :href="apercu()"
+                title="Administration"
+                :aria-current="isCurrentOrParentUrl(apercu()) ? 'page' : undefined"
+                class="hidden size-12 items-center justify-center rounded-[14px] transition-colors md:mt-auto md:flex"
+                :class="
+                    isCurrentOrParentUrl(apercu())
+                        ? 'bg-ciel-pale text-marine'
+                        : 'text-muted-foreground hover:bg-muted hover:text-marine'
+                "
+            >
+                <ShieldCheck class="size-[22px]" aria-hidden="true" />
+                <span class="sr-only">Administration</span>
             </Link>
         </div>
 
