@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { ArrowUp, ChevronRight, CircleAlert, CircleCheck, LoaderCircle, Sparkles, Upload } from '@lucide/vue';
+import { ArrowUp, ChevronRight, CircleAlert, CircleCheck, LoaderCircle, Upload } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
+import MarqueSourcia from '@/components/MarqueSourcia.vue';
+import Surligne from '@/components/Surligne.vue';
 import { useCompte } from '@/lib/compteDemo';
 import { conversations, premiereReponse } from '@/lib/conversationsDemo';
 import { jourEtMois } from '@/lib/dates';
@@ -53,7 +55,7 @@ const questionsPosees = computed(() => compte.value.utilisation.reduce((total, j
     <Head title="Tableau de bord" />
 
     <div class="page">
-        <h1 class="titre-page break-words">Bonjour {{ prenom }}</h1>
+        <h1 class="titre-page break-words">Bonjour <Surligne>{{ prenom }}</Surligne></h1>
 
         <!-- Aucun document : une seule chose à faire -->
         <template v-if="documentsDemo.length === 0">
@@ -71,7 +73,7 @@ const questionsPosees = computed(() => compte.value.utilisation.reduce((total, j
             <form class="mt-6" @submit.prevent="poserQuestion">
                 <label for="question" class="sr-only">Votre question</label>
                 <div class="champ flex items-center gap-2 rounded-2xl p-2 pl-4 shadow-[0_8px_24px_rgb(99_102_241/.12)]">
-                    <Sparkles class="hidden size-5 shrink-0 text-indigo-600 sm:block" aria-hidden="true" />
+                    <MarqueSourcia class="max-sm:hidden" />
                     <input
                         id="question"
                         ref="champ"
@@ -107,7 +109,7 @@ const questionsPosees = computed(() => compte.value.utilisation.reduce((total, j
                                 <span class="mt-0.5 block text-[15px] text-slate-600">{{ premiereReponse(conversation) }}</span>
                             </span>
                             <ChevronRight
-                                class="size-5 shrink-0 text-slate-500 transition duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                                class="size-5 shrink-0 text-slate-500 transition duration-200 group-hover:translate-x-1.5 motion-reduce:transition-none"
                                 aria-hidden="true"
                             />
                         </Link>
@@ -136,7 +138,7 @@ const questionsPosees = computed(() => compte.value.utilisation.reduce((total, j
                     </li>
                 </ul>
                 <p v-else class="flex items-center gap-3 py-2 text-slate-700">
-                    <LoaderCircle v-if="enAnalyse > 0" class="size-5 shrink-0 text-amber-700" aria-hidden="true" />
+                    <LoaderCircle v-if="enAnalyse > 0" class="size-5 shrink-0 text-amber-700 motion-safe:animate-spin" aria-hidden="true" />
                     <CircleCheck v-else class="size-5 shrink-0 text-emerald-700" aria-hidden="true" />
                     {{
                         enAnalyse > 0

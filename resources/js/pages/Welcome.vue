@@ -1,13 +1,19 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { ArrowRight, Check } from '@lucide/vue';
+import { ArrowRight } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import AppelFinal from '@/components/AppelFinal.vue';
+import Apparition from '@/components/Apparition.vue';
+import CarrouselAvis from '@/components/CarrouselAvis.vue';
 import DemoAccueil from '@/components/DemoAccueil.vue';
 import GrilleOffres from '@/components/GrilleOffres.vue';
 import LienEvitement from '@/components/LienEvitement.vue';
+import PilePapiers from '@/components/PilePapiers.vue';
+import ScenesEtapes from '@/components/ScenesEtapes.vue';
 import SiteFooter from '@/components/SiteFooter.vue';
 import SiteHeader from '@/components/SiteHeader.vue';
-import { avantagesOffres, offres } from '@/lib/offres';
+import Surligne from '@/components/Surligne.vue';
+import { offres } from '@/lib/offres';
 import type { TypeOffre } from '@/lib/offres';
 import { credits, dashboard, register } from '@/routes';
 
@@ -52,24 +58,31 @@ const avantages = [
 
         <main id="contenu" tabindex="-1" class="relative">
             <!-- Accroche -->
-            <section class="mx-auto max-w-6xl px-4 pt-14 sm:px-8 sm:pt-20 lg:pt-28">
-                <h1 class="max-w-4xl text-[clamp(2.25rem,6.2vw,4.75rem)] leading-[1.05] font-semibold tracking-tight text-balance">
-                    Interrogez vos documents, obtenez des réponses sourcées
-                </h1>
-                <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 sm:text-xl">
-                    Procédures, contrats, factures&nbsp;: posez votre question, Sourcia répond et vous montre le passage exact.
-                </p>
-                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                    <Link :href="actionPrincipale.href" class="btn btn-action min-h-13 px-6 text-[17px]">
-                        {{ actionPrincipale.titre }}
-                        <ArrowRight class="size-5" aria-hidden="true" />
-                    </Link>
-                    <a href="#fonctionnement" class="btn btn-texte min-h-13 text-[17px]">Voir comment ça marche</a>
+            <section class="mx-auto grid max-w-6xl items-center gap-6 px-4 pt-14 sm:px-8 sm:pt-20 lg:grid-cols-[1.35fr_1fr] lg:pt-16">
+                <div>
+                    <Apparition>
+                        <h1 class="text-[clamp(2.25rem,5.6vw,4.5rem)] leading-[1.06] font-semibold tracking-tight">
+                            Interrogez vos documents, obtenez des réponses <Surligne :delai="700">sourcées</Surligne>
+                        </h1>
+                    </Apparition>
+                    <Apparition :delai="120">
+                        <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 sm:text-xl">
+                            Procédures, contrats, factures&nbsp;: posez votre question, Sourcia répond et vous montre le passage exact.
+                        </p>
+                    </Apparition>
+                    <Apparition :delai="240" class="mt-8 flex flex-col gap-3 sm:flex-row">
+                        <Link :href="actionPrincipale.href" class="group btn btn-action min-h-13 px-6 text-[17px]">
+                            {{ actionPrincipale.titre }}
+                            <ArrowRight class="size-5 transition duration-200 group-hover:translate-x-1.5 motion-reduce:transition-none" aria-hidden="true" />
+                        </Link>
+                        <a href="#fonctionnement" class="btn btn-texte min-h-13 text-[17px]">Voir comment ça marche</a>
+                    </Apparition>
                 </div>
+                <PilePapiers class="max-lg:hidden" />
             </section>
 
-            <section aria-label="Démonstration" class="mx-auto mt-14 max-w-6xl px-4 sm:mt-20 sm:px-8">
-                <DemoAccueil />
+            <section aria-label="Démonstration" class="mx-auto mt-14 max-w-6xl px-4 sm:px-8">
+                <Apparition><DemoAccueil /></Apparition>
             </section>
 
             <!-- Comment ça marche -->
@@ -80,11 +93,11 @@ const avantages = [
             >
                 <h2 id="fonctionnement-titre" class="titre-site">Trois étapes, aucune configuration</h2>
                 <ol class="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
-                    <li v-for="(etape, index) in etapes" :key="etape.titre" class="border-t border-slate-300 pt-5">
-                        <span aria-hidden="true" class="chiffre-marque text-3xl font-semibold tabular-nums">{{ index + 1 }}</span>
-                        <h3 class="mt-3 text-xl font-semibold tracking-tight">{{ etape.titre }}</h3>
+                    <Apparition v-for="(etape, index) in etapes" :key="etape.titre" as="li" :delai="index * 140">
+                        <ScenesEtapes :etape="index" />
+                        <h3 class="mt-5 text-xl font-semibold tracking-tight">{{ index + 1 }}. {{ etape.titre }}</h3>
                         <p class="mt-2 text-[17px] leading-relaxed text-slate-600">{{ etape.texte }}</p>
-                    </li>
+                    </Apparition>
                 </ol>
             </section>
 
@@ -95,39 +108,33 @@ const avantages = [
                 class="mx-auto mt-24 grid max-w-6xl scroll-mt-24 gap-8 px-4 sm:px-8 lg:mt-36 lg:grid-cols-2 lg:gap-16"
             >
                 <div>
-                    <h2 id="avantages-titre" class="titre-site">Des réponses fiables, ou&nbsp;rien</h2>
+                    <h2 id="avantages-titre" class="titre-site">Des réponses fiables, <Surligne>ou&nbsp;rien</Surligne></h2>
                     <p class="mt-4 max-w-md text-lg leading-relaxed text-slate-600">
                         Sourcia n’invente pas. Quand vos documents ne contiennent pas la réponse, il vous le dit.
                     </p>
                 </div>
                 <dl class="border-b border-slate-200">
-                    <div v-for="avantage in avantages" :key="avantage.titre" class="border-t border-slate-200 py-5">
+                    <Apparition v-for="(avantage, index) in avantages" :key="avantage.titre" :delai="index * 120" class="border-t border-slate-200 py-5">
                         <dt class="text-lg font-semibold">{{ avantage.titre }}</dt>
                         <dd class="mt-1 text-[17px] leading-relaxed text-slate-600">{{ avantage.texte }}</dd>
-                    </div>
+                    </Apparition>
                 </dl>
             </section>
 
-            <!-- Tarifs : le même choix que sur la page Crédits -->
-            <section
-                id="tarifs"
-                aria-labelledby="tarifs-titre"
-                class="mx-auto mt-24 grid max-w-6xl scroll-mt-24 gap-8 px-4 pb-24 sm:px-8 lg:mt-36 lg:grid-cols-2 lg:gap-16 lg:pb-36"
-            >
-                <div>
-                    <h2 id="tarifs-titre" class="titre-site">Commencez gratuitement</h2>
-                    <p class="mt-4 max-w-md text-lg leading-relaxed text-slate-600">
+            <CarrouselAvis class="mt-24 lg:mt-36" />
+
+            <!-- Tarifs : les mêmes offres que sur la page Crédits -->
+            <section id="tarifs" aria-labelledby="tarifs-titre" class="mx-auto mt-24 max-w-6xl scroll-mt-24 px-4 pb-24 sm:px-8 lg:mt-32 lg:pb-32">
+                <div class="mb-10 sm:text-center">
+                    <h2 id="tarifs-titre" class="titre-site">Commencez <Surligne>gratuitement</Surligne></h2>
+                    <p class="mt-4 text-lg leading-relaxed text-slate-600">
                         Des questions sont offertes à l’inscription. Ensuite, 1&nbsp;crédit = 1&nbsp;question, sans engagement.
                     </p>
-                    <ul class="mt-6 space-y-2.5">
-                        <li v-for="avantage in avantagesOffres" :key="avantage" class="flex items-center gap-3 text-[17px]">
-                            <Check class="size-5 shrink-0 text-emerald-700" aria-hidden="true" />
-                            {{ avantage }}
-                        </li>
-                    </ul>
                 </div>
                 <GrilleOffres v-model:type="typeOffre" :offres="offres" @choisir="choisirOffre" />
             </section>
+
+            <AppelFinal :titre="actionPrincipale.titre" :href="actionPrincipale.href" />
         </main>
     </div>
 

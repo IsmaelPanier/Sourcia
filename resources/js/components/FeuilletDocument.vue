@@ -17,7 +17,7 @@ defineProps<{
             <template v-for="bloc in page.blocs" :key="bloc">
                 <h3 v-if="bloc.startsWith('# ')" class="pt-2 font-semibold text-slate-900 first:pt-0">{{ bloc.slice(2) }}</h3>
                 <p v-else-if="bloc === extrait">
-                    <mark class="bg-indigo-100 box-decoration-clone px-1 py-0.5 font-medium text-slate-900">{{ bloc }}</mark>
+                    <mark class="trace">{{ bloc }}</mark>
                 </p>
                 <p v-else>{{ bloc }}</p>
             </template>

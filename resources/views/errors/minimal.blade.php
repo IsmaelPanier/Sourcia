@@ -89,7 +89,7 @@
                 width: 32px;
                 height: 32px;
                 border-radius: 10px;
-                background: linear-gradient(120deg, #6366f1, #06b6d4);
+                background: #4338ca;
             }
 
             main {
@@ -100,7 +100,9 @@
                 padding: 32px 0 64px;
             }
 
-            .code { color: #4338ca; font-weight: 600; }
+            .code { font-weight: 600; }
+
+            .code span { padding: 2px 8px; background: #d9f65c; }
 
             h1 {
                 max-width: 16em;
@@ -151,17 +153,14 @@
         <header>
             <a href="{{ url('/') }}" class="logo" aria-label="Sourcia, accueil">
                 <span aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 5H3M10 12H3M10 19H3M21 19l-1.9-1.9" />
-                        <circle cx="17" cy="15" r="3" />
-                    </svg>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-linecap="round" stroke-width="2.6"><path d="M2 3.5h16" stroke="#fff" /><path d="M2 10h12" stroke="#d9f65c" stroke-width="5" /><path d="M2 16.5h9" stroke="#fff" /></svg>
                 </span>
                 Sourcia
             </a>
         </header>
 
         <main id="contenu" tabindex="-1">
-            <p class="code">Erreur {{ $code }}</p>
+            <p class="code"><span>Erreur {{ $code }}</span></p>
             <h1>{{ $titre }}</h1>
             <p class="texte">{{ $texte }}</p>
 

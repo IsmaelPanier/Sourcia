@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ArrowRight } from '@lucide/vue';
+import { Head, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import AppelFinal from '@/components/AppelFinal.vue';
+import Apparition from '@/components/Apparition.vue';
 import LienEvitement from '@/components/LienEvitement.vue';
 import SiteFooter from '@/components/SiteFooter.vue';
 import SiteHeader from '@/components/SiteHeader.vue';
+import Surligne from '@/components/Surligne.vue';
 import { dashboard, register } from '@/routes';
 
 const page = usePage();
@@ -42,7 +44,7 @@ const equipe = [
         <main id="contenu" tabindex="-1" class="relative mx-auto max-w-6xl px-4 pb-24 sm:px-8 lg:pb-36">
             <section class="pt-14 sm:pt-20 lg:pt-28">
                 <h1 class="max-w-3xl text-[clamp(2.25rem,6.2vw,4.75rem)] leading-[1.05] font-semibold tracking-tight text-balance">
-                    Des documents faciles à&nbsp;interroger
+                    Des documents faciles à&nbsp;<Surligne :delai="500">interroger</Surligne>
                 </h1>
                 <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 sm:text-xl">
                     Nous construisons un assistant qui répond aux équipes à partir de leurs propres documents, et seulement d’eux.
@@ -50,7 +52,7 @@ const equipe = [
             </section>
 
             <section aria-labelledby="mission-titre" class="mt-20 grid gap-6 lg:mt-32 lg:grid-cols-2 lg:gap-16">
-                <h2 id="mission-titre" class="titre-site">Retrouver la bonne information, sans fouiller</h2>
+                <h2 id="mission-titre" class="titre-site">Retrouver la bonne information, <Surligne>sans fouiller</Surligne></h2>
                 <div class="space-y-4 text-lg leading-relaxed text-slate-600">
                     <p>
                         Une PME accumule des procédures, des contrats, des devis et des factures. La réponse à une question est souvent
@@ -71,25 +73,18 @@ const equipe = [
             </section>
 
             <section aria-labelledby="equipe-titre" class="mt-20 lg:mt-32">
-                <h2 id="equipe-titre" class="titre-site">Trois expertises, un même objectif</h2>
+                <h2 id="equipe-titre" class="titre-site">Trois expertises, <Surligne>un même objectif</Surligne></h2>
                 <ul class="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
-                    <li v-for="membre in equipe" :key="membre.prenom" class="border-t border-slate-300 pt-5">
+                    <Apparition v-for="(membre, index) in equipe" :key="membre.prenom" as="li" :delai="index * 120" class="border-t border-slate-300 pt-5">
                         <h3 class="text-xl font-semibold tracking-tight">{{ membre.prenom }}</h3>
                         <p class="mt-0.5 font-medium text-indigo-700">{{ membre.role }}</p>
                         <p class="mt-3 text-[17px] leading-relaxed text-slate-600">{{ membre.texte }}</p>
-                    </li>
+                    </Apparition>
                 </ul>
             </section>
 
-            <section aria-labelledby="action-titre" class="mt-24 lg:mt-36">
-                <h2 id="action-titre" class="titre-site">Prêt à interroger vos documents&nbsp;?</h2>
-                <p class="mt-4 text-lg text-slate-600">Des questions sont offertes à l’inscription, sans carte bancaire.</p>
-                <Link :href="actionPrincipale.href" class="btn btn-action mt-6 min-h-13 px-6 text-[17px] max-sm:w-full">
-                    {{ actionPrincipale.titre }}
-                    <ArrowRight class="size-5" aria-hidden="true" />
-                </Link>
-            </section>
-        </main>
+                    </main>
+        <AppelFinal :titre="actionPrincipale.titre" :href="actionPrincipale.href" />
     </div>
 
     <SiteFooter />

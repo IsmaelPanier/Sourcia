@@ -290,7 +290,7 @@ function surTouche(e: KeyboardEvent) {
                                                         type="button"
                                                         :aria-label="`Voir la source ${morceau.valeur}`"
                                                         :aria-expanded="estOuverte(message.id, Number(morceau.valeur) - 1)"
-                                                        class="ml-1.5 inline-grid h-6 min-w-6 cursor-pointer place-items-center rounded-md border border-indigo-200 bg-linear-to-br from-indigo-50 to-cyan-50 px-1 align-[1px] text-[13px] font-semibold text-indigo-700 transition duration-200 hover:border-indigo-500 aria-expanded:border-indigo-600 aria-expanded:bg-indigo-600 aria-expanded:bg-none aria-expanded:text-white motion-reduce:transition-none"
+                                                        class="ml-1.5 inline-grid h-6 min-w-6 cursor-pointer place-items-center rounded-md border border-indigo-200 bg-linear-to-br from-indigo-50 to-cyan-50 px-1 align-[1px] text-[13px] font-semibold text-indigo-700 transition duration-200 hover:border-indigo-500 aria-expanded:border-lime-600 aria-expanded:bg-marqueur aria-expanded:bg-none aria-expanded:text-indigo-950 motion-reduce:transition-none"
                                                         @click="ouvrirSource(message.id, Number(morceau.valeur) - 1)"
                                                     >
                                                         {{ morceau.valeur }}
@@ -319,17 +319,9 @@ function surTouche(e: KeyboardEvent) {
                                 </BulleSourcia>
                             </template>
 
-                            <BulleSourcia v-if="enReflexion" class="message">
+                            <BulleSourcia v-if="enReflexion" occupe class="message">
                                 <span role="status" class="flex items-center gap-3">
-                                    <span aria-hidden="true" class="flex gap-1">
-                                        <span
-                                            v-for="delai in [0, 150, 300]"
-                                            :key="delai"
-                                            class="size-2 animate-bounce rounded-full bg-indigo-500 motion-reduce:animate-none"
-                                            :style="{ animationDelay: `${delai}ms` }"
-                                        ></span>
-                                    </span>
-                                    <span class="text-slate-700">Sourcia réfléchit…</span>
+                                    <span class="text-slate-700">Je cherche dans vos documents…</span>
                                 </span>
                             </BulleSourcia>
                         </div>
@@ -388,13 +380,13 @@ function surTouche(e: KeyboardEvent) {
 
 <style scoped>
 .message {
-    animation: arriver 200ms ease-out both;
+    animation: arriver 350ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
 }
 
 @keyframes arriver {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(16px) scale(0.97);
     }
 }
 

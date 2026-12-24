@@ -7,7 +7,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Direction « Aurore » : blanc, ardoise (slate) et indigo */
+/*
+ * Direction « Aurore » : blanc, ardoise (slate) et indigo,
+ * plus la couleur du surligneur, réservée à ce qui compte : la preuve, le mot clé, l'offre conseillée.
+ */
+@theme {
+    --color-marqueur: #d9f65c;
+}
+
 @theme inline {
     --font-sans:
         Inter, ui-sans-serif, system-ui, sans-serif,
@@ -234,6 +241,93 @@
         @apply fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-[1.25rem] border-t border-slate-200 bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_24px_60px_rgb(79_70_229/.18)] duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-4 motion-reduce:animate-none! sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[min(30rem,calc(100vw-2rem))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:p-6;
     }
 
+    /* ----- Surligneur : la signature de Sourcia ----- */
+
+    .surligne {
+        padding: 0.02em 0.12em;
+        margin: 0 -0.03em;
+        background: linear-gradient(var(--color-marqueur), var(--color-marqueur)) no-repeat 0 60% / 0 82%;
+        transition: background-size 700ms cubic-bezier(0.6, 0, 0.2, 1);
+    }
+
+    .surligne-trace {
+        background-size: 100% 82%;
+    }
+
+    /* Même geste, tracé dès l'affichage : passage utilisé dans un document */
+    .trace {
+        padding: 0.12em 0.2em;
+        color: var(--color-slate-900);
+        background: linear-gradient(var(--color-marqueur), var(--color-marqueur)) no-repeat 0 0 / 100% 100%;
+        animation: tracer 800ms 250ms cubic-bezier(0.6, 0, 0.2, 1) backwards;
+    }
+
+    @keyframes tracer {
+        from {
+            background-size: 0 100%;
+        }
+    }
+
+    /* ----- Mouvement ----- */
+
+    /* Les blocs d'une page arrivent l'un après l'autre */
+    .page > *,
+    .page li {
+        animation: arrivee 450ms ease-out backwards;
+    }
+
+    .page > :nth-child(2),
+    .page li:nth-child(2) {
+        animation-delay: 60ms;
+    }
+
+    .page > :nth-child(3),
+    .page li:nth-child(3) {
+        animation-delay: 120ms;
+    }
+
+    .page > :nth-child(4),
+    .page li:nth-child(4) {
+        animation-delay: 180ms;
+    }
+
+    .page > :nth-child(n + 5),
+    .page li:nth-child(n + 5) {
+        animation-delay: 240ms;
+    }
+
+    @keyframes arrivee {
+        from {
+            opacity: 0;
+            transform: translateY(0.9rem);
+        }
+    }
+
+    @keyframes lever {
+        from {
+            opacity: 0;
+            transform: translateY(-5rem) scale(0.9);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .surligne {
+            transition: none;
+        }
+
+        .trace,
+        .page > *,
+        .page li,
+        .halo {
+            animation: none !important;
+        }
+    }
+
+    /* Contour du clavier visible sur les fonds foncés */
+    .fond-sombre :focus-visible {
+        outline-color: var(--color-marqueur);
+    }
+
     /* ----- Marque ----- */
 
     /* Plus foncé que le dégradé du logo : le cyan clair ne se lit pas sur du blanc */
@@ -261,6 +355,7 @@
         width: min(100%, 60rem);
         height: 34rem;
         pointer-events: none;
+        animation: lever 1.4s ease-out backwards;
         background:
             radial-gradient(closest-side, rgb(129 140 248 / 0.35), transparent) right -12rem top -14rem / 48rem 36rem no-repeat,
             radial-gradient(closest-side, rgb(56 189 248 / 0.22), transparent) right 14rem top -18rem / 40rem 32rem no-repeat;

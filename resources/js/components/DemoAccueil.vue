@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import BulleSourcia from '@/components/BulleSourcia.vue';
 import FeuilletDocument from '@/components/FeuilletDocument.vue';
 import TuileFormat from '@/components/TuileFormat.vue';
@@ -72,19 +73,46 @@ const exemples = [
 const choix = ref(0);
 const exemple = computed(() => exemples[choix.value]);
 const page = computed(() => ({ numero: exemple.value.page.numero, blocs: [...exemple.value.page.blocs] }));
+
+// La réponse arrive après un court temps de recherche, puis le passage se surligne
+const cherche = ref(false);
+const calme = useMediaQuery('(prefers-reduced-motion: reduce)');
+let minuteur: number | undefined;
+
+function jouer(index: number) {
+    choix.value = index;
+    window.clearTimeout(minuteur);
+    cherche.value = !calme.value;
+    minuteur = window.setTimeout(() => (cherche.value = false), 1100);
+}
+
+const demo = ref<HTMLElement | null>(null);
+const { stop } = useIntersectionObserver(
+    demo,
+    ([entree]) => {
+        if (entree?.isIntersecting) {
+            jouer(choix.value);
+            stop();
+        }
+    },
+    { threshold: 0.35 },
+);
+
+onBeforeUnmount(() => window.clearTimeout(minuteur));
 </script>
 
 <template>
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_rgb(79_70_229/.12)] lg:grid lg:grid-cols-[1.1fr_1fr]">
+    <div ref="demo" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_rgb(79_70_229/.12)] lg:grid lg:grid-cols-[1.1fr_1fr]">
         <div class="flex flex-col p-4 sm:p-8">
             <div aria-live="polite" class="flex flex-1 flex-col justify-center lg:min-h-64">
                 <div :key="choix" class="space-y-4 duration-300 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
                     <p class="ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-md bg-indigo-600 px-4 py-3 text-[17px] text-white sm:px-5">
                         <span class="sr-only">Question&nbsp;: </span>{{ exemple.question }}
                     </p>
-                    <BulleSourcia>
-                        {{ exemple.avant }}<strong class="font-semibold">{{ exemple.cle }}</strong>{{ exemple.apres }}
-                        <span class="mt-2 block text-[15px] font-semibold text-indigo-700">{{ exemple.titre }}, page {{ exemple.page.numero }}</span>
+                    <BulleSourcia :occupe="cherche" class="relative">
+                        <span v-if="cherche" class="absolute text-slate-600">Je cherche…</span>
+                        <span :class="{ invisible: cherche }">{{ exemple.avant }}<strong class="font-semibold">{{ exemple.cle }}</strong>{{ exemple.apres }}
+                        <span class="mt-2 block text-[15px] font-semibold text-indigo-700">{{ exemple.titre }}, page {{ exemple.page.numero }}</span></span>
                     </BulleSourcia>
                 </div>
             </div>
@@ -97,7 +125,7 @@ const page = computed(() => ({ numero: exemple.value.page.numero, blocs: [...exe
                     type="button"
                     :aria-pressed="choix === index"
                     class="-mx-3 mt-1 flex min-h-11 w-[calc(100%+1.5rem)] cursor-pointer items-center rounded-xl px-3 py-2 text-left text-slate-700 transition duration-200 hover:bg-slate-100 aria-pressed:bg-indigo-50 aria-pressed:font-semibold aria-pressed:text-indigo-800 motion-reduce:transition-none"
-                    @click="choix = index"
+                    @click="jouer(index)"
                 >
                     {{ proposition.question }}
                 </button>
@@ -112,7 +140,7 @@ const page = computed(() => ({ numero: exemple.value.page.numero, blocs: [...exe
             <FeuilletDocument
                 :key="choix"
                 :page="page"
-                :extrait="exemple.extrait"
+                :extrait="cherche ? undefined : exemple.extrait"
                 class="duration-300 animate-in fade-in motion-reduce:animate-none"
             />
         </div>

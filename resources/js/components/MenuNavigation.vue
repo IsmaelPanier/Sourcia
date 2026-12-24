@@ -51,7 +51,7 @@ const echeance = computed(() => {
 const ligne =
     'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition duration-200 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100';
 const etat = (actif: boolean) =>
-    actif ? 'bg-indigo-50 text-indigo-800' : 'text-slate-700 hover:bg-white hover:text-slate-900';
+    actif ? 'bg-indigo-950 text-white [&>svg]:text-marqueur' : 'text-slate-700 hover:bg-white hover:text-slate-900';
 </script>
 
 <template>

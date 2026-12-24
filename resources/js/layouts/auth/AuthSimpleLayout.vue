@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import BulleSourcia from '@/components/BulleSourcia.vue';
 import LienEvitement from '@/components/LienEvitement.vue';
 import LogoSourcia from '@/components/LogoSourcia.vue';
+import Surligne from '@/components/Surligne.vue';
 import { home } from '@/routes';
 
 defineProps<{
@@ -22,7 +23,7 @@ defineProps<{
                 <LogoSourcia />
             </Link>
             <p class="relative max-w-lg text-[clamp(2rem,3.2vw,3.25rem)] leading-[1.1] font-semibold tracking-tight text-balance">
-                Interrogez vos documents, obtenez des réponses sourcées
+                Interrogez vos documents, obtenez des réponses <Surligne :delai="500">sourcées</Surligne>
             </p>
             <div aria-hidden="true" class="relative max-w-lg space-y-4 [&_.bg-slate-100]:bg-white">
                 <p class="ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-md bg-indigo-600 px-5 py-3 text-[17px] text-white">
