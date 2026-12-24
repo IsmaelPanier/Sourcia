@@ -102,7 +102,8 @@ function surPaye() {
 
     compte.value.achats.unshift({ id: Date.now(), date: jour, offre: libelle, montant: offre.prix });
     compte.value.creditsRestants += offre.credits;
-    compte.value.creditsTotal += offre.credits;
+    // La barre repart pleine à chaque recharge
+    compte.value.creditsTotal = compte.value.creditsRestants;
 
     if (offre.type === 'abonnement') {
         compte.value.abonnement = {
@@ -337,7 +338,7 @@ function reprendre() {
         :icone="CalendarX"
         @confirme="resilier"
     >
-        Il restera actif jusqu'au {{ jourEtMois(abonnement.renouvellement) }}, puis vous ne serez plus débité. Vous pourrez
+        Il restera actif jusqu'au {{ jourEtMois(abonnement.renouvellement) }}, sans nouveau paiement. Vous pourrez
         changer d'avis d'ici là.
     </ConfirmationDialog>
 </template>

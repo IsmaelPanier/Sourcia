@@ -75,7 +75,7 @@ onBeforeUnmount(() => {
                     :key="lien.titre"
                     :href="lien.href"
                     :aria-current="actif === lien.titre ? 'page' : undefined"
-                    class="rounded-[10px] px-3.5 py-2.5 text-[15px] transition-colors"
+                    class="flex min-h-11 items-center rounded-[10px] px-3.5 text-[15px] transition-colors"
                     :class="actif === lien.titre ? 'bg-ciel-pale font-semibold text-marine' : 'text-muted-foreground hover:bg-ciel-pale/60 hover:text-marine'"
                 >
                     {{ lien.titre }}

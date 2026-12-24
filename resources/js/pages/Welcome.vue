@@ -144,7 +144,7 @@ const documentsDemo = [
                 <!-- Cartes flottantes : seulement sur grand écran -->
                 <div
                     aria-hidden="true"
-                    class="flotte absolute top-[60px] -left-10 hidden w-[210px] flex-col gap-2.5 rounded-[18px] border border-border bg-white/92 p-4 text-left lg:flex"
+                    class="flotte absolute top-[60px] -left-10 hidden w-[210px] flex-col gap-2.5 rounded-[18px] border border-border bg-white/92 p-4 text-left xl:flex"
                 >
                     <span class="text-[13px] font-semibold text-muted-foreground">Mes documents</span>
                     <div v-for="doc in documentsDemo" :key="doc.nom" class="flex items-center justify-between gap-2 text-sm">
@@ -154,7 +154,7 @@ const documentsDemo = [
                 </div>
                 <div
                     aria-hidden="true"
-                    class="flotte flotte-decalee absolute top-[150px] -right-10 hidden w-[230px] flex-col gap-2 rounded-[18px] border border-border bg-white/92 p-4 text-left lg:flex"
+                    class="flotte flotte-decalee absolute top-[150px] -right-10 hidden w-[230px] flex-col gap-2 rounded-[18px] border border-border bg-white/92 p-4 text-left xl:flex"
                 >
                     <span class="flex items-center gap-2 text-[13px] font-semibold text-muted-foreground">
                         <FileText class="size-[15px] text-marine" />

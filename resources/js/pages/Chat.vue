@@ -309,7 +309,7 @@ function surTouche(e: KeyboardEvent) {
         Hauteur : tout l'écran, moins la barre de navigation du bas sur téléphone.
         dvh suit la barre d'adresse du navigateur mobile quand elle apparaît ou disparaît.
     -->
-    <div class="relative flex h-[calc(100dvh-4.5rem-env(safe-area-inset-bottom))] min-h-0 flex-1 md:h-svh">
+    <div class="relative flex h-[calc(100dvh-4.5rem-env(safe-area-inset-bottom))] flex-none md:h-svh">
         <!-- Fond derrière le tiroir : sous 1024 px -->
         <button
             v-if="listeOuverte"
