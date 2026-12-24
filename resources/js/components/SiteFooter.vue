@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import LogoSourcia from '@/components/LogoSourcia.vue';
 import { apropos, home, login, register } from '@/routes';
 
 const colonnes = [
@@ -26,41 +27,28 @@ const colonnes = [
 </script>
 
 <template>
-    <footer class="sur-marine bg-marine-fonce px-5 pt-14 pb-7 text-[#dce4f6]">
-        <div class="mx-auto flex max-w-[1180px] flex-col gap-10">
-            <div class="flex flex-wrap justify-between gap-10">
-                <div class="flex max-w-[340px] flex-[1_1_280px] flex-col gap-3.5">
-                    <Link :href="home()" aria-label="Sourcia, accueil" class="flex min-h-11 items-center gap-2.5 text-white">
-                        <span
-                            aria-hidden="true"
-                            class="flex size-[38px] items-center justify-center rounded-[11px] bg-white/12 text-xl font-bold text-anis"
-                        >
-                            S
-                        </span>
-                        <span class="text-lg font-semibold">Sourcia</span>
+    <footer class="border-t border-slate-200 bg-slate-50">
+        <div class="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-8">
+            <div class="flex flex-wrap justify-between gap-x-10 gap-y-8">
+                <div class="max-w-xs flex-[1_1_16rem]">
+                    <Link :href="home()" aria-label="Sourcia, accueil" class="inline-flex min-h-11 items-center">
+                        <LogoSourcia />
                     </Link>
-                    <p class="text-[15px] leading-relaxed">
-                        L'assistant documentaire qui répond à partir de vos documents, et cite ses sources.
-                    </p>
+                    <p class="mt-2 text-slate-600">Des réponses tirées de vos documents, avec leurs sources.</p>
                 </div>
-                <nav
-                    v-for="colonne in colonnes"
-                    :key="colonne.titre"
-                    :aria-label="colonne.titre"
-                    class="flex flex-col text-[15px]"
-                >
-                    <strong class="mb-1 text-white">{{ colonne.titre }}</strong>
+                <nav v-for="colonne in colonnes" :key="colonne.titre" :aria-label="colonne.titre" class="flex flex-col">
+                    <strong class="mb-1 font-semibold">{{ colonne.titre }}</strong>
                     <a
                         v-for="lien in colonne.liens"
                         :key="lien.titre"
                         :href="lien.href"
-                        class="flex min-h-11 items-center text-[#dce4f6] transition-colors hover:text-anis"
+                        class="flex min-h-11 items-center text-slate-600 hover:text-indigo-700 hover:underline"
                     >
                         {{ lien.titre }}
                     </a>
                 </nav>
             </div>
-            <p class="border-t border-white/15 pt-5 text-sm text-[#b8c6e8]">© 2026 Sourcia. Tous droits réservés.</p>
+            <p class="mt-10 border-t border-slate-200 pt-5 text-sm text-slate-600">© 2026 Sourcia. Tous droits réservés.</p>
         </div>
     </footer>
 </template>

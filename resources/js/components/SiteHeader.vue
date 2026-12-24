@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import { Menu, X } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import LogoSourcia from '@/components/LogoSourcia.vue';
 import { apropos, dashboard, home, login, register } from '@/routes';
 
 defineProps<{
@@ -51,74 +52,51 @@ onBeforeUnmount(() => {
 
 <template>
     <header
-        class="sticky top-4 z-40 mx-auto w-full max-w-[1180px] transition-transform duration-300 ease-out motion-reduce:transition-none"
+        class="sticky top-0 z-40 transition-transform duration-300 ease-out motion-reduce:transition-none"
+        :class="cache ? '-translate-y-full' : 'translate-y-0'"
         @focusin="cache = false"
-        :class="cache ? '-translate-y-[calc(100%+2rem)]' : 'translate-y-0'"
+        @keydown.esc="menuOuvert = false"
     >
-        <div
-            class="flex items-center justify-between gap-4 rounded-[20px] border border-border bg-white py-2.5 pr-3 pl-4 shadow-[0_6px_20px_rgba(54,76,132,0.08)]"
-        >
-            <Link :href="home()" aria-label="Sourcia, accueil" class="flex min-h-11 items-center gap-2.5 text-marine">
-                <span
-                    aria-hidden="true"
-                    class="flex size-[38px] items-center justify-center rounded-[11px] bg-marine text-xl font-bold text-anis"
-                >
-                    S
-                </span>
-                <span class="text-lg font-semibold">Sourcia</span>
-            </Link>
-
-            <!-- Liens : grand écran -->
-            <nav aria-label="Sections" class="hidden gap-1.5 lg:flex">
-                <a
-                    v-for="lien in liens"
-                    :key="lien.titre"
-                    :href="lien.href"
-                    :aria-current="actif === lien.titre ? 'page' : undefined"
-                    class="flex min-h-11 items-center rounded-[10px] px-3.5 text-[15px] transition-colors"
-                    :class="actif === lien.titre ? 'bg-ciel-pale font-semibold text-marine' : 'text-muted-foreground hover:bg-ciel-pale/60 hover:text-marine'"
-                >
-                    {{ lien.titre }}
-                </a>
-            </nav>
-
-            <div class="hidden gap-2 sm:flex">
-                <Link
-                    v-if="connecte"
-                    :href="dashboard()"
-                    class="flex h-11 items-center rounded-xl bg-marine px-[18px] text-[15px] font-semibold text-white transition hover:bg-marine-fonce"
-                >
-                    Mon espace
+        <div class="verre border-b border-slate-200/70">
+            <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
+                <Link :href="home()" aria-label="Sourcia, accueil" class="flex min-h-11 items-center">
+                    <LogoSourcia />
                 </Link>
-                <template v-else>
-                    <Link
-                        :href="login()"
-                        class="flex h-11 items-center rounded-xl border-[1.5px] border-input bg-white px-4 text-[15px] font-semibold text-marine transition hover:border-marine"
-                    >
-                        Se connecter
-                    </Link>
-                    <Link
-                        :href="register()"
-                        class="flex h-11 items-center rounded-xl bg-marine px-[18px] text-[15px] font-semibold text-white transition hover:bg-marine-fonce"
-                    >
-                        Créer un compte
-                    </Link>
-                </template>
-            </div>
 
-            <!-- Bouton du menu : petit écran -->
-            <button
-                type="button"
-                class="flex size-11 cursor-pointer items-center justify-center rounded-xl text-marine hover:bg-ciel-pale lg:hidden"
-                :aria-expanded="menuOuvert"
-                aria-controls="menu-mobile"
-                :aria-label="menuOuvert ? 'Fermer le menu' : 'Ouvrir le menu'"
-                @click="menuOuvert = !menuOuvert"
-                @keydown.esc="menuOuvert = false"
-            >
-                <X v-if="menuOuvert" class="size-6" />
-                <Menu v-else class="size-6" />
-            </button>
+                <!-- Liens : grand écran -->
+                <nav aria-label="Sections" class="hidden gap-1 lg:flex">
+                    <a
+                        v-for="lien in liens"
+                        :key="lien.titre"
+                        :href="lien.href"
+                        :aria-current="actif === lien.titre ? 'page' : undefined"
+                        class="flex min-h-11 items-center rounded-xl px-3.5 font-medium text-slate-700 transition duration-200 hover:bg-slate-200/50 hover:text-slate-900 aria-[current=page]:bg-indigo-50 aria-[current=page]:text-indigo-800 motion-reduce:transition-none"
+                    >
+                        {{ lien.titre }}
+                    </a>
+                </nav>
+
+                <div class="flex items-center gap-2">
+                    <Link v-if="connecte" :href="dashboard()" class="btn btn-action min-h-11 px-4 max-sm:hidden">Mon espace</Link>
+                    <template v-else>
+                        <Link :href="login()" class="btn btn-texte min-h-11 px-4 max-sm:hidden">Se connecter</Link>
+                        <Link :href="register()" class="btn btn-action min-h-11 px-4 max-sm:hidden">Créer un compte</Link>
+                    </template>
+
+                    <!-- Bouton du menu : petit écran -->
+                    <button
+                        type="button"
+                        class="-mr-2 grid size-11 cursor-pointer place-items-center rounded-xl text-slate-900 hover:bg-slate-200/50 lg:hidden"
+                        :aria-expanded="menuOuvert"
+                        aria-controls="menu-mobile"
+                        :aria-label="menuOuvert ? 'Fermer le menu' : 'Ouvrir le menu'"
+                        @click="menuOuvert = !menuOuvert"
+                    >
+                        <X v-if="menuOuvert" class="size-6" aria-hidden="true" />
+                        <Menu v-else class="size-6" aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
         </div>
 
         <!-- Menu déroulant : petit écran -->
@@ -126,40 +104,23 @@ onBeforeUnmount(() => {
             v-if="menuOuvert"
             id="menu-mobile"
             aria-label="Menu"
-            class="mt-2 flex flex-col gap-1 rounded-[20px] border border-border bg-white p-3 shadow-[0_12px_30px_rgba(54,76,132,0.12)] animate-in fade-in slide-in-from-top-2 motion-reduce:animate-none lg:hidden"
+            class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-slate-200 bg-white px-4 pt-2 pb-5 shadow-[0_24px_40px_rgb(79_70_229/.12)] duration-200 animate-in fade-in slide-in-from-top-2 motion-reduce:animate-none sm:px-8 lg:hidden"
         >
             <a
                 v-for="lien in liens"
                 :key="lien.titre"
                 :href="lien.href"
                 :aria-current="actif === lien.titre ? 'page' : undefined"
-                class="rounded-xl px-4 py-3 text-base hover:bg-ciel-pale"
-                :class="actif === lien.titre ? 'bg-ciel-pale font-semibold text-marine' : 'text-foreground'"
+                class="flex min-h-13 items-center border-b border-slate-200 text-lg font-medium aria-[current=page]:text-indigo-700"
                 @click="menuOuvert = false"
             >
                 {{ lien.titre }}
             </a>
-            <div class="mt-2 flex flex-col gap-2 border-t border-[#eef0f5] pt-3 sm:hidden">
-                <Link
-                    v-if="connecte"
-                    :href="dashboard()"
-                    class="flex h-12 items-center justify-center rounded-xl bg-marine text-base font-semibold text-white"
-                >
-                    Mon espace
-                </Link>
+            <div class="mt-5 grid gap-2 sm:hidden">
+                <Link v-if="connecte" :href="dashboard()" class="btn btn-action">Mon espace</Link>
                 <template v-else>
-                    <Link
-                        :href="login()"
-                        class="flex h-12 items-center justify-center rounded-xl border-[1.5px] border-input bg-white text-base font-semibold text-marine"
-                    >
-                        Se connecter
-                    </Link>
-                    <Link
-                        :href="register()"
-                        class="flex h-12 items-center justify-center rounded-xl bg-marine text-base font-semibold text-white"
-                    >
-                        Créer un compte
-                    </Link>
+                    <Link :href="register()" class="btn btn-action">Créer un compte</Link>
+                    <Link :href="login()" class="btn btn-contour">Se connecter</Link>
                 </template>
             </div>
         </nav>

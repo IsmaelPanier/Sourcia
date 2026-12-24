@@ -28,7 +28,7 @@
         <title>{{ $titre }} - Sourcia</title>
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,600&display=swap">
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,600&display=swap">
         <style>
             * { box-sizing: border-box; margin: 0; }
 
@@ -39,10 +39,19 @@
                 min-height: 100svh;
                 display: flex;
                 flex-direction: column;
-                font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-                color: #1f2937;
-                background: #f6f8fc;
+                padding: 0 clamp(16px, 5vw, 72px);
+                font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+                font-size: 18px;
+                line-height: 1.6;
+                color: #0f172a;
+                /* La même lumière que dans l'application */
+                background:
+                    radial-gradient(closest-side, rgb(129 140 248 / 0.35), transparent) right -12rem top -14rem / 48rem 36rem no-repeat,
+                    radial-gradient(closest-side, rgb(56 189 248 / 0.22), transparent) right 14rem top -18rem / 40rem 32rem no-repeat,
+                    #ffffff;
             }
+
+            a:focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }
 
             /* Visible seulement quand on l'atteint au clavier */
             .evitement {
@@ -50,9 +59,9 @@
                 top: 12px;
                 left: 12px;
                 z-index: 10;
-                padding: 12px 20px;
+                padding: 10px 20px;
                 border-radius: 12px;
-                background: #364c84;
+                background: #4338ca;
                 color: #ffffff;
                 font-weight: 600;
                 text-decoration: none;
@@ -61,166 +70,78 @@
 
             .evitement:focus { transform: none; }
 
-            /* En-tête : le logo, comme dans le menu du site */
-            header { padding: 20px clamp(16px, 4vw, 40px); }
+            header { padding: 20px 0; }
 
             .logo {
                 display: inline-flex;
                 align-items: center;
                 gap: 10px;
-                color: #364c84;
-                font-size: 18px;
-                font-weight: 600;
-                text-decoration: none;
                 min-height: 44px;
+                color: inherit;
+                font-weight: 600;
+                letter-spacing: -0.025em;
+                text-decoration: none;
             }
 
             .logo span {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                width: 38px;
-                height: 38px;
-                border-radius: 11px;
-                background: #364c84;
-                color: #e7f1a8;
-                font-size: 20px;
-                font-weight: 700;
+                display: grid;
+                place-items: center;
+                width: 32px;
+                height: 32px;
+                border-radius: 10px;
+                background: linear-gradient(120deg, #6366f1, #06b6d4);
             }
 
             main {
-                position: relative;
                 flex: 1;
                 display: flex;
                 flex-direction: column;
-                align-items: center;
                 justify-content: center;
-                gap: 16px;
-                padding: 24px 20px 48px;
-                text-align: center;
-                overflow: hidden;
+                padding: 32px 0 64px;
             }
 
-            /* Le code en très grand et très pâle, en filigrane */
-            .filigrane {
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -62%);
-                font-size: clamp(150px, 42vw, 340px);
-                font-weight: 600;
-                letter-spacing: -0.04em;
-                line-height: 1;
-                color: rgba(54, 76, 132, 0.07);
-                pointer-events: none;
-                user-select: none;
-            }
-
-            .illustration {
-                position: relative;
-                width: clamp(140px, 36vw, 190px);
-                height: auto;
-                animation: flotter 6s ease-in-out 2;
-            }
-
-            .pastille {
-                position: relative;
-                padding: 5px 12px;
-                border: 1px solid #c5d36a;
-                border-radius: 999px;
-                background: #e7f1a8;
-                color: #26386a;
-                font-size: 13px;
-                font-weight: 600;
-            }
+            .code { color: #4338ca; font-weight: 600; }
 
             h1 {
-                position: relative;
-                max-width: 560px;
-                font-size: clamp(26px, 6vw, 40px);
+                max-width: 16em;
+                margin-top: 4px;
+                font-size: clamp(34px, 6vw, 60px);
                 font-weight: 600;
-                line-height: 1.15;
-                letter-spacing: -0.01em;
+                line-height: 1.1;
+                letter-spacing: -0.025em;
                 text-wrap: balance;
             }
 
-            p {
-                position: relative;
-                max-width: 440px;
-                font-size: 17px;
-                line-height: 1.55;
-                color: #4b5563;
-            }
+            .texte { max-width: 34em; margin-top: 16px; color: #475569; }
 
-            .actions {
-                position: relative;
-                margin-top: 10px;
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 10px;
-                width: 100%;
-                max-width: 420px;
-            }
+            .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
             .bouton {
-                flex: 1 1 180px;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                height: 50px;
-                padding: 0 22px;
-                border-radius: 14px;
-                font-size: 16px;
+                min-height: 52px;
+                padding: 0 24px;
+                border-radius: 12px;
                 font-weight: 600;
                 text-decoration: none;
-                transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
             }
 
-            a:focus-visible { outline: 3px solid #364c84; outline-offset: 2px; }
-
             .principal {
-                background: #364c84;
+                background: linear-gradient(120deg, #4f46e5, #2563eb);
+                box-shadow: 0 4px 14px rgb(79 70 229 / 0.3);
                 color: #ffffff;
             }
 
-            .principal:hover { background: #26386a; }
+            .secondaire { color: #334155; }
 
-            .secondaire {
-                border: 1.5px solid #7a8bb0;
-                background: #ffffff;
-                color: #364c84;
-            }
+            .secondaire:hover { background: #f1f5f9; }
 
-            .secondaire:hover { border-color: #364c84; }
+            footer { padding: 20px 0; border-top: 1px solid #e2e8f0; color: #475569; font-size: 14px; }
 
-            footer {
-                padding: 20px;
-                text-align: center;
-                font-size: 13px;
-                color: #4b5563;
-            }
-
-            main > :not(.filigrane) { animation: apparaitre 0.6s ease-out both; }
-            main > :nth-child(3) { animation-delay: 0.08s; }
-            main > :nth-child(4) { animation-delay: 0.16s; }
-            main > :nth-child(5) { animation-delay: 0.24s; }
-            main > :nth-child(6) { animation-delay: 0.32s; }
-
-            @keyframes flotter {
-                0%, 100% { transform: translateY(0); }
-                50% { transform: translateY(-8px); }
-            }
-
-            @keyframes apparaitre {
-                from { opacity: 0; transform: translateY(12px); }
-                to { opacity: 1; transform: none; }
-            }
-
-            @media (prefers-reduced-motion: reduce) {
-                .illustration,
-                main > :not(.filigrane) { animation: none; }
-                .bouton { transition: none; }
+            @media (max-width: 639px) {
+                body { background-size: 22rem 22rem, 20rem 20rem, auto; background-position: right -11rem top -8rem, right 0 top -14rem, 0 0; }
+                .bouton { width: 100%; }
             }
         </style>
     </head>
@@ -229,28 +150,20 @@
 
         <header>
             <a href="{{ url('/') }}" class="logo" aria-label="Sourcia, accueil">
-                <span aria-hidden="true">S</span>
+                <span aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 5H3M10 12H3M10 19H3M21 19l-1.9-1.9" />
+                        <circle cx="17" cy="15" r="3" />
+                    </svg>
+                </span>
                 Sourcia
             </a>
         </header>
 
         <main id="contenu" tabindex="-1">
-            <div class="filigrane" aria-hidden="true">{{ $code }}</div>
-
-            <!-- Un document et une loupe, dans le style des illustrations du site -->
-            <svg class="illustration" viewBox="0 0 200 170" aria-hidden="true">
-                <rect x="38" y="28" width="92" height="116" rx="14" fill="#95B1EE" transform="rotate(-8 84 86)" />
-                <rect x="56" y="20" width="92" height="116" rx="14" fill="#FFFFFF" stroke="#364C84" stroke-width="3" />
-                <path d="M74 48h56M74 64h40M74 80h48M74 96h30" stroke="#C9D3E6" stroke-width="5" stroke-linecap="round" />
-                <circle cx="140" cy="112" r="26" fill="#E7F1A8" stroke="#364C84" stroke-width="4" />
-                <path d="M159 131l18 18" stroke="#364C84" stroke-width="7" stroke-linecap="round" />
-                <path d="M133 104c1-6 13-6 13 1 0 5-6 5-6 10M140 121v1" stroke="#364C84" stroke-width="3.5" stroke-linecap="round" fill="none" />
-                <circle cx="30" cy="140" r="6" fill="#364C84" />
-            </svg>
-
-            <span class="pastille">Erreur {{ $code }}</span>
+            <p class="code">Erreur {{ $code }}</p>
             <h1>{{ $titre }}</h1>
-            <p>{{ $texte }}</p>
+            <p class="texte">{{ $texte }}</p>
 
             <div class="actions">
                 <a href="{{ url('/') }}" class="bouton principal">Retour à l'accueil</a>
