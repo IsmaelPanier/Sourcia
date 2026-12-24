@@ -6,6 +6,7 @@ import AppelFinal from '@/components/AppelFinal.vue';
 import Apparition from '@/components/Apparition.vue';
 import LienEvitement from '@/components/LienEvitement.vue';
 import MurDocuments from '@/components/MurDocuments.vue';
+import SceneSurligneur from '@/components/SceneSurligneur.vue';
 import SiteFooter from '@/components/SiteFooter.vue';
 import SiteHeader from '@/components/SiteHeader.vue';
 import Surligne from '@/components/Surligne.vue';
@@ -64,26 +65,7 @@ const equipe = [
                     </Apparition>
                 </div>
 
-                <!-- Notre symbole, en grand -->
-                <figure class="flex flex-col items-center gap-6 max-lg:flex-row max-lg:gap-5">
-                    <svg
-                        viewBox="0 0 220 260"
-                        aria-hidden="true"
-                        class="symbole w-24 shrink-0 rotate-6 transition duration-500 ease-out hover:rotate-0 motion-reduce:transition-none lg:w-60"
-                        fill="none"
-                        stroke-linecap="round"
-                    >
-                        <rect width="220" height="260" rx="30" fill="var(--color-indigo-700)" />
-                        <g stroke="#fff" stroke-width="14">
-                            <path d="M46 60h128" />
-                            <path d="M46 96h92" />
-                            <path d="M46 176h118" />
-                            <path d="M46 212h64" />
-                        </g>
-                        <path class="ligne-jaune" d="M46 139L150 132" stroke="var(--color-marqueur)" stroke-width="30" pathLength="1" />
-                    </svg>
-                    <figcaption class="max-w-52 text-slate-600 lg:text-center">Notre symbole&nbsp;: une page, et la ligne qui vous répond.</figcaption>
-                </figure>
+                <SceneSurligneur class="mx-auto max-lg:mt-4" />
             </section>
 
             <!-- Mission -->
@@ -208,22 +190,5 @@ const equipe = [
     background: linear-gradient(177.5deg, transparent 46%, var(--color-indigo-600) 47%, var(--color-indigo-600) 56%, transparent 57%) no-repeat 0 0 / 100% 100%;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
-}
-
-.ligne-jaune {
-    stroke-dasharray: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .ligne-jaune {
-        animation: dessiner 900ms 700ms cubic-bezier(0.5, 0, 0.15, 1) backwards;
-    }
-}
-
-@keyframes dessiner {
-    from {
-        stroke-dashoffset: 1;
-        stroke-width: 0;
-    }
 }
 </style>
