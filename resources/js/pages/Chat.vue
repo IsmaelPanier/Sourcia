@@ -3,8 +3,8 @@ import { Head, Link } from '@inertiajs/vue3';
 import {
     ArrowRight,
     Check,
+    ChevronRight,
     FileText,
-    MessageCircle,
     MessagesSquare,
     Plus,
     SearchX,
@@ -12,14 +12,12 @@ import {
     X,
 } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import PassageSource from '@/components/PassageSource.vue';
+import type { Source } from '@/components/PassageSource.vue';
+import { useCompte, utiliserCredit } from '@/lib/compteDemo';
+import { prendreQuestion } from '@/lib/questionEnAttente';
+import { accord } from '@/lib/texte';
 import { credits, documents } from '@/routes';
-
-type Source = {
-    document: string;
-    fichier: string;
-    passage: number;
-    extrait: string;
-};
 
 type Message = {
     id: number;
@@ -43,7 +41,7 @@ const conversations = ref<Conversation[]>([
     {
         id: 1,
         titre: 'Y a-t-il une pénalité en cas de retard\u00a0?',
-        date: '18 déc.',
+        date: '24 déc.',
         messages: [
             { id: 1, auteur: 'utilisateur', texte: 'Quel est le délai pour envoyer mon justificatif\u00a0?' },
             {
@@ -55,7 +53,9 @@ const conversations = ref<Conversation[]>([
                         document: 'Procédure de remboursement',
                         fichier: 'procedure.txt',
                         passage: 1,
+                        avant: 'Toute dépense professionnelle avancée par un salarié est remboursée sur présentation d’un justificatif lisible.',
                         extrait: 'Le justificatif doit être envoyé dans les 30 jours suivant la dépense.',
+                        apres: 'Le remboursement est versé avec le salaire du mois suivant.',
                     },
                 ],
             },
@@ -66,7 +66,7 @@ const conversations = ref<Conversation[]>([
     {
         id: 2,
         titre: 'Quel est le délai pour envoyer mon justificatif\u00a0?',
-        date: '16 déc.',
+        date: '23 déc.',
         messages: [
             { id: 1, auteur: 'utilisateur', texte: 'Quel est le délai pour envoyer mon justificatif\u00a0?' },
             {
@@ -78,7 +78,9 @@ const conversations = ref<Conversation[]>([
                         document: 'Procédure de remboursement',
                         fichier: 'procedure.txt',
                         passage: 1,
+                        avant: 'Toute dépense professionnelle avancée par un salarié est remboursée sur présentation d’un justificatif lisible.',
                         extrait: 'Le justificatif doit être envoyé dans les 30 jours suivant la dépense.',
+                        apres: 'Le remboursement est versé avec le salaire du mois suivant.',
                     },
                 ],
             },
@@ -87,7 +89,7 @@ const conversations = ref<Conversation[]>([
     {
         id: 3,
         titre: 'Quelle est la procédure de remboursement\u00a0?',
-        date: '15 déc.',
+        date: '21 déc.',
         messages: [
             { id: 1, auteur: 'utilisateur', texte: 'Quelle est la procédure de remboursement\u00a0?' },
             {
@@ -100,6 +102,7 @@ const conversations = ref<Conversation[]>([
                         fichier: 'procedure.txt',
                         passage: 2,
                         extrait: 'Chaque dépense fait l’objet d’une note de frais accompagnée de son justificatif.',
+                        apres: 'La note de frais est envoyée au responsable, qui la valide avant le remboursement.',
                     },
                 ],
             },
@@ -108,7 +111,7 @@ const conversations = ref<Conversation[]>([
     {
         id: 4,
         titre: 'Quels délais de préavis dans mes contrats\u00a0?',
-        date: '12 déc.',
+        date: '18 déc.',
         messages: [
             { id: 1, auteur: 'utilisateur', texte: 'Quels délais de préavis dans mes contrats\u00a0?' },
             { id: 2, auteur: 'ia', texte: '', nonTrouve: true },
@@ -124,7 +127,8 @@ const suggestions = [
 ];
 
 // Solde du compte (1 crédit = 1 question)
-const questionsRestantes = ref(12);
+const compte = useCompte();
+const creditsRestants = computed(() => compte.value.creditsRestants);
 
 const idActif = ref<number | null>(1);
 const conversationActive = computed(
@@ -133,6 +137,11 @@ const conversationActive = computed(
 
 const question = ref('');
 const enReflexion = ref(false);
+// Lu par les lecteurs d'écran : « Sourcia écrit… », puis la réponse elle-même
+const annonce = ref('');
+
+// Source ouverte à côté de la conversation
+const sourceOuverte = ref<Source | null>(null);
 const zoneMessages = ref<HTMLElement | null>(null);
 const champQuestion = ref<HTMLTextAreaElement | null>(null);
 
@@ -151,8 +160,24 @@ function majEcran() {
 
 function surEchap(e: KeyboardEvent) {
     if (e.key === 'Escape' && listeOuverte.value) {
-        listeOuverte.value = false;
+        fermerListe();
     }
+}
+
+const boutonListe = ref<HTMLButtonElement | null>(null);
+const boutonFermer = ref<HTMLButtonElement | null>(null);
+
+// Le focus entre dans le tiroir à l'ouverture, et revient sur le bouton à la fermeture
+async function ouvrirListe() {
+    listeOuverte.value = true;
+    await nextTick();
+    boutonFermer.value?.focus();
+}
+
+async function fermerListe() {
+    listeOuverte.value = false;
+    await nextTick();
+    boutonListe.value?.focus();
 }
 
 // Découpe « texte **gras** texte » en morceaux, sans HTML injecté
@@ -161,7 +186,11 @@ const morceaux = (texte: string) =>
 
 async function defilerEnBas(doux = true) {
     await nextTick();
-    zoneMessages.value?.scrollTo({ top: zoneMessages.value.scrollHeight, behavior: doux ? 'smooth' : 'auto' });
+    const sansAnimation = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    zoneMessages.value?.scrollTo({
+        top: zoneMessages.value.scrollHeight,
+        behavior: doux && !sansAnimation ? 'smooth' : 'auto',
+    });
 }
 
 async function nouvelleQuestion() {
@@ -184,7 +213,10 @@ async function utiliserSuggestion(texte: string) {
 }
 
 // À chaque changement de conversation, on se place sur le dernier message
-watch(idActif, () => defilerEnBas(false));
+watch(idActif, () => {
+    sourceOuverte.value = null;
+    defilerEnBas(false);
+});
 
 // Arrivée depuis le tableau de bord : /chat?nouvelle=1 ou /chat?conversation=2
 onMounted(() => {
@@ -192,6 +224,17 @@ onMounted(() => {
     majEcran();
     requete.addEventListener('change', majEcran);
     window.addEventListener('keydown', surEchap);
+
+    // Question tapée sur le tableau de bord : on l'envoie tout de suite
+    const questionTapee = prendreQuestion();
+
+    if (questionTapee !== '') {
+        idActif.value = null;
+        question.value = questionTapee;
+        envoyer();
+
+        return;
+    }
 
     const parametres = new URLSearchParams(window.location.search);
 
@@ -218,7 +261,7 @@ onBeforeUnmount(() => {
 function envoyer() {
     const texte = question.value.trim();
 
-    if (texte === '' || questionsRestantes.value <= 0 || enReflexion.value) {
+    if (texte === '' || creditsRestants.value <= 0 || enReflexion.value) {
         return;
     }
 
@@ -236,15 +279,17 @@ function envoyer() {
     const conversation = conversationActive.value!;
 
     conversation.messages.push({ id: Date.now(), auteur: 'utilisateur', texte });
-    questionsRestantes.value--;
+    utiliserCredit(compte.value);
     question.value = '';
     enReflexion.value = true;
+    annonce.value = 'Sourcia écrit une réponse…';
     defilerEnBas();
 
     // En démo : la réponse arrive après un court délai, et c'est toujours « Je ne trouve pas ».
     window.setTimeout(() => {
         conversation.messages.push({ id: Date.now(), auteur: 'ia', texte: '', nonTrouve: true });
         enReflexion.value = false;
+        annonce.value = 'Réponse de Sourcia : je ne trouve pas cette information dans vos documents.';
         defilerEnBas();
     }, 1200);
 }
@@ -270,8 +315,9 @@ function surTouche(e: KeyboardEvent) {
             v-if="listeOuverte"
             type="button"
             aria-label="Fermer la liste des conversations"
-            class="fixed inset-0 z-50 cursor-default bg-[#26386a]/40 backdrop-blur-[2px] animate-in fade-in lg:hidden"
-            @click="listeOuverte = false"
+            class="fixed inset-0 z-50 cursor-default bg-[#26386a]/40 animate-in fade-in motion-reduce:animate-none lg:hidden"
+            tabindex="-1"
+            @click="fermerListe"
         ></button>
 
         <!-- Mes conversations : tiroir sous 1024 px, colonne fixe au-delà -->
@@ -279,17 +325,18 @@ function surTouche(e: KeyboardEvent) {
             id="mes-conversations"
             aria-label="Mes conversations"
             :inert="!grandEcran && !listeOuverte"
-            class="fixed inset-y-0 left-0 z-[60] flex w-[min(320px,86vw)] flex-col gap-[18px] overflow-y-auto border-r border-r-[#c9d7f1] bg-[linear-gradient(180deg,#f4f7fd_0%,#e6edfb_100%)] px-[18px] pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[12px_0_40px_rgba(31,41,55,0.2)] transition-transform duration-300 ease-out motion-reduce:transition-none lg:relative lg:inset-auto lg:z-[1] lg:w-auto lg:max-w-[320px] lg:flex-[1_1_260px] lg:translate-x-0 lg:border-l lg:border-l-[#e3e9f5] lg:py-7 lg:shadow-[6px_0_20px_rgba(54,76,132,0.08)]"
-            :class="listeOuverte ? 'translate-x-0' : '-translate-x-full'"
+            class="fixed inset-y-0 left-0 z-[60] flex w-[min(320px,86vw)] flex-col gap-[18px] overflow-y-auto border-r border-border bg-white px-[18px] pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] transition-transform duration-300 ease-out motion-reduce:transition-none lg:relative lg:inset-auto lg:z-[1] lg:w-[284px] lg:flex-none lg:translate-x-0 lg:py-7"
+            :class="listeOuverte ? 'translate-x-0 shadow-[12px_0_40px_rgba(31,41,55,0.2)]' : '-translate-x-full'"
         >
             <!-- En-tête du tiroir : sous 1024 px -->
             <div class="flex items-center justify-between lg:hidden">
                 <span class="text-lg font-semibold">Mes conversations</span>
                 <button
+                    ref="boutonFermer"
                     type="button"
                     aria-label="Fermer la liste des conversations"
-                    class="flex size-11 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-white"
-                    @click="listeOuverte = false"
+                    class="flex size-11 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted"
+                    @click="fermerListe"
                 >
                     <X class="size-5" :stroke-width="2.2" />
                 </button>
@@ -313,8 +360,8 @@ function surTouche(e: KeyboardEvent) {
                     class="flex cursor-pointer flex-col gap-1 rounded-xl px-3.5 py-3 text-left transition"
                     :class="
                         conversation.id === idActif
-                            ? 'bg-white font-semibold text-marine-fonce shadow-[inset_3px_0_0_#364c84,0_4px_12px_rgba(54,76,132,0.10)]'
-                            : 'text-foreground hover:translate-x-0.5 hover:bg-white/60'
+                            ? 'bg-ciel-pale font-semibold text-marine-fonce shadow-[inset_3px_0_0_#364c84]'
+                            : 'text-foreground hover:bg-muted'
                     "
                     @click="choisirConversation(conversation.id)"
                 >
@@ -324,23 +371,14 @@ function surTouche(e: KeyboardEvent) {
             </nav>
 
             <!-- Solde du compte, séparé de la conversation -->
-            <section
-                aria-label="Votre solde"
-                class="mt-auto flex shrink-0 flex-col gap-2 rounded-2xl border border-border bg-white/70 p-4"
-            >
-                <span class="text-[13px] font-semibold text-muted-foreground">Votre solde</span>
-                <span class="flex items-center gap-2 text-[15px]">
-                    <span aria-hidden="true" class="flex size-7 items-center justify-center rounded-lg border border-anis-bord bg-anis">
-                        <MessageCircle class="size-4 text-marine-fonce" />
-                    </span>
-                    <span>
-                        <strong>{{ questionsRestantes }}</strong>
-                        question{{ questionsRestantes > 1 ? 's' : '' }} restante{{ questionsRestantes > 1 ? 's' : '' }}
-                    </span>
+            <section aria-label="Votre solde" class="mt-auto flex shrink-0 flex-wrap items-center justify-between gap-x-2 rounded-2xl border border-border bg-background py-1.5 pr-2 pl-3.5">
+                <span class="text-[15px]">
+                    <strong>{{ creditsRestants }}</strong>
+                    {{ accord(creditsRestants, 'crédit restant', 'crédits restants') }}
                 </span>
                 <Link
                     :href="credits()"
-                    class="self-start text-sm font-semibold text-marine underline hover:text-marine-fonce"
+                    class="flex min-h-11 items-center px-1 text-[15px] font-semibold text-marine underline underline-offset-4 hover:text-marine-fonce"
                 >
                     Recharger
                 </Link>
@@ -348,24 +386,26 @@ function surTouche(e: KeyboardEvent) {
         </aside>
 
         <!-- Conversation -->
-        <main
+        <section
+            aria-labelledby="chat-titre"
             class="flex min-w-0 flex-[999_1_520px] flex-col gap-3 px-3 pt-3 pb-3 sm:gap-6 sm:px-[clamp(20px,3.5vw,48px)] sm:pt-5 sm:pb-5 lg:pt-8 lg:pb-7"
         >
             <!-- Barre du haut : sous 1024 px -->
             <div class="flex items-center gap-2 lg:hidden">
                 <button
+                    ref="boutonListe"
                     type="button"
                     aria-label="Voir mes conversations"
                     aria-controls="mes-conversations"
                     :aria-expanded="listeOuverte"
                     class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white text-marine transition hover:bg-ciel-pale border border-border"
-                    @click="listeOuverte = true"
+                    @click="ouvrirListe"
                 >
                     <MessagesSquare class="size-5" aria-hidden="true" />
                 </button>
-                <h1 class="min-w-0 flex-1 truncate px-1 text-base font-semibold">
+                <p class="min-w-0 flex-1 truncate px-1 text-base font-semibold">
                     {{ conversationActive?.titre ?? 'Nouvelle question' }}
-                </h1>
+                </p>
                 <button
                     type="button"
                     aria-label="Nouvelle question"
@@ -376,19 +416,19 @@ function surTouche(e: KeyboardEvent) {
                 </button>
             </div>
 
-            <h1 class="hidden text-[26px] font-semibold lg:block">Chat</h1>
+            <h1 id="chat-titre" class="sr-only text-[clamp(26px,4vw,34px)] leading-tight font-semibold lg:not-sr-only">Chat</h1>
 
-            <div ref="zoneMessages" class="min-h-0 flex-1 overflow-y-auto">
+            <div ref="zoneMessages" tabindex="0" role="region" aria-label="Messages" class="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-xl p-1 focus-visible:-outline-offset-2">
                 <div class="mx-auto flex w-full max-w-[880px] flex-col gap-4 sm:gap-[22px]">
                     <!-- Nouvelle question : accueil avec des exemples -->
                     <div
                         v-if="!conversationActive"
-                        class="flex flex-col items-center gap-4 px-2 py-10 text-center animate-in fade-in slide-in-from-bottom-2 duration-500 sm:py-16"
+                        class="flex flex-col items-center gap-4 px-2 py-10 text-center animate-in fade-in slide-in-from-bottom-2 duration-500 motion-reduce:animate-none sm:py-16"
                     >
                         <span class="flex size-14 items-center justify-center rounded-2xl bg-marine">
                             <Sparkles class="size-7 text-anis" aria-hidden="true" />
                         </span>
-                        <p class="text-xl font-semibold sm:text-2xl">Que voulez-vous savoir&nbsp;?</p>
+                        <h2 class="text-xl font-semibold sm:text-2xl">Que voulez-vous savoir&nbsp;?</h2>
                         <p class="max-w-[440px] text-[15px] text-muted-foreground">
                             Posez votre question en langage courant. Sourcia répond à partir de vos documents et cite ses sources.
                         </p>
@@ -412,7 +452,7 @@ function surTouche(e: KeyboardEvent) {
                             v-if="message.auteur === 'utilisateur'"
                             class="max-w-[85%] self-end rounded-[18px_18px_4px_18px] bg-marine px-4 py-3 text-[15px] text-white animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none sm:max-w-[75%] sm:px-[18px] sm:py-3.5 sm:text-base"
                         >
-                            {{ message.texte }}
+                            <span class="sr-only">Vous&nbsp;: </span>{{ message.texte }}
                         </div>
 
                         <!-- Réponse : glisse depuis la gauche -->
@@ -426,6 +466,8 @@ function surTouche(e: KeyboardEvent) {
                             >
                                 S
                             </span>
+
+                            <span class="sr-only">Réponse de Sourcia&nbsp;:</span>
 
                             <!-- Rien trouvé dans les documents -->
                             <div
@@ -463,28 +505,37 @@ function surTouche(e: KeyboardEvent) {
                                         <Check class="size-3.5" :stroke-width="2.4" aria-hidden="true" />
                                         {{ message.sources.length }} source{{ message.sources.length > 1 ? 's' : '' }}
                                     </span>
-                                    <a
+                                    <button
                                         v-for="source in message.sources"
                                         :key="`${source.fichier}-${source.passage}`"
-                                        href="#"
-                                        class="flex flex-col gap-1.5 rounded-xl border border-[#dce6a0] bg-[#f7fae4] px-3.5 py-3 text-foreground transition hover:border-anis-bord"
+                                        type="button"
+                                        :aria-expanded="sourceOuverte === source"
+                                        class="flex cursor-pointer flex-col gap-1.5 rounded-xl border bg-white px-3.5 py-3 text-left transition-colors hover:border-marine"
+                                        :class="sourceOuverte === source ? 'border-marine ring-1 ring-marine' : 'border-input'"
+                                        @click="sourceOuverte = sourceOuverte === source ? null : source"
                                     >
-                                        <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-semibold">
-                                            <FileText class="size-4 text-marine" aria-hidden="true" />
-                                            {{ source.document }}
-                                            <span class="font-normal text-muted-foreground">
-                                                · {{ source.fichier }} · passage {{ source.passage }}
+                                        <span class="flex items-start gap-2 text-sm font-semibold">
+                                            <FileText class="mt-0.5 size-4 shrink-0 text-marine" aria-hidden="true" />
+                                            <span>
+                                                {{ source.document }}
+                                                <span class="font-normal text-muted-foreground">
+                                                    {{ source.fichier }}, passage {{ source.passage }}
+                                                </span>
                                             </span>
                                         </span>
-                                        <span class="text-sm text-muted-foreground italic">«&nbsp;{{ source.extrait }}&nbsp;»</span>
-                                    </a>
+                                        <span class="text-sm text-muted-foreground">«&nbsp;{{ source.extrait }}&nbsp;»</span>
+                                        <span class="flex items-center gap-1 text-sm font-semibold text-marine">
+                                            Lire le passage
+                                            <ChevronRight class="size-4" aria-hidden="true" />
+                                        </span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
                     </template>
 
                     <!-- Sourcia écrit… -->
-                    <div v-if="enReflexion" class="flex items-start gap-2.5 animate-in fade-in duration-300 sm:gap-3">
+                    <div v-if="enReflexion" class="flex items-start gap-2.5 animate-in fade-in duration-300 motion-reduce:animate-none sm:gap-3">
                         <span
                             aria-hidden="true"
                             class="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-marine text-base font-bold text-anis sm:size-9 sm:rounded-[11px] sm:text-lg"
@@ -497,13 +548,28 @@ function surTouche(e: KeyboardEvent) {
                             <span class="point size-2 rounded-full bg-marine [animation-delay:300ms]"></span>
                         </div>
                     </div>
-                    <p class="sr-only" aria-live="polite">{{ enReflexion ? 'Sourcia écrit une réponse…' : '' }}</p>
+                    <p class="sr-only" aria-live="polite">{{ annonce }}</p>
                 </div>
             </div>
 
             <!-- Champ de question : collé en bas -->
             <form class="mx-auto flex w-full max-w-[880px] flex-col gap-2" @submit.prevent="envoyer">
+                <!-- Plus de crédits : on dit pourquoi, et quoi faire -->
                 <div
+                    v-if="creditsRestants <= 0"
+                    role="status"
+                    class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d9b866] bg-[#fbf3dc] px-4 py-3 text-[15px]"
+                >
+                    Vous n'avez plus de crédits pour poser une question.
+                    <Link
+                        :href="credits()"
+                        class="flex h-11 items-center rounded-xl bg-marine px-4 font-semibold text-white transition-colors hover:bg-marine-fonce"
+                    >
+                        Ajouter des crédits
+                    </Link>
+                </div>
+                <div
+                    v-else
                     class="flex items-end gap-2 rounded-[18px] border-[1.5px] border-input bg-white py-2 pr-2 pl-4 transition-colors focus-within:border-marine focus-within:ring-2 focus-within:ring-marine sm:gap-2.5 sm:py-2.5 sm:pr-2.5 sm:pl-[18px]"
                 >
                     <label class="flex flex-1">
@@ -513,12 +579,7 @@ function surTouche(e: KeyboardEvent) {
                             ref="champQuestion"
                             v-model="question"
                             rows="1"
-                            :disabled="questionsRestantes <= 0"
-                            :placeholder="
-                                questionsRestantes > 0
-                                    ? 'Posez votre question sur vos documents…'
-                                    : 'Plus de questions disponibles : rechargez votre solde.'
-                            "
+                            placeholder="Posez votre question sur vos documents…"
                             class="field-sizing-content max-h-40 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base outline-none sm:min-h-12"
                             @keydown="surTouche"
                         ></textarea>
@@ -526,7 +587,7 @@ function surTouche(e: KeyboardEvent) {
                     <button
                         type="submit"
                         aria-label="Envoyer la question"
-                        :disabled="question.trim() === '' || questionsRestantes <= 0 || enReflexion"
+                        :disabled="question.trim() === '' || enReflexion"
                         class="group flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-marine text-white transition hover:bg-marine-fonce disabled:cursor-not-allowed disabled:opacity-50 sm:size-[46px]"
                     >
                         <ArrowRight class="size-5 transition-transform group-enabled:group-hover:translate-x-0.5" :stroke-width="2.2" aria-hidden="true" />
@@ -536,7 +597,10 @@ function surTouche(e: KeyboardEvent) {
                     Les réponses s'appuient uniquement sur vos documents.
                 </p>
             </form>
-        </main>
+        </section>
+
+        <!-- Passage d'une source : à côté sur grand écran, par le bas en dessous -->
+        <PassageSource v-model:source="sourceOuverte" :a-cote="grandEcran" />
     </div>
 </template>
 
