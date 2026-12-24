@@ -40,7 +40,7 @@ const { isCurrentUrl } = useCurrentUrl();
                     :key="onglet.titre"
                     :href="onglet.href"
                     :aria-current="isCurrentUrl(onglet.href) ? 'page' : undefined"
-                    class="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition-colors min-[375px]:text-xs sm:min-h-11 sm:flex-row sm:gap-2 sm:px-4 sm:text-[15px]"
+                    class="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition-colors min-[375px]:text-xs sm:min-h-11 sm:flex-row sm:gap-2 sm:px-4 sm:text-[15px] sm:whitespace-nowrap lg:px-3 xl:px-4"
                     :class="
                         isCurrentUrl(onglet.href)
                             ? 'bg-ciel-pale text-marine'
