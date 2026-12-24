@@ -13,6 +13,8 @@ import { computed, onMounted, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import Apparition from '@/components/Apparition.vue';
 import DepotDialog from '@/components/DepotDialog.vue';
+import ModifierDocumentDialog from '@/components/ModifierDocumentDialog.vue';
+import SupprimerDocumentDialog from '@/components/SupprimerDocumentDialog.vue';
 
 type Etat = 'pret' | 'analyse' | 'erreur';
 type Format = 'PDF' | 'DOCX' | 'TXT';
@@ -152,6 +154,48 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
     });
 
     toast.success(`« ${donnees.titre} » a été déposé. Analyse en cours.`);
+}
+
+// Modifier un document
+const modificationOuverte = ref(false);
+const documentAModifier = ref<DocumentDemo | null>(null);
+
+function ouvrirModification(doc: DocumentDemo) {
+    documentAModifier.value = doc;
+    modificationOuverte.value = true;
+}
+
+// En démo : le titre et la description changent dans la liste.
+function surModifie(donnees: { id: number; titre: string; description: string }) {
+    const doc = documents.value.find((d) => d.id === donnees.id);
+
+    if (!doc) {
+        return;
+    }
+
+    doc.titre = donnees.titre;
+    doc.description = donnees.description;
+    toast.success('Document modifié.');
+}
+
+// Supprimer un document
+const suppressionOuverte = ref(false);
+const documentASupprimer = ref<DocumentDemo | null>(null);
+
+function ouvrirSuppression(doc: DocumentDemo) {
+    documentASupprimer.value = doc;
+    suppressionOuverte.value = true;
+}
+
+// En démo : le document disparaît de la liste.
+function surSupprime(id: number) {
+    const doc = documents.value.find((d) => d.id === id);
+
+    documents.value = documents.value.filter((d) => d.id !== id);
+
+    if (doc) {
+        toast.success(`« ${doc.titre} » a été supprimé.`);
+    }
 }
 </script>
 
@@ -318,6 +362,7 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
                             type="button"
                             :aria-label="`Modifier ${doc.titre}`"
                             class="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold text-marine transition-colors hover:bg-ciel-pale"
+                            @click="ouvrirModification(doc)"
                         >
                             <Pencil class="size-4" aria-hidden="true" />
                             <span class="hidden sm:inline">Modifier</span>
@@ -326,6 +371,7 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
                             type="button"
                             :aria-label="`Supprimer ${doc.titre}`"
                             class="flex size-11 cursor-pointer items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-statut-erreur hover:text-statut-erreur-texte"
+                            @click="ouvrirSuppression(doc)"
                         >
                             <Trash2 class="size-[18px]" aria-hidden="true" />
                         </button>
@@ -379,6 +425,8 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
     </div>
 
     <DepotDialog v-model:open="depotOuvert" :fichier-depose="fichierDepose" @depose="surDepose" />
+    <ModifierDocumentDialog v-model:open="modificationOuverte" :document="documentAModifier" @enregistre="surModifie" />
+    <SupprimerDocumentDialog v-model:open="suppressionOuverte" :document="documentASupprimer" @supprime="surSupprime" />
 </template>
 
 <style scoped>
