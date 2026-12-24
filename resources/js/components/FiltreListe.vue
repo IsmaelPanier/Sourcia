@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ChevronDown } from '@lucide/vue';
 
-// Filtre en liste déroulante : « Format : Tous »
+// Filtre en liste déroulante : « Modèle : Tous »
 const choix = defineModel<string>({ required: true });
 
 defineProps<{
@@ -11,16 +11,14 @@ defineProps<{
 </script>
 
 <template>
-    <label
-        class="relative flex h-11 shrink-0 items-center rounded-xl border-[1.5px] border-input bg-white pl-3.5 text-sm text-muted-foreground transition focus-within:border-marine focus-within:ring-2 focus-within:ring-marine hover:border-marine"
-    >
+    <label class="champ relative flex min-h-11 items-center rounded-xl pl-3.5 text-[15px] text-slate-600">
         <span class="shrink-0">{{ libelle }}&nbsp;:</span>
         <select
             v-model="choix"
-            class="h-full min-w-0 flex-1 cursor-pointer text-ellipsis appearance-none rounded-xl bg-transparent pr-9 pl-1.5 font-semibold text-foreground outline-none"
+            class="min-h-11 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent pr-9 pl-1.5 font-semibold text-ellipsis text-slate-900"
         >
             <option v-for="option in options" :key="option.valeur" :value="option.valeur">{{ option.libelle }}</option>
         </select>
-        <ChevronDown class="pointer-events-none absolute right-3.5 size-3.5" aria-hidden="true" />
+        <ChevronDown class="pointer-events-none absolute right-3 size-4" aria-hidden="true" />
     </label>
 </template>

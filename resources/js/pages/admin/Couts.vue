@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import { Coins, SearchX } from '@lucide/vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { ArrowLeft } from '@lucide/vue';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import Apparition from '@/components/Apparition.vue';
 import FiltreListe from '@/components/FiltreListe.vue';
 import GraphiqueBarres from '@/components/GraphiqueBarres.vue';
 import { euros } from '@/lib/offres';
 import { AUJOURDHUI, requetesDemo } from '@/lib/requetesDemo';
 import type { RequeteIa } from '@/lib/requetesDemo';
 import { accord, INCONNU } from '@/lib/texte';
+import { apercu } from '@/routes/admin';
 
 // Données de démo, à remplacer par celles envoyées par le contrôleur.
 const requetes: RequeteIa[] = requetesDemo;
@@ -71,19 +71,20 @@ const enNombre = (nombre: number) => nombre.toLocaleString('fr-FR').replaceAll('
 
 const chiffres = computed(() => [
     {
+        libelle: 'Coût total estimé',
+        valeur: total.value === null ? INCONNU : euros(total.value),
+    },
+    {
         libelle: 'Questions posées',
         valeur: enNombre(requetesPeriode.value.length),
-        fond: 'bg-white',
     },
     {
         libelle: 'Coût moyen par question',
         valeur: connues.value.length === 0 ? INCONNU : eurosFins(somme(connues.value) / connues.value.length),
-        fond: 'bg-white',
     },
     {
         libelle: 'Tokens consommés',
         valeur: connues.value.length === 0 ? INCONNU : enNombre(connues.value.reduce((t, r) => t + (r.tokens ?? 0), 0)),
-        fond: 'bg-white',
     },
 ]);
 
@@ -166,7 +167,7 @@ function effacerFiltres() {
     filtreCout.value = '';
 }
 
-// Arrivée depuis l'aperçu : /admin/couts?cout=inconnu montre directement la liste filtrée
+// Arrivée depuis un lien : /admin/couts?cout=inconnu montre directement la liste filtrée
 onMounted(async () => {
     if (new URLSearchParams(window.location.search).get('cout') === 'inconnu') {
         filtreCout.value = 'inconnu';
@@ -177,203 +178,104 @@ onMounted(async () => {
 </script>
 
 <template>
-    <Head title="Coûts IA - Administration" />
+    <Head title="Coût de l’IA - Administration" />
 
-    <div class="flex flex-col gap-5 sm:gap-6">
-        <!-- Période : elle s'applique à toute la page -->
-        <Apparition class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <fieldset class="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1.5 sm:flex sm:shrink-0 border border-border">
-                <legend class="sr-only">Période</legend>
-                <label
-                    v-for="(option, cle) in periodes"
-                    :key="cle"
-                    class="flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-1.5 text-center text-[13px] leading-tight font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-marine sm:px-4 sm:text-sm sm:whitespace-nowrap"
-                    :class="periode === cle ? 'bg-marine text-white' : 'text-muted-foreground hover:bg-muted hover:text-marine'"
-                >
-                    <input v-model="periode" type="radio" name="periode" :value="cle" class="sr-only" />
-                    {{ option.libelle }}
-                </label>
-            </fieldset>
-            <p aria-live="polite" class="text-sm text-muted-foreground">{{ intervalle }}</p>
-        </Apparition>
+    <Link :href="apercu()" class="lien-action -mt-3">
+        <ArrowLeft class="size-4" aria-hidden="true" />
+        Statistiques
+    </Link>
+    <h2 class="titre-section mt-2">Coût de l’IA</h2>
 
-        <!-- Chiffres -->
-        <section aria-labelledby="total-titre" class="grid gap-3 sm:gap-6 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-            <Apparition
-                :delai="60"
-                class="flex flex-col gap-3 rounded-2xl border border-border bg-white p-5 sm:p-6"
-            >
-                <h2 id="total-titre" class="relative flex items-center gap-2 text-[15px] font-semibold">
-                    <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ciel-pale">
-                        <Coins class="size-[18px] text-marine" />
-                    </span>
-                    Coût total estimé
-                </h2>
-                <p class="relative leading-none font-semibold" :class="total === null ? 'text-[30px]' : 'text-[42px]'">
-                    {{ total === null ? INCONNU : euros(total) }}
-                </p>
-                <p v-if="nombreInconnues > 0" class="relative text-sm text-muted-foreground">
-                    Sans compter {{ nombreInconnues }} {{ accord(nombreInconnues, 'question', 'questions') }} au coût inconnu
-                </p>
-                <p v-else class="relative text-sm text-muted-foreground">Tous les coûts sont connus</p>
-            </Apparition>
+    <!-- Période : elle s'applique à toute la page -->
+    <fieldset class="mt-4 grid grid-cols-3 rounded-xl bg-slate-100 p-1">
+        <legend class="sr-only">Période</legend>
+        <label
+            v-for="(option, cle) in periodes"
+            :key="cle"
+            class="flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-1.5 text-center text-[15px] leading-tight font-semibold text-slate-600 transition duration-200 has-checked:bg-white has-checked:text-slate-900 has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-indigo-600 motion-reduce:transition-none"
+        >
+            <input v-model="periode" type="radio" name="periode" :value="cle" class="sr-only" />
+            {{ option.libelle }}
+        </label>
+    </fieldset>
+    <p aria-live="polite" class="mt-3 text-slate-600">
+        {{ intervalle }}<template v-if="nombreInconnues > 0">, sans compter {{ nombreInconnues }}
+            {{ accord(nombreInconnues, 'question', 'questions') }} au coût inconnu</template>
+    </p>
 
-            <dl class="grid gap-3 min-[480px]:grid-cols-3 sm:gap-6 lg:contents">
-                <Apparition
-                    v-for="(chiffre, index) in chiffres"
-                    :key="chiffre.libelle"
-                    :delai="120 + index * 60"
-                    class="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-border p-4 min-[480px]:flex-col min-[480px]:items-start sm:p-5"
-                    :class="chiffre.fond"
-                >
-                    <dt class="text-sm leading-snug text-muted-foreground">{{ chiffre.libelle }}</dt>
-                    <dd class="text-xl leading-tight font-semibold sm:text-2xl">{{ chiffre.valeur }}</dd>
-                </Apparition>
-            </dl>
-        </section>
-
-        <!-- Graphique et modèles -->
-        <div class="grid gap-3 sm:gap-6 lg:grid-cols-[1.6fr_1fr]">
-            <Apparition
-                as="section"
-                aria-labelledby="jours-titre"
-                class="min-w-0 rounded-2xl bg-white p-5 sm:p-6 border border-border"
-            >
-                <h2 id="jours-titre" class="text-base font-semibold">Coût par jour</h2>
-                <p v-if="nombreInconnues > 0" class="text-sm text-muted-foreground">Sans les questions au coût inconnu</p>
-                <GraphiqueBarres
-                    :key="periode"
-                    :points="points"
-                    :format="eurosFins"
-                    :etiquette="euros"
-                    :colonnes="['Jour', 'Coût estimé']"
-                />
-            </Apparition>
-
-            <Apparition
-                as="section"
-                :delai="80"
-                aria-labelledby="modeles-titre"
-                class="flex min-w-0 flex-col gap-4 rounded-2xl bg-white p-5 sm:p-6 border border-border"
-            >
-                <h2 id="modeles-titre" class="text-base font-semibold">Coût par modèle</h2>
-                <ul class="flex flex-col gap-4">
-                    <li v-for="ligne in parModele" :key="ligne.modele" class="flex flex-col gap-1.5">
-                        <span class="flex flex-wrap items-baseline justify-between gap-x-3">
-                            <span class="text-[15px] font-semibold">{{ ligne.modele }}</span>
-                            <span class="text-[15px] font-semibold">{{ ligne.cout === null ? INCONNU : euros(ligne.cout) }}</span>
-                        </span>
-                        <span aria-hidden="true" class="h-2 overflow-hidden rounded-full bg-[#dfe6f5]">
-                            <span class="block h-full rounded-full bg-marine" :style="{ width: `${ligne.part}%` }"></span>
-                        </span>
-                        <span class="text-[13px] text-muted-foreground">
-                            {{ ligne.questions }} {{ accord(ligne.questions, 'question', 'questions') }}
-                        </span>
-                    </li>
-                </ul>
-            </Apparition>
+    <dl class="mt-3 border-b border-slate-200">
+        <div
+            v-for="chiffre in chiffres"
+            :key="chiffre.libelle"
+            class="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-slate-200 py-3.5"
+        >
+            <dt class="font-semibold">{{ chiffre.libelle }}</dt>
+            <dd class="text-2xl font-semibold tracking-tight tabular-nums">{{ chiffre.valeur }}</dd>
         </div>
+    </dl>
 
-        <!-- Liste des questions -->
-        <Apparition as="section" aria-labelledby="questions-titre" class="flex flex-col gap-3.5">
-            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div>
-                    <h2 id="questions-titre" ref="titreListe" tabindex="-1" class="scroll-mt-6 text-[19px] font-semibold outline-none">
-                        Détail par question
-                    </h2>
-                    <p aria-live="polite" class="text-sm text-muted-foreground">
-                        {{ affichees.length }} sur {{ resultats.length }} {{ accord(resultats.length, 'question', 'questions') }}
-                    </p>
-                </div>
-                <div class="flex gap-2 max-[479px]:flex-col">
-                    <FiltreListe v-model="filtreModele" libelle="Modèle" :options="optionsModele" />
-                    <FiltreListe v-model="filtreCout" libelle="Coût" :options="optionsCout" />
-                </div>
-            </div>
+    <section aria-labelledby="jours-titre" class="mt-12">
+        <h3 id="jours-titre" class="text-lg font-semibold tracking-tight">Coût par jour</h3>
+        <GraphiqueBarres :key="periode" :points="points" :format="eurosFins" :etiquette="euros" :colonnes="['Jour', 'Coût estimé']" />
+    </section>
 
-            <template v-if="resultats.length > 0">
-                <!-- Téléphone : une carte par question -->
-                <ul class="flex flex-col gap-2.5 md:hidden">
-                    <li
-                        v-for="requete in affichees"
-                        :key="requete.id"
-                        class="flex flex-col gap-1 rounded-[18px] bg-white p-4 border border-border"
-                    >
-                        <span class="flex items-baseline justify-between gap-3 text-[15px] font-semibold">
-                            <span>{{ requete.utilisateur }}</span>
-                            <span :class="{ 'text-muted-foreground': requete.cout === null }">
-                                <span class="sr-only">Coût&nbsp;: </span>{{ requete.cout === null ? INCONNU : eurosFins(requete.cout) }}
-                            </span>
-                        </span>
-                        <span class="text-sm text-muted-foreground">{{ dateHeure(requete.date) }}</span>
-                        <span class="flex flex-wrap justify-between gap-x-3 text-sm text-muted-foreground">
-                            <span>{{ requete.modele }}</span>
-                            <span>{{ requete.tokens === null ? 'Tokens inconnus' : `${enNombre(requete.tokens)} tokens` }}</span>
-                        </span>
-                    </li>
-                </ul>
-
-                <!-- À partir de 768 px : tableau -->
-                <div class="hidden rounded-2xl bg-white px-2 pb-2 md:block border border-border">
-                    <table class="w-full text-[15px]">
-                        <caption class="sr-only">Coût de chaque question</caption>
-                        <thead>
-                            <tr class="text-left text-[13px] text-muted-foreground">
-                                <th scope="col" class="px-3 py-3.5 font-semibold lg:px-5">Utilisateur</th>
-                                <th scope="col" class="px-3 py-3.5 font-semibold lg:px-5">Date</th>
-                                <th scope="col" class="px-3 py-3.5 font-semibold lg:px-5">Modèle</th>
-                                <th scope="col" class="px-3 py-3.5 text-right font-semibold lg:px-5">Tokens</th>
-                                <th scope="col" class="px-3 py-3.5 text-right font-semibold lg:px-5">Coût estimé</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr
-                                v-for="requete in affichees"
-                                :key="requete.id"
-                                class="border-t border-border transition-colors hover:bg-[#f7f9fe]"
-                            >
-                                <th scope="row" class="px-3 py-3 text-left font-semibold lg:px-5">{{ requete.utilisateur }}</th>
-                                <td class="px-3 py-3 text-sm text-muted-foreground lg:px-5">{{ dateHeure(requete.date) }}</td>
-                                <td class="px-3 py-3 text-sm text-muted-foreground lg:px-5">{{ requete.modele }}</td>
-                                <td class="px-3 py-3 text-right text-sm text-muted-foreground tabular-nums lg:px-5">
-                                    {{ requete.tokens === null ? INCONNU : enNombre(requete.tokens) }}
-                                </td>
-                                <td
-                                    class="px-3 py-3 text-right tabular-nums lg:px-5"
-                                    :class="requete.cout === null ? 'text-sm text-muted-foreground' : 'font-semibold'"
-                                >
-                                    {{ requete.cout === null ? INCONNU : eurosFins(requete.cout) }}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <button
-                    v-if="affichees.length < resultats.length"
-                    type="button"
-                    class="flex h-11 cursor-pointer items-center self-center rounded-xl bg-white px-5 text-sm font-semibold text-marine transition-colors hover:bg-ciel-pale border border-border"
-                    @click="afficherPlus"
-                >
-                    Afficher plus de questions
-                </button>
-            </template>
-
-            <!-- Aucun résultat -->
-            <div v-else class="flex flex-col items-center gap-3 rounded-2xl bg-white px-4 py-10 text-center">
-                <span aria-hidden="true" class="flex size-14 items-center justify-center rounded-2xl bg-ciel-pale">
-                    <SearchX class="size-7 text-marine" />
+    <section aria-labelledby="modeles-titre" class="mt-10">
+        <h3 id="modeles-titre" class="text-lg font-semibold tracking-tight">Coût par modèle</h3>
+        <ul class="mt-2 border-b border-slate-200">
+            <li v-for="ligne in parModele" :key="ligne.modele" class="border-t border-slate-200 py-3.5">
+                <p class="flex flex-wrap items-baseline justify-between gap-x-4">
+                    <span>
+                        <span class="font-semibold">{{ ligne.modele }}</span>
+                        <span class="text-[15px] text-slate-600">, {{ ligne.questions }} {{ accord(ligne.questions, 'question', 'questions') }}</span>
+                    </span>
+                    <span class="font-semibold tabular-nums">{{ ligne.cout === null ? INCONNU : euros(ligne.cout) }}</span>
+                </p>
+                <span aria-hidden="true" class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-200">
+                    <span class="block h-full rounded-full bg-indigo-600" :style="{ width: `${ligne.part}%` }"></span>
                 </span>
-                <p class="text-base font-semibold">Aucune question ne correspond à ces filtres</p>
-                <button
-                    v-if="filtreModele !== '' || filtreCout !== ''"
-                    type="button"
-                    class="h-11 cursor-pointer rounded-xl px-4 text-sm font-semibold text-marine transition-colors hover:bg-ciel-pale"
-                    @click="effacerFiltres"
+            </li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="questions-titre" class="mt-12">
+        <h3 id="questions-titre" ref="titreListe" tabindex="-1" class="scroll-mt-24 text-lg font-semibold tracking-tight">Détail par question</h3>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <FiltreListe v-model="filtreModele" libelle="Modèle" :options="optionsModele" />
+            <FiltreListe v-model="filtreCout" libelle="Coût" :options="optionsCout" />
+        </div>
+        <p aria-live="polite" class="mt-3 text-[15px] text-slate-600">
+            {{ affichees.length }} sur {{ resultats.length }} {{ accord(resultats.length, 'question', 'questions') }}
+        </p>
+
+        <template v-if="resultats.length > 0">
+            <ul class="mt-3 border-b border-slate-200">
+                <li
+                    v-for="requete in affichees"
+                    :key="requete.id"
+                    class="flex items-baseline justify-between gap-4 border-t border-slate-200 py-3"
                 >
-                    Effacer les filtres
-                </button>
-            </div>
-        </Apparition>
-    </div>
+                    <p class="min-w-0">
+                        <span class="block font-semibold">{{ requete.utilisateur }}</span>
+                        <span class="block text-[15px] text-slate-600">{{ dateHeure(requete.date) }}</span>
+                    </p>
+                    <p class="text-right">
+                        <span class="block tabular-nums" :class="requete.cout === null ? 'text-slate-600' : 'font-semibold'">
+                            <span class="sr-only">Coût&nbsp;: </span>{{ requete.cout === null ? INCONNU : eurosFins(requete.cout) }}
+                        </span>
+                        <span class="block text-[15px] text-slate-600">
+                            <span class="max-sm:hidden">{{ requete.modele }}, </span>
+                            {{ requete.tokens === null ? 'tokens inconnus' : `${enNombre(requete.tokens)} tokens` }}
+                        </span>
+                    </p>
+                </li>
+            </ul>
+            <button v-if="affichees.length < resultats.length" type="button" class="lien-action mt-2" @click="afficherPlus">
+                Afficher plus de questions
+            </button>
+        </template>
+        <div v-else class="mt-3">
+            <p class="text-slate-600">Aucune question ne correspond à ces filtres.</p>
+            <button type="button" class="lien-action mt-1" @click="effacerFiltres">Effacer les filtres</button>
+        </div>
+    </section>
 </template>
