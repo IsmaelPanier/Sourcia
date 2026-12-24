@@ -104,7 +104,7 @@ onBeforeUnmount(() => {
             v-if="menuOuvert"
             id="menu-mobile"
             aria-label="Menu"
-            class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-slate-200 bg-white px-4 pt-2 pb-5 shadow-[0_24px_40px_rgb(79_70_229/.12)] duration-200 animate-in fade-in slide-in-from-top-2 motion-reduce:animate-none sm:px-8 lg:hidden"
+            class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-slate-200 bg-white px-4 pt-2 pb-5 shadow-[0_24px_40px_rgb(15_23_42/.12)] duration-200 animate-in fade-in slide-in-from-top-2 motion-reduce:animate-none sm:px-8 lg:hidden"
         >
             <a
                 v-for="lien in liens"

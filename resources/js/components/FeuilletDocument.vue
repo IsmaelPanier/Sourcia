@@ -11,7 +11,7 @@ defineProps<{
 <template>
     <article
         :aria-label="page.numero ? `Page ${page.numero}` : 'Contenu du document'"
-        class="rounded-md border border-slate-200 bg-white px-6 pt-7 pb-6 shadow-[0_10px_30px_rgb(99_102_241/.14)] sm:px-9 sm:pt-9"
+        class="rounded-md border border-slate-200 bg-white px-6 pt-7 pb-6 shadow-[0_10px_30px_rgb(15_23_42/.14)] sm:px-9 sm:pt-9"
     >
         <div class="space-y-4 text-base leading-[1.75] text-slate-700">
             <template v-for="bloc in page.blocs" :key="bloc">

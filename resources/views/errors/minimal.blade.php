@@ -46,12 +46,12 @@
                 color: #0f172a;
                 /* La même lumière que dans l'application */
                 background:
-                    radial-gradient(closest-side, rgb(129 140 248 / 0.35), transparent) right -12rem top -14rem / 48rem 36rem no-repeat,
-                    radial-gradient(closest-side, rgb(56 189 248 / 0.22), transparent) right 14rem top -18rem / 40rem 32rem no-repeat,
+                    radial-gradient(closest-side, rgb(255 220 90 / 0.36), transparent) right -12rem top -14rem / 48rem 36rem no-repeat,
+                    radial-gradient(closest-side, rgb(90 140 255 / 0.22), transparent) right 14rem top -18rem / 40rem 32rem no-repeat,
                     #ffffff;
             }
 
-            a:focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }
+            a:focus-visible { outline: 3px solid #1450e6; outline-offset: 2px; }
 
             /* Visible seulement quand on l'atteint au clavier */
             .evitement {
@@ -61,7 +61,7 @@
                 z-index: 10;
                 padding: 10px 20px;
                 border-radius: 12px;
-                background: #4338ca;
+                background: #0042c8;
                 color: #ffffff;
                 font-weight: 600;
                 text-decoration: none;
@@ -89,7 +89,7 @@
                 width: 32px;
                 height: 32px;
                 border-radius: 10px;
-                background: #4338ca;
+                background: #0042c8;
             }
 
             main {
@@ -102,7 +102,17 @@
 
             .code { font-weight: 600; }
 
-            .code span { padding: 2px 8px; background: #d9f65c; }
+            .code span { position: relative; padding: 2px 10px; }
+
+            /* Trait de feutre, comme sur le reste du site */
+            .code span::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                z-index: -1;
+                background: #ffdc4a;
+                clip-path: polygon(1% 16%, 99% 0, 97% 34%, 100% 58%, 98% 84%, 2% 100%, 3% 66%, 0 40%);
+            }
 
             h1 {
                 max-width: 16em;
@@ -130,8 +140,8 @@
             }
 
             .principal {
-                background: linear-gradient(120deg, #4f46e5, #2563eb);
-                box-shadow: 0 4px 14px rgb(79 70 229 / 0.3);
+                background: linear-gradient(120deg, #1450e6, #0042c8);
+                box-shadow: 0 4px 14px rgb(15 23 42 / 0.25);
                 color: #ffffff;
             }
 
@@ -153,7 +163,7 @@
         <header>
             <a href="{{ url('/') }}" class="logo" aria-label="Sourcia, accueil">
                 <span aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-linecap="round" stroke-width="2.6"><path d="M2 3.5h16" stroke="#fff" /><path d="M2 10h12" stroke="#d9f65c" stroke-width="5" /><path d="M2 16.5h9" stroke="#fff" /></svg>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-linecap="round" stroke-width="2.6"><path d="M2 3.5h16" stroke="#fff" /><path d="M2 10h12" stroke="#ffdc4a" stroke-width="5" /><path d="M2 16.5h9" stroke="#fff" /></svg>
                 </span>
                 Sourcia
             </a>

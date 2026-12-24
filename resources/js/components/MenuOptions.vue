@@ -45,7 +45,7 @@ function surFermeture(evenement: Event) {
         </DropdownMenuTrigger>
         <DropdownMenuContent
             align="end"
-            class="w-48 rounded-xl border-slate-200 p-1.5 shadow-[0_12px_32px_rgb(79_70_229/.16)] motion-reduce:animate-none!"
+            class="w-48 rounded-xl border-slate-200 p-1.5 shadow-[0_12px_32px_rgb(15_23_42/.16)] motion-reduce:animate-none!"
             @close-auto-focus="surFermeture"
         >
             <DropdownMenuItem

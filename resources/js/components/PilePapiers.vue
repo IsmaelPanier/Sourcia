@@ -37,7 +37,7 @@ function suivre(evenement: PointerEvent) {
             :style="{ transform: `translate(${decalage.x * papier.force}px, ${decalage.y * papier.force}px)` }"
         >
             <div
-                class="papier w-60 rounded-lg border border-slate-200 bg-white p-6 shadow-[0_18px_44px_rgb(49_46_129/.16)]"
+                class="papier w-60 rounded-lg border border-slate-200 bg-white p-6 shadow-[0_18px_44px_rgb(15_23_42/.16)]"
                 :class="papier.classe"
                 :style="{ animationDelay: `${150 + index * 130}ms` }"
             >

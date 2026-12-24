@@ -69,8 +69,9 @@ const { stop } = useIntersectionObserver(
 }
 
 .trace-etape {
-    padding: 0.1em 0.2em;
-    background: linear-gradient(var(--color-marqueur), var(--color-marqueur)) no-repeat 0 0 / 100% 100%;
+    padding: 0.15em 0.35em 0.2em;
+    margin: 0 -0.35em;
+    background: var(--trait-feutre) no-repeat 0 0 / 100% 100%;
 }
 
 @media (prefers-reduced-motion: no-preference) {

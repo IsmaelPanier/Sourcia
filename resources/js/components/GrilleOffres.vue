@@ -77,8 +77,8 @@ watch([type, () => props.actuelle], () => {
                     class="relative flex w-full flex-col rounded-2xl p-5 transition duration-300 ease-out hover:-translate-y-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 @4xl:p-7"
                     :class="
                         offre.recommandee
-                            ? 'fond-sombre bg-indigo-950 text-white shadow-[0_24px_50px_rgb(49_46_129/.3)]'
-                            : 'border border-slate-200 bg-white hover:shadow-[0_24px_50px_rgb(49_46_129/.12)]'
+                            ? 'fond-sombre bg-indigo-950 text-white shadow-[0_24px_50px_rgb(15_23_42/.3)]'
+                            : 'border border-slate-200 bg-white hover:shadow-[0_24px_50px_rgb(15_23_42/.12)]'
                     "
                 >
                     <span

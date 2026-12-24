@@ -72,7 +72,7 @@ const questionsPosees = computed(() => compte.value.utilisation.reduce((total, j
 
             <form class="mt-6" @submit.prevent="poserQuestion">
                 <label for="question" class="sr-only">Votre question</label>
-                <div class="champ flex items-center gap-2 rounded-2xl p-2 pl-4 shadow-[0_8px_24px_rgb(99_102_241/.12)]">
+                <div class="champ flex items-center gap-2 rounded-2xl p-2 pl-4 shadow-[0_8px_24px_rgb(15_23_42/.12)]">
                     <MarqueSourcia class="max-sm:hidden" />
                     <input
                         id="question"

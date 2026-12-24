@@ -290,7 +290,7 @@ function surTouche(e: KeyboardEvent) {
                                                         type="button"
                                                         :aria-label="`Voir la source ${morceau.valeur}`"
                                                         :aria-expanded="estOuverte(message.id, Number(morceau.valeur) - 1)"
-                                                        class="ml-1.5 inline-grid h-6 min-w-6 cursor-pointer place-items-center rounded-md border border-indigo-200 bg-linear-to-br from-indigo-50 to-cyan-50 px-1 align-[1px] text-[13px] font-semibold text-indigo-700 transition duration-200 hover:border-indigo-500 aria-expanded:border-lime-600 aria-expanded:bg-marqueur aria-expanded:bg-none aria-expanded:text-indigo-950 motion-reduce:transition-none"
+                                                        class="ml-1.5 inline-grid h-6 min-w-6 cursor-pointer place-items-center rounded-md border border-indigo-200 bg-indigo-50 px-1 align-[1px] text-[13px] font-semibold text-indigo-700 transition duration-200 hover:border-indigo-500 aria-expanded:border-indigo-950 aria-expanded:bg-marqueur aria-expanded:text-indigo-950 motion-reduce:transition-none"
                                                         @click="ouvrirSource(message.id, Number(morceau.valeur) - 1)"
                                                     >
                                                         {{ morceau.valeur }}
@@ -348,7 +348,7 @@ function surTouche(e: KeyboardEvent) {
                 </div>
                 <form v-else @submit.prevent="envoyer(question)">
                     <label for="question" class="sr-only">Votre question</label>
-                    <div class="champ flex items-end gap-2 rounded-2xl p-2 pl-4 shadow-[0_8px_24px_rgb(99_102_241/.12)]">
+                    <div class="champ flex items-end gap-2 rounded-2xl p-2 pl-4 shadow-[0_8px_24px_rgb(15_23_42/.12)]">
                         <!-- Le champ grandit avec le texte (jusqu'à environ 6 lignes) -->
                         <textarea
                             id="question"

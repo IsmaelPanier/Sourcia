@@ -102,7 +102,7 @@ onBeforeUnmount(() => window.clearTimeout(minuteur));
 </script>
 
 <template>
-    <div ref="demo" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_rgb(79_70_229/.12)] lg:grid lg:grid-cols-[1.1fr_1fr]">
+    <div ref="demo" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_rgb(15_23_42/.12)] lg:grid lg:grid-cols-[1.1fr_1fr]">
         <div class="flex flex-col p-4 sm:p-8">
             <div aria-live="polite" class="flex flex-1 flex-col justify-center lg:min-h-64">
                 <div :key="choix" class="space-y-4 duration-300 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">

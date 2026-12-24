@@ -38,7 +38,7 @@ void createInertiaApp({
     },
     // Barre de chargement entre deux pages, en indigo
     progress: {
-        color: '#4f46e5',
+        color: '#1450e6',
     },
 });
 
