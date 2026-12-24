@@ -1,32 +1,28 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import {
-    ArrowRight,
-    CalendarDays,
-    ChartColumn,
-    CreditCard,
-    FileText,
-    MessageCircle,
-    Plus,
-    Search,
-    Upload,
-} from '@lucide/vue';
+import { ArrowRight, ChevronRight, Upload } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import Apparition from '@/components/Apparition.vue';
+import ChampRecherche from '@/components/ChampRecherche.vue';
+import JaugeCredits from '@/components/JaugeCredits.vue';
+import { useCompte } from '@/lib/compteDemo';
+import { jourEtMois } from '@/lib/dates';
+import { deposerQuestion } from '@/lib/questionEnAttente';
+import { accord } from '@/lib/texte';
 import { chat, credits, documents } from '@/routes';
 
 const page = usePage();
 const prenom = computed(() => page.props.auth.user.name.split(' ')[0]);
 
-const liens = {
-    chat: chat().url,
-    nouvelleQuestion: `${chat().url}?nouvelle=1`,
-    documents: documents().url,
-    depot: `${documents().url}?depot=1`,
-    credits: credits().url,
-};
-
 const lienConversation = (id: number) => `${chat().url}?conversation=${id}`;
+
+// Question : elle part dans le Chat, qui l'envoie à l'arrivée
+const question = ref('');
+
+function poserQuestion() {
+    deposerQuestion(question.value);
+    router.visit(`${chat().url}?nouvelle=1`);
+}
 
 // Recherche : ouvre la page Documents, déjà filtrée (/documents?recherche=…)
 const recherche = ref('');
@@ -34,314 +30,161 @@ const recherche = ref('');
 function rechercher() {
     const texte = recherche.value.trim();
 
-    router.visit(texte === '' ? liens.documents : `${liens.documents}?recherche=${encodeURIComponent(texte)}`);
+    router.visit(texte === '' ? documents().url : `${documents().url}?recherche=${encodeURIComponent(texte)}`);
 }
 
-const raccourcis = [
-    { titre: 'Déposer un document', icone: Upload, fond: 'bg-ciel-pale', href: liens.depot },
-    { titre: 'Poser une question', icone: MessageCircle, fond: 'border border-anis-bord bg-anis', href: liens.nouvelleQuestion },
-    { titre: 'Mes documents', icone: FileText, fond: 'bg-ciel-pale', href: liens.documents },
-    { titre: 'Acheter des crédits', icone: CreditCard, fond: 'border border-anis-bord bg-anis', href: liens.credits },
-];
+// Crédits : les mêmes chiffres que le Chat et la page Crédits
+const compte = useCompte();
 
 // Données de démo, à remplacer par celles envoyées par le contrôleur.
 // conversationId correspond aux conversations de démo du Chat.
 const dernieresQuestions = [
-    { conversationId: 2, question: 'Quel est le délai pour envoyer mon justificatif\u00a0?', detail: 'Source : procedure.txt · 16 déc.', fond: 'border border-anis-bord bg-anis' },
-    { conversationId: 3, question: 'Quelle est la procédure de remboursement\u00a0?', detail: 'Source : procedure.txt · 15 déc.', fond: 'bg-ciel-pale' },
-    { conversationId: 4, question: 'Quels délais de préavis dans mes contrats\u00a0?', detail: '2 sources · 12 déc.', fond: 'border border-anis-bord bg-anis' },
+    { conversationId: 1, question: 'Y a-t-il une pénalité en cas de retard\u00a0?', detail: '24 déc., réponse non trouvée' },
+    { conversationId: 2, question: 'Quel est le délai pour envoyer mon justificatif\u00a0?', detail: '23 déc., 1 source' },
+    { conversationId: 3, question: 'Quelle est la procédure de remboursement\u00a0?', detail: '21 déc., 1 source' },
 ];
-
-// Démo : « total » sera le nombre de crédits de la dernière recharge
-const solde = { restantes: 12, total: 20 };
-const pourcentage = Math.round((solde.restantes / solde.total) * 100);
-
-// Chaque mini-carte a sa couleur : pastille de l'icône et léger dégradé de fond.
-// « unite » s'affiche en petit juste après le chiffre (« 8 questions »).
-const miniChiffres = [
-    {
-        libelle: 'Documents',
-        valeur: '4',
-        unite: '',
-        icone: FileText,
-        pastille: 'bg-ciel-pale text-marine',
-        fond: 'bg-white',
-    },
-    {
-        libelle: 'posées ce mois-ci',
-        valeur: '8',
-        unite: 'questions',
-        icone: ChartColumn,
-        pastille: 'border border-anis-bord bg-anis text-marine-fonce',
-        fond: 'bg-white',
-    },
-    {
-        libelle: 'Dernier dépôt',
-        valeur: '15 déc.',
-        unite: '',
-        icone: CalendarDays,
-        pastille: 'border border-[#efe3bf] bg-[#fbf3dc] text-[#8a6a1f]',
-        fond: 'bg-white',
-    },
-];
+const mesDocuments = { total: 4, dernierDepot: '2026-12-16', enErreur: 1 };
 </script>
 
 <template>
     <Head title="Tableau de bord" />
 
-    <div class="flex flex-1 flex-col gap-6 px-[clamp(16px,3.5vw,48px)] pt-5 pb-8 sm:gap-7 sm:pt-7 sm:pb-10">
-        <!-- Recherche et bouton principal : l'un sous l'autre sur téléphone -->
-        <Apparition class="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-            <form role="search" class="w-full sm:w-auto sm:flex-[0_1_340px]" @submit.prevent="rechercher">
-                <div
-                    class="flex h-[46px] items-center gap-2.5 rounded-xl bg-white pr-[3px] pl-4 text-muted-foreground transition border border-border"
-                >
-                    <Search class="size-[18px] shrink-0" aria-hidden="true" />
-                    <label for="recherche-documents" class="sr-only">Rechercher un document par titre</label>
-                    <input
-                        id="recherche-documents"
-                        v-model="recherche"
-                        type="search"
-                        enterkeyhint="search"
-                        placeholder="Rechercher un document…"
-                        class="h-full min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none"
-                    />
-                    <!-- Flèche de validation : apparaît dès qu'on a tapé quelque chose -->
-                    <Transition
-                        enter-active-class="transition duration-200 ease-out motion-reduce:transition-none"
-                        enter-from-class="scale-75 opacity-0"
-                        leave-active-class="transition duration-150 ease-in motion-reduce:transition-none"
-                        leave-to-class="scale-75 opacity-0"
-                    >
-                        <button
-                            v-if="recherche.trim() !== ''"
-                            type="submit"
-                            aria-label="Lancer la recherche"
-                            class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-marine text-white transition-colors hover:bg-marine-fonce"
-                        >
-                            <ArrowRight class="size-[18px]" :stroke-width="2.2" aria-hidden="true" />
-                        </button>
-                    </Transition>
+    <div class="flex flex-1 flex-col gap-5 px-[clamp(16px,3.5vw,48px)] pt-5 pb-8 sm:gap-6 sm:pt-8 sm:pb-10">
+        <!-- L'action principale : poser une question -->
+        <Apparition
+            as="section"
+            aria-labelledby="bonjour-titre"
+            class="flex items-center gap-8 rounded-2xl border border-border bg-white px-5 py-6 sm:px-8 sm:py-8"
+        >
+            <div class="flex min-w-0 flex-1 flex-col gap-5">
+                <div class="flex flex-col gap-1.5">
+                    <h1 id="bonjour-titre" class="text-[clamp(26px,5vw,36px)] leading-tight font-semibold break-words">
+                        Bonjour {{ prenom }}&nbsp;!
+                    </h1>
+                    <p class="text-base text-muted-foreground sm:text-[17px]">Que cherchez-vous dans vos documents&nbsp;?</p>
                 </div>
-            </form>
-            <Link
-                :href="liens.nouvelleQuestion"
-                class="group flex h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-marine px-5 text-[15px] font-semibold text-white transition hover:bg-marine-fonce sm:w-auto"
-            >
-                <Plus class="size-[18px] text-anis transition-transform group-hover:rotate-90" aria-hidden="true" />
-                Nouvelle question
-            </Link>
+
+                <form class="flex max-w-[640px] flex-col gap-2.5 sm:flex-row" @submit.prevent="poserQuestion">
+                    <label for="question" class="sr-only">Votre question</label>
+                    <input
+                        id="question"
+                        v-model="question"
+                        type="text"
+                        enterkeyhint="send"
+                        autocomplete="off"
+                        placeholder="Posez votre question…"
+                        class="h-12 w-full min-w-0 rounded-xl border border-input bg-white px-4 text-base sm:flex-1"
+                    />
+                    <button
+                        type="submit"
+                        class="flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine px-5 text-[15px] font-semibold text-white transition-colors hover:bg-marine-fonce"
+                    >
+                        Poser la question
+                        <ArrowRight class="size-[18px] text-anis" aria-hidden="true" />
+                    </button>
+                </form>
+            </div>
+
+            <!-- Illustration : seulement quand la place ne manque pas -->
+            <svg width="190" height="164" viewBox="0 0 220 190" aria-hidden="true" class="hidden shrink-0 lg:block">
+                <circle cx="112" cy="98" r="84" fill="#EEF2FA" />
+                <rect x="52" y="44" width="96" height="120" rx="14" fill="#95B1EE" transform="rotate(-8 100 104)" />
+                <rect x="72" y="36" width="96" height="120" rx="14" fill="#FFFFFF" stroke="#364C84" stroke-width="3" />
+                <path d="M90 66h60M90 82h44M90 98h52M90 114h36" stroke="#364C84" stroke-width="4" stroke-linecap="round" />
+                <rect x="88" y="126" width="46" height="14" rx="7" fill="#E7F1A8" />
+                <path d="M178 40l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#E7F1A8" stroke="#364C84" stroke-width="2.5" stroke-linejoin="round" />
+            </svg>
         </Apparition>
 
-        <div class="flex flex-wrap gap-6 sm:gap-7">
-            <!-- Accueil -->
+        <div class="grid items-start gap-5 sm:gap-6 lg:grid-cols-[1.5fr_1fr]">
+            <!-- Dernières questions : une seule carte, une ligne par question -->
             <Apparition
                 as="section"
                 :delai="80"
-                class="flex min-w-0 flex-[2_1_460px] flex-wrap items-center gap-6 rounded-3xl bg-white px-5 py-6 sm:px-10 sm:py-9 border border-border"
+                aria-labelledby="questions-titre"
+                class="min-w-0 rounded-2xl border border-border bg-white px-2 pt-3 pb-2 sm:px-3 sm:pt-4 sm:pb-3"
             >
-                <div class="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5">
-                    <h1 class="text-[clamp(28px,6vw,40px)] leading-tight font-semibold">Bonjour {{ prenom }}&nbsp;!</h1>
-                    <p class="mb-3 text-base text-muted-foreground sm:mb-[18px] sm:text-[17px]">
-                        Que cherchez-vous dans vos documents aujourd'hui&nbsp;?
-                    </p>
-                    <!-- Téléphone : tuiles 2×2. À partir de 640 px : lignes, comme sur la maquette -->
-                    <div class="grid grid-cols-2 gap-2.5 sm:gap-x-6 sm:gap-y-2.5">
-                        <Link
-                            v-for="raccourci in raccourcis"
-                            :key="raccourci.titre"
-                            :href="raccourci.href"
-                            class="group flex min-h-11 flex-col items-center justify-center gap-2 rounded-2xl border border-[#e3e8f2] bg-[#f7f9fe] p-3 text-center text-sm font-medium text-foreground transition-colors hover:border-marine hover:text-marine sm:flex-row sm:justify-start sm:gap-2.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-left sm:text-[15px] sm:font-normal"
-                        >
-                            <span
-                                class="flex size-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-110 sm:size-7 sm:rounded-lg"
-                                :class="raccourci.fond"
-                            >
-                                <component :is="raccourci.icone" class="size-[18px] text-marine sm:size-4" aria-hidden="true" />
-                            </span>
-                            {{ raccourci.titre }}
-                        </Link>
-                    </div>
-                </div>
-
-                <!-- Illustration : masquée sur téléphone -->
-                <svg
-                    width="220"
-                    height="190"
-                    viewBox="0 0 220 190"
-                    aria-hidden="true"
-                    class="hidden max-w-full flex-[0_1_220px] sm:block"
-                >
-                    <circle cx="112" cy="98" r="84" fill="#EEF2FA" />
-                    <g class="document-flotte">
-                        <rect x="52" y="44" width="96" height="120" rx="14" fill="#95B1EE" transform="rotate(-8 100 104)" />
-                        <rect x="72" y="36" width="96" height="120" rx="14" fill="#FFFFFF" stroke="#364C84" stroke-width="3" />
-                        <path d="M90 66h60M90 82h44M90 98h52M90 114h36" stroke="#364C84" stroke-width="4" stroke-linecap="round" />
-                        <rect x="88" y="126" width="46" height="14" rx="7" fill="#E7F1A8" />
-                    </g>
-                    <path class="etincelle" d="M178 40l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#E7F1A8" stroke="#364C84" stroke-width="2.5" stroke-linejoin="round" />
-                    <circle cx="48" cy="150" r="7" fill="#364C84" />
-                </svg>
-            </Apparition>
-
-            <!-- Dernières questions -->
-            <Apparition as="section" :delai="160" class="flex min-w-0 flex-[1_1_300px] flex-col gap-3.5">
-                <div class="flex items-center justify-between gap-2">
-                    <h2 class="text-[19px] font-semibold">Dernières questions</h2>
-                    <Link :href="liens.chat" class="text-sm font-semibold text-marine hover:text-marine-fonce">Tout voir</Link>
-                </div>
-                <Link
-                    v-for="item in dernieresQuestions"
-                    :key="item.question"
-                    :href="lienConversation(item.conversationId)"
-                    class="flex items-center gap-3.5 rounded-[18px] bg-white p-4 text-foreground transition border border-border"
-                >
-                    <span
-                        class="flex size-[42px] shrink-0 items-center justify-center rounded-xl"
-                        :class="item.fond"
-                    >
-                        <MessageCircle class="size-5 text-marine" aria-hidden="true" />
-                    </span>
-                    <span class="flex min-w-0 flex-col gap-1">
-                        <span class="text-[15px] font-medium">{{ item.question }}</span>
-                        <span class="text-[13px] text-muted-foreground">{{ item.detail }}</span>
-                    </span>
-                </Link>
-            </Apparition>
-        </div>
-
-        <!--
-            Chiffres.
-            Téléphone : carte vedette en pleine largeur, puis 3 mini-cartes en ligne.
-            Grand écran : les 4 sur une ligne (lg:contents fait des mini-cartes des cases de la grille).
-        -->
-        <section aria-label="En chiffres" class="grid gap-3 sm:gap-6 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-            <!-- Carte vedette : questions restantes -->
-            <Apparition
-                :delai="240"
-                class="relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-marine p-5 text-white sm:p-6"
-            >
-                <!-- Décor : cercles et grande bulle en filigrane -->
-                <span aria-hidden="true" class="absolute -top-10 -right-8 size-36 rounded-full bg-white/8"></span>
-                <span aria-hidden="true" class="absolute -bottom-14 left-1/3 size-32 rounded-full bg-anis/10"></span>
-                <MessageCircle aria-hidden="true" class="absolute right-4 bottom-3 size-20 text-white/10" :stroke-width="1.5" />
-
-                <div class="relative flex items-center justify-between gap-3">
-                    <span class="flex items-center gap-2 text-[15px] font-medium text-[#dce4f6]">
-                        <span aria-hidden="true" class="flex size-8 items-center justify-center rounded-lg bg-white/12">
-                            <MessageCircle class="size-[18px] text-anis" />
-                        </span>
-                        Questions restantes
-                    </span>
+                <div class="flex items-center justify-between gap-2 px-3">
+                    <h2 id="questions-titre" class="text-lg font-semibold">Dernières questions</h2>
                     <Link
-                        :href="liens.credits"
-                        class="group flex h-9 items-center gap-1.5 rounded-full border border-anis-bord bg-anis px-3.5 text-sm font-bold text-marine-fonce transition hover:bg-[#dbe890]"
+                        :href="chat()"
+                        class="flex min-h-11 items-center text-[15px] font-semibold text-marine underline underline-offset-4 hover:text-marine-fonce"
                     >
-                        Recharger
-                        <ArrowRight class="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                        Tout voir<span class="sr-only"> dans le Chat</span>
                     </Link>
                 </div>
-
-                <p class="relative flex items-baseline gap-2">
-                    <span class="text-[42px] leading-none font-semibold">{{ solde.restantes }}</span>
-                    <span class="text-[15px] text-[#dce4f6]">sur {{ solde.total }}</span>
-                </p>
-
-                <div
-                    class="relative h-2 overflow-hidden rounded-full bg-white/18"
-                    role="progressbar"
-                    :aria-valuenow="solde.restantes"
-                    :aria-valuemin="0"
-                    :aria-valuemax="solde.total"
-                    aria-label="Questions restantes"
-                >
-                    <div class="jauge h-full rounded-full bg-anis" :style="{ width: `${pourcentage}%` }"></div>
-                </div>
+                <ul class="divide-y divide-border">
+                    <li v-for="item in dernieresQuestions" :key="item.conversationId" class="py-1">
+                        <Link
+                            :href="lienConversation(item.conversationId)"
+                            class="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-muted"
+                        >
+                            <span class="flex min-w-0 flex-1 flex-col gap-1">
+                                <span class="text-base font-medium">{{ item.question }}</span>
+                                <span class="text-sm text-muted-foreground">{{ item.detail }}</span>
+                            </span>
+                            <ChevronRight class="size-[18px] shrink-0 text-marine" aria-hidden="true" />
+                        </Link>
+                    </li>
+                </ul>
             </Apparition>
 
-            <!-- Mini-cartes : 3 en ligne sur téléphone -->
-            <div class="grid grid-cols-3 gap-3 sm:gap-6 lg:contents">
+            <div class="flex min-w-0 flex-col gap-5 sm:gap-6">
+                <!-- Crédits -->
                 <Apparition
-                    v-for="(chiffre, index) in miniChiffres"
-                    :key="chiffre.libelle"
-                    :delai="320 + index * 80"
-                    class="flex min-w-0 flex-col gap-2 rounded-[20px] border border-border p-3 sm:gap-3 sm:p-5"
-                    :class="chiffre.fond"
+                    as="section"
+                    :delai="140"
+                    aria-labelledby="credits-titre"
+                    class="flex flex-col gap-3 rounded-2xl border border-border bg-white p-5"
                 >
-                    <span
-                        aria-hidden="true"
-                        class="flex size-8 items-center justify-center rounded-[10px] sm:size-10 sm:rounded-xl"
-                        :class="chiffre.pastille"
+                    <h2 id="credits-titre" class="text-lg font-semibold">Crédits restants</h2>
+                    <JaugeCredits :restants="compte.creditsRestants" :total="compte.creditsTotal" />
+                    <div class="-mb-2 flex flex-wrap items-center justify-between gap-x-3">
+                        <p class="text-[15px] text-muted-foreground">
+                            {{
+                                compte.abonnement && !compte.abonnement.resilie
+                                    ? `Renouvelés le ${jourEtMois(compte.abonnement.renouvellement)}`
+                                    : '1 crédit = 1 question'
+                            }}
+                        </p>
+                        <Link
+                            :href="credits()"
+                            class="flex min-h-11 items-center text-[15px] font-semibold text-marine underline underline-offset-4 hover:text-marine-fonce"
+                        >
+                            {{ compte.abonnement ? 'Mon abonnement' : 'Recharger' }}
+                        </Link>
+                    </div>
+                </Apparition>
+
+                <!-- Documents -->
+                <Apparition
+                    as="section"
+                    :delai="200"
+                    aria-labelledby="documents-titre"
+                    class="flex flex-col gap-3.5 rounded-2xl border border-border bg-white p-5"
+                >
+                    <div class="flex flex-col gap-1">
+                        <h2 id="documents-titre" class="text-lg font-semibold">Mes documents</h2>
+                        <p class="text-[15px] text-muted-foreground">
+                            {{ mesDocuments.total }} {{ accord(mesDocuments.total, 'document', 'documents') }}, dernier dépôt
+                            le {{ jourEtMois(mesDocuments.dernierDepot) }}.
+                            <span v-if="mesDocuments.enErreur > 0" class="font-medium text-statut-erreur-texte">
+                                {{ mesDocuments.enErreur }} en erreur.
+                            </span>
+                        </p>
+                    </div>
+                    <form role="search" @submit.prevent="rechercher">
+                        <ChampRecherche v-model="recherche" libelle="Rechercher par titre" />
+                    </form>
+                    <Link
+                        :href="`${documents().url}?depot=1`"
+                        class="flex h-12 items-center justify-center gap-2 rounded-xl border border-input bg-white px-4 text-[15px] font-semibold text-marine transition-colors hover:bg-ciel-pale"
                     >
-                        <component :is="chiffre.icone" class="size-[18px] sm:size-5" />
-                    </span>
-                    <span class="flex flex-wrap items-baseline gap-x-1">
-                        <span class="text-xl leading-tight font-semibold sm:text-[26px]">{{ chiffre.valeur }}</span>
-                        <span v-if="chiffre.unite" class="text-xs font-semibold text-foreground/80 sm:text-sm">{{ chiffre.unite }}</span>
-                    </span>
-                    <span class="text-xs leading-snug text-muted-foreground sm:text-sm">{{ chiffre.libelle }}</span>
+                        <Upload class="size-[18px]" aria-hidden="true" />
+                        Déposer un document
+                    </Link>
                 </Apparition>
             </div>
-        </section>
+        </div>
     </div>
 </template>
-
-<style scoped>
-/* Le document de l'illustration flotte doucement */
-.document-flotte {
-    animation: flotter 6s ease-in-out infinite;
-}
-
-/* L'étoile scintille */
-.etincelle {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: scintiller 3s ease-in-out infinite;
-}
-
-/* La jauge se remplit à l'arrivée sur la page */
-.jauge {
-    animation: remplir 1.2s 0.5s ease-out both;
-    transform-origin: left;
-}
-
-@keyframes flotter {
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-6px);
-    }
-}
-
-@keyframes scintiller {
-    0%,
-    100% {
-        transform: scale(1) rotate(0deg);
-    }
-
-    50% {
-        transform: scale(1.18) rotate(12deg);
-    }
-}
-
-@keyframes remplir {
-    from {
-        transform: scaleX(0);
-    }
-
-    to {
-        transform: scaleX(1);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .document-flotte,
-    .etincelle,
-    .jauge {
-        animation: none;
-    }
-}
-</style>
