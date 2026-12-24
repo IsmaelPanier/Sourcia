@@ -24,6 +24,10 @@ export const dateCourte = (jour: string) =>
 export const jourCourt = (jour: string) =>
     lire(jour).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace(/^1 /, '1er ');
 
+// « 10 décembre 2026 »
+export const dateLongue = (jour: string) =>
+    lire(jour).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ');
+
 export const ecartEnJours = (debut: string, fin: string) =>
     Math.round((lire(fin).getTime() - lire(debut).getTime()) / UN_JOUR);
 

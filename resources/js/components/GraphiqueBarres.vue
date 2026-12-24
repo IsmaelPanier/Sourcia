@@ -26,7 +26,7 @@ const hauteur = (valeur: number) => (maximum.value === 0 ? 0 : (valeur / maximum
 // Barre survolée ou touchée
 const actif = ref<number | null>(null);
 
-// La bulle reste dans la carte, même sur la première et la dernière barre
+// La bulle reste dans le graphique, même sur la première et la dernière barre
 const positionBulle = computed(() => {
     const centre = (((actif.value ?? 0) + 0.5) / props.points.length) * 100;
 
@@ -40,14 +40,14 @@ const positionBulle = computed(() => {
         <div aria-hidden="true" class="relative pt-14" @pointerleave="actif = null">
             <div
                 v-if="actif !== null"
-                class="pointer-events-none absolute top-0 z-10 flex flex-col rounded-xl bg-marine-fonce px-3 py-1.5 whitespace-nowrap text-white "
+                class="pointer-events-none absolute top-0 z-10 flex flex-col rounded-lg bg-slate-900 px-3 py-1.5 whitespace-nowrap text-white"
                 :style="positionBulle"
             >
                 <span class="text-sm font-semibold">{{ format(points[actif].valeur) }}</span>
-                <span class="text-xs text-[#dce4f6]">{{ points[actif].libelle }}</span>
+                <span class="text-xs text-slate-200">{{ points[actif].libelle }}</span>
             </div>
 
-            <div class="flex h-32 items-stretch border-b border-input">
+            <div class="flex h-40 items-stretch border-b border-slate-400">
                 <div
                     v-for="(point, index) in points"
                     :key="point.libelle"
@@ -58,7 +58,7 @@ const positionBulle = computed(() => {
                     <!-- Seul le jour le plus fort porte son chiffre, les autres sont dans la bulle et le tableau -->
                     <div
                         class="barre relative w-full max-w-7 rounded-t-[4px] transition-colors motion-reduce:transition-none"
-                        :class="actif === index ? 'bg-marine-fonce' : 'bg-marine'"
+                        :class="actif === index || index === indexMaximum ? 'bg-indigo-700' : 'bg-indigo-400'"
                         :style="{ height: `${hauteur(point.valeur)}%` }"
                     >
                         <span
@@ -85,7 +85,7 @@ const positionBulle = computed(() => {
 
         <details class="mt-2 text-sm">
             <summary
-                class="inline-flex min-h-11 cursor-pointer items-center rounded-lg font-semibold text-marine hover:text-marine-fonce"
+                class="inline-flex min-h-11 cursor-pointer items-center rounded-lg font-semibold text-indigo-700 hover:underline"
             >
                 Voir le tableau des chiffres
             </summary>
@@ -97,7 +97,7 @@ const positionBulle = computed(() => {
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="point in points" :key="point.libelle" class="border-t border-[#eef0f5]">
+                    <tr v-for="point in points" :key="point.libelle" class="border-t border-slate-200">
                         <th scope="row" class="py-1.5 text-left font-normal">{{ point.libelle }}</th>
                         <td class="py-1.5 text-right font-semibold tabular-nums">{{ format(point.valeur) }}</td>
                     </tr>

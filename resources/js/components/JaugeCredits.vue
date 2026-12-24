@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { accord } from '@/lib/texte';
 
-// « 62 sur 100 » et sa barre, communs au tableau de bord et à la page Crédits
+// Le solde en grand et sa barre
 const props = defineProps<{
     restants: number;
     total: number;
@@ -13,15 +14,18 @@ const pourcentage = computed(() =>
 </script>
 
 <template>
-    <div class="flex flex-col gap-3">
-        <p class="flex items-baseline gap-2">
-            <span class="text-[44px] leading-none font-semibold tabular-nums">{{ restants }}</span>
-            <span class="text-base text-muted-foreground">sur {{ total }}</span>
+    <div>
+        <p class="flex flex-wrap items-baseline gap-x-3">
+            <span class="chiffre-marque text-6xl font-semibold tracking-tight tabular-nums">{{ restants }}</span>
+            <span class="text-lg text-slate-700">
+                {{ accord(restants, 'crédit restant', 'crédits restants') }}
+                <template v-if="restants !== total">sur {{ total }}</template>
+            </span>
         </p>
         <!-- La barre répète le chiffre juste au-dessus : inutile de la lire deux fois -->
-        <div aria-hidden="true" class="h-2.5 overflow-hidden rounded-full bg-[#e1e7f3]">
+        <div aria-hidden="true" class="mt-4 h-2.5 overflow-hidden rounded-full bg-slate-200">
             <div
-                class="h-full rounded-full bg-marine transition-[width] duration-500 motion-reduce:transition-none"
+                class="degrade-marque h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
                 :style="{ width: `${pourcentage}%` }"
             ></div>
         </div>
