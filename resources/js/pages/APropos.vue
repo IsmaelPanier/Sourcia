@@ -6,7 +6,7 @@ import AppelFinal from '@/components/AppelFinal.vue';
 import Apparition from '@/components/Apparition.vue';
 import LienEvitement from '@/components/LienEvitement.vue';
 import MurDocuments from '@/components/MurDocuments.vue';
-import SceneSurligneur from '@/components/SceneSurligneur.vue';
+import SceneReponse from '@/components/SceneReponse.vue';
 import SiteFooter from '@/components/SiteFooter.vue';
 import SiteHeader from '@/components/SiteHeader.vue';
 import Surligne from '@/components/Surligne.vue';
@@ -65,7 +65,7 @@ const equipe = [
                     </Apparition>
                 </div>
 
-                <SceneSurligneur class="mx-auto max-lg:mt-4" />
+                <SceneReponse class="mx-auto max-lg:mt-4" />
             </section>
 
             <!-- Mission -->

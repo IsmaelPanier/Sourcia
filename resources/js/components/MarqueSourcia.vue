@@ -15,23 +15,24 @@ defineProps<{ occupe?: boolean }>();
 </template>
 
 <style scoped>
-.surlignee {
-    stroke-dasharray: 12;
-}
-
 .occupe .surlignee {
-    animation: chercher 900ms ease-in-out infinite alternate;
+    stroke-dasharray: 12 40;
+    animation: chercher 1500ms ease-in-out infinite;
 }
 
+/* Le trait se dessine, puis s'efface par le même côté, sans à-coup */
 @keyframes chercher {
     from {
-        stroke-dashoffset: 12;
-        transform: translateY(-3px);
+        stroke-dashoffset: 15;
+    }
+
+    45%,
+    55% {
+        stroke-dashoffset: 0;
     }
 
     to {
-        stroke-dashoffset: 0;
-        transform: translateY(3px);
+        stroke-dashoffset: -15;
     }
 }
 
