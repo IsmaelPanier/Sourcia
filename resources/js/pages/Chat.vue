@@ -5,119 +5,17 @@ import {
     Check,
     ChevronRight,
     FileText,
-    MessagesSquare,
-    Plus,
     SearchX,
     Sparkles,
-    X,
 } from '@lucide/vue';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useMediaQuery } from '@vueuse/core';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import PassageSource from '@/components/PassageSource.vue';
 import type { Source } from '@/components/PassageSource.vue';
 import { useCompte, utiliserCredit } from '@/lib/compteDemo';
+import { conversations, idConversation } from '@/lib/conversationsDemo';
 import { prendreQuestion } from '@/lib/questionEnAttente';
-import { accord } from '@/lib/texte';
 import { credits, documents } from '@/routes';
-
-type Message = {
-    id: number;
-    auteur: 'utilisateur' | 'ia';
-    // Le texte entre ** ** s'affiche en gras
-    texte: string;
-    sources?: Source[];
-    nonTrouve?: boolean;
-};
-
-type Conversation = {
-    id: number;
-    titre: string;
-    date: string;
-    messages: Message[];
-};
-
-// Données de démo, à remplacer par celles envoyées par le contrôleur.
-// \u00a0 = espace insécable avant « ? »
-const conversations = ref<Conversation[]>([
-    {
-        id: 1,
-        titre: 'Y a-t-il une pénalité en cas de retard\u00a0?',
-        date: '24 déc.',
-        messages: [
-            { id: 1, auteur: 'utilisateur', texte: 'Quel est le délai pour envoyer mon justificatif\u00a0?' },
-            {
-                id: 2,
-                auteur: 'ia',
-                texte: 'Le justificatif doit être envoyé **dans les 30 jours** suivant la dépense.',
-                sources: [
-                    {
-                        document: 'Procédure de remboursement',
-                        fichier: 'procedure.txt',
-                        passage: 1,
-                        avant: 'Toute dépense professionnelle avancée par un salarié est remboursée sur présentation d’un justificatif lisible.',
-                        extrait: 'Le justificatif doit être envoyé dans les 30 jours suivant la dépense.',
-                        apres: 'Le remboursement est versé avec le salaire du mois suivant.',
-                    },
-                ],
-            },
-            { id: 3, auteur: 'utilisateur', texte: 'Y a-t-il une pénalité en cas de retard\u00a0?' },
-            { id: 4, auteur: 'ia', texte: '', nonTrouve: true },
-        ],
-    },
-    {
-        id: 2,
-        titre: 'Quel est le délai pour envoyer mon justificatif\u00a0?',
-        date: '23 déc.',
-        messages: [
-            { id: 1, auteur: 'utilisateur', texte: 'Quel est le délai pour envoyer mon justificatif\u00a0?' },
-            {
-                id: 2,
-                auteur: 'ia',
-                texte: 'Le justificatif doit être envoyé **dans les 30 jours** suivant la dépense.',
-                sources: [
-                    {
-                        document: 'Procédure de remboursement',
-                        fichier: 'procedure.txt',
-                        passage: 1,
-                        avant: 'Toute dépense professionnelle avancée par un salarié est remboursée sur présentation d’un justificatif lisible.',
-                        extrait: 'Le justificatif doit être envoyé dans les 30 jours suivant la dépense.',
-                        apres: 'Le remboursement est versé avec le salaire du mois suivant.',
-                    },
-                ],
-            },
-        ],
-    },
-    {
-        id: 3,
-        titre: 'Quelle est la procédure de remboursement\u00a0?',
-        date: '21 déc.',
-        messages: [
-            { id: 1, auteur: 'utilisateur', texte: 'Quelle est la procédure de remboursement\u00a0?' },
-            {
-                id: 2,
-                auteur: 'ia',
-                texte: 'Remplissez une **note de frais**, joignez le justificatif, puis envoyez-la à votre responsable.',
-                sources: [
-                    {
-                        document: 'Procédure de remboursement',
-                        fichier: 'procedure.txt',
-                        passage: 2,
-                        extrait: 'Chaque dépense fait l’objet d’une note de frais accompagnée de son justificatif.',
-                        apres: 'La note de frais est envoyée au responsable, qui la valide avant le remboursement.',
-                    },
-                ],
-            },
-        ],
-    },
-    {
-        id: 4,
-        titre: 'Quels délais de préavis dans mes contrats\u00a0?',
-        date: '18 déc.',
-        messages: [
-            { id: 1, auteur: 'utilisateur', texte: 'Quels délais de préavis dans mes contrats\u00a0?' },
-            { id: 2, auteur: 'ia', texte: '', nonTrouve: true },
-        ],
-    },
-]);
 
 // Exemples proposés sur l'écran « nouvelle question »
 const suggestions = [
@@ -130,9 +28,8 @@ const suggestions = [
 const compte = useCompte();
 const creditsRestants = computed(() => compte.value.creditsRestants);
 
-const idActif = ref<number | null>(1);
 const conversationActive = computed(
-    () => conversations.value.find((c) => c.id === idActif.value) ?? null,
+    () => conversations.value.find((c) => c.id === idConversation.value) ?? null,
 );
 
 const question = ref('');
@@ -145,40 +42,8 @@ const sourceOuverte = ref<Source | null>(null);
 const zoneMessages = ref<HTMLElement | null>(null);
 const champQuestion = ref<HTMLTextAreaElement | null>(null);
 
-// Liste des conversations : tiroir sous 1024 px, colonne fixe au-delà
-const listeOuverte = ref(false);
-const grandEcran = ref(true);
-let requete: MediaQueryList | null = null;
-
-function majEcran() {
-    grandEcran.value = requete?.matches ?? true;
-
-    if (grandEcran.value) {
-        listeOuverte.value = false;
-    }
-}
-
-function surEchap(e: KeyboardEvent) {
-    if (e.key === 'Escape' && listeOuverte.value) {
-        fermerListe();
-    }
-}
-
-const boutonListe = ref<HTMLButtonElement | null>(null);
-const boutonFermer = ref<HTMLButtonElement | null>(null);
-
-// Le focus entre dans le tiroir à l'ouverture, et revient sur le bouton à la fermeture
-async function ouvrirListe() {
-    listeOuverte.value = true;
-    await nextTick();
-    boutonFermer.value?.focus();
-}
-
-async function fermerListe() {
-    listeOuverte.value = false;
-    await nextTick();
-    boutonListe.value?.focus();
-}
+// À côté de la conversation sur grand écran, par le bas en dessous
+const grandEcran = useMediaQuery('(min-width: 1280px)');
 
 // Découpe « texte **gras** texte » en morceaux, sans HTML injecté
 const morceaux = (texte: string) =>
@@ -194,16 +59,10 @@ async function defilerEnBas(doux = true) {
 }
 
 async function nouvelleQuestion() {
-    idActif.value = null;
+    idConversation.value = null;
     question.value = '';
-    listeOuverte.value = false;
     await nextTick();
     champQuestion.value?.focus();
-}
-
-function choisirConversation(id: number) {
-    idActif.value = id;
-    listeOuverte.value = false;
 }
 
 async function utiliserSuggestion(texte: string) {
@@ -213,23 +72,18 @@ async function utiliserSuggestion(texte: string) {
 }
 
 // À chaque changement de conversation, on se place sur le dernier message
-watch(idActif, () => {
+watch(idConversation, () => {
     sourceOuverte.value = null;
     defilerEnBas(false);
 });
 
 // Arrivée depuis le tableau de bord : /chat?nouvelle=1 ou /chat?conversation=2
 onMounted(() => {
-    requete = window.matchMedia('(min-width: 1024px)');
-    majEcran();
-    requete.addEventListener('change', majEcran);
-    window.addEventListener('keydown', surEchap);
-
     // Question tapée sur le tableau de bord : on l'envoie tout de suite
     const questionTapee = prendreQuestion();
 
     if (questionTapee !== '') {
-        idActif.value = null;
+        idConversation.value = null;
         question.value = questionTapee;
         envoyer();
 
@@ -247,15 +101,10 @@ onMounted(() => {
     const id = Number(parametres.get('conversation'));
 
     if (conversations.value.some((c) => c.id === id)) {
-        idActif.value = id;
+        idConversation.value = id;
     }
 
     defilerEnBas(false);
-});
-
-onBeforeUnmount(() => {
-    requete?.removeEventListener('change', majEcran);
-    window.removeEventListener('keydown', surEchap);
 });
 
 function envoyer() {
@@ -272,7 +121,7 @@ function envoyer() {
             date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
             messages: [],
         });
-        idActif.value = conversations.value[0].id;
+        idConversation.value = conversations.value[0].id;
     }
 
     // On garde la version réactive de la conversation, pour que l'ajout différé s'affiche
@@ -305,117 +154,13 @@ function surTouche(e: KeyboardEvent) {
 <template>
     <Head title="Chat" />
 
-    <!--
-        Hauteur : tout l'écran, moins la barre de navigation du bas sur téléphone.
-        dvh suit la barre d'adresse du navigateur mobile quand elle apparaît ou disparaît.
-    -->
-    <div class="relative flex h-[calc(100dvh-4.5rem-env(safe-area-inset-bottom))] flex-none md:h-svh">
-        <!-- Fond derrière le tiroir : sous 1024 px -->
-        <button
-            v-if="listeOuverte"
-            type="button"
-            aria-label="Fermer la liste des conversations"
-            class="fixed inset-0 z-50 cursor-default bg-[#26386a]/40 animate-in fade-in motion-reduce:animate-none lg:hidden"
-            tabindex="-1"
-            @click="fermerListe"
-        ></button>
-
-        <!-- Mes conversations : tiroir sous 1024 px, colonne fixe au-delà -->
-        <aside
-            id="mes-conversations"
-            aria-label="Mes conversations"
-            :inert="!grandEcran && !listeOuverte"
-            class="fixed inset-y-0 left-0 z-[60] flex w-[min(320px,86vw)] flex-col gap-[18px] overflow-y-auto border-r border-border bg-white px-[18px] pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] transition-transform duration-300 ease-out motion-reduce:transition-none lg:relative lg:inset-auto lg:z-[1] lg:w-[284px] lg:flex-none lg:translate-x-0 lg:py-7"
-            :class="listeOuverte ? 'translate-x-0 shadow-[12px_0_40px_rgba(31,41,55,0.2)]' : '-translate-x-full'"
-        >
-            <!-- En-tête du tiroir : sous 1024 px -->
-            <div class="flex items-center justify-between lg:hidden">
-                <span class="text-lg font-semibold">Mes conversations</span>
-                <button
-                    ref="boutonFermer"
-                    type="button"
-                    aria-label="Fermer la liste des conversations"
-                    class="flex size-11 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted"
-                    @click="fermerListe"
-                >
-                    <X class="size-5" :stroke-width="2.2" />
-                </button>
-            </div>
-
-            <button
-                type="button"
-                class="group flex h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine text-[15px] font-semibold text-white transition hover:bg-marine-fonce"
-                @click="nouvelleQuestion"
-            >
-                <Plus class="size-[18px] text-anis transition-transform group-hover:rotate-90" :stroke-width="2.2" aria-hidden="true" />
-                Nouvelle question
-            </button>
-            <h2 class="mx-1.5 mt-1.5 hidden text-sm font-semibold text-muted-foreground lg:block">Mes conversations</h2>
-            <nav aria-label="Mes conversations" class="flex flex-col gap-1">
-                <button
-                    v-for="conversation in conversations"
-                    :key="conversation.id"
-                    type="button"
-                    :aria-current="conversation.id === idActif ? 'true' : undefined"
-                    class="flex cursor-pointer flex-col gap-1 rounded-xl px-3.5 py-3 text-left transition"
-                    :class="
-                        conversation.id === idActif
-                            ? 'bg-ciel-pale font-semibold text-marine-fonce shadow-[inset_3px_0_0_#364c84]'
-                            : 'text-foreground hover:bg-muted'
-                    "
-                    @click="choisirConversation(conversation.id)"
-                >
-                    <span class="text-[15px]">{{ conversation.titre }}</span>
-                    <span class="text-[13px] font-normal text-muted-foreground">{{ conversation.date }}</span>
-                </button>
-            </nav>
-
-            <!-- Solde du compte, séparé de la conversation -->
-            <section aria-label="Votre solde" class="mt-auto flex shrink-0 flex-wrap items-center justify-between gap-x-2 rounded-2xl border border-border bg-background py-1.5 pr-2 pl-3.5">
-                <span class="text-[15px]">
-                    <strong>{{ creditsRestants }}</strong>
-                    {{ accord(creditsRestants, 'crédit restant', 'crédits restants') }}
-                </span>
-                <Link
-                    :href="credits()"
-                    class="flex min-h-11 items-center px-1 text-[15px] font-semibold text-marine underline underline-offset-4 hover:text-marine-fonce"
-                >
-                    Recharger
-                </Link>
-            </section>
-        </aside>
-
+    <!-- Hauteur : tout l'écran, moins la barre du haut sur téléphone et tablette -->
+    <div class="relative flex h-[calc(100dvh-4rem)] flex-none lg:h-svh">
         <!-- Conversation -->
         <section
             aria-labelledby="chat-titre"
             class="flex min-w-0 flex-[999_1_520px] flex-col gap-3 px-3 pt-3 pb-3 sm:gap-6 sm:px-[clamp(20px,3.5vw,48px)] sm:pt-5 sm:pb-5 lg:pt-8 lg:pb-7"
         >
-            <!-- Barre du haut : sous 1024 px -->
-            <div class="flex items-center gap-2 lg:hidden">
-                <button
-                    ref="boutonListe"
-                    type="button"
-                    aria-label="Voir mes conversations"
-                    aria-controls="mes-conversations"
-                    :aria-expanded="listeOuverte"
-                    class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white text-marine transition hover:bg-ciel-pale border border-border"
-                    @click="ouvrirListe"
-                >
-                    <MessagesSquare class="size-5" aria-hidden="true" />
-                </button>
-                <p class="min-w-0 flex-1 truncate px-1 text-base font-semibold">
-                    {{ conversationActive?.titre ?? 'Nouvelle question' }}
-                </p>
-                <button
-                    type="button"
-                    aria-label="Nouvelle question"
-                    class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-marine text-anis transition hover:bg-marine-fonce"
-                    @click="nouvelleQuestion"
-                >
-                    <Plus class="size-5" :stroke-width="2.2" />
-                </button>
-            </div>
-
             <h1 id="chat-titre" class="sr-only text-[clamp(26px,4vw,34px)] leading-tight font-semibold lg:not-sr-only">Chat</h1>
 
             <div ref="zoneMessages" tabindex="0" role="region" aria-label="Messages" class="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-xl p-1 focus-visible:-outline-offset-2">

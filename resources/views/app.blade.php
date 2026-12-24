@@ -4,10 +4,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        {{-- Fond de départ : le bleu très clair de Sourcia, pour éviter un flash avant le chargement du CSS --}}
+        {{-- Fond de départ : blanc, pour éviter un flash avant le chargement du CSS --}}
         <style>
             html {
-                background-color: #eef2fa;
+                background-color: #ffffff;
                 color-scheme: light;
             }
         </style>

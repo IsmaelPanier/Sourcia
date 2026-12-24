@@ -36,9 +36,9 @@ void createInertiaApp({
             },
         });
     },
-    // Barre de chargement entre deux pages, en bleu marine Sourcia
+    // Barre de chargement entre deux pages, en indigo
     progress: {
-        color: '#364c84',
+        color: '#4f46e5',
     },
 });
 
