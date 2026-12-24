@@ -26,11 +26,11 @@ const colonnes = [
 </script>
 
 <template>
-    <footer class="bg-[linear-gradient(160deg,#2f4378_0%,#26386a_60%,#1e2c55_100%)] px-5 pt-14 pb-7 text-[#dce4f6]">
+    <footer class="sur-marine bg-marine-fonce px-5 pt-14 pb-7 text-[#dce4f6]">
         <div class="mx-auto flex max-w-[1180px] flex-col gap-10">
             <div class="flex flex-wrap justify-between gap-10">
                 <div class="flex max-w-[340px] flex-[1_1_280px] flex-col gap-3.5">
-                    <Link :href="home()" aria-label="Sourcia, accueil" class="flex items-center gap-2.5 text-white">
+                    <Link :href="home()" aria-label="Sourcia, accueil" class="flex min-h-11 items-center gap-2.5 text-white">
                         <span
                             aria-hidden="true"
                             class="flex size-[38px] items-center justify-center rounded-[11px] bg-white/12 text-xl font-bold text-anis"
@@ -47,14 +47,14 @@ const colonnes = [
                     v-for="colonne in colonnes"
                     :key="colonne.titre"
                     :aria-label="colonne.titre"
-                    class="flex flex-col gap-2.5 text-[15px]"
+                    class="flex flex-col text-[15px]"
                 >
-                    <strong class="text-white">{{ colonne.titre }}</strong>
+                    <strong class="mb-1 text-white">{{ colonne.titre }}</strong>
                     <a
                         v-for="lien in colonne.liens"
                         :key="lien.titre"
                         :href="lien.href"
-                        class="text-[#dce4f6] transition-colors hover:text-anis"
+                        class="flex min-h-11 items-center text-[#dce4f6] transition-colors hover:text-anis"
                     >
                         {{ lien.titre }}
                     </a>

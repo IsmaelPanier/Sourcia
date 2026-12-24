@@ -83,7 +83,7 @@ const emit = defineEmits<{
                         :class="
                             ton === 'danger'
                                 ? 'bg-statut-erreur-texte shadow-[0_8px_18px_rgba(159,29,45,0.28)] hover:bg-[#7f1724]'
-                                : 'bg-marine shadow-[0_8px_18px_rgba(54,76,132,0.28)] hover:bg-marine-fonce'
+                                : 'bg-marine hover:bg-marine-fonce'
                         "
                         @click="emit('confirme')"
                     >

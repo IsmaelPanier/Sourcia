@@ -12,7 +12,7 @@ defineProps<{
 
 <template>
     <label
-        class="flex h-[46px] w-full items-center gap-2.5 rounded-xl bg-white px-4 text-muted-foreground shadow-[0_4px_14px_rgba(54,76,132,0.06)] transition focus-within:shadow-[0_0_0_2px_#364c84]"
+        class="flex h-[46px] w-full items-center gap-2.5 rounded-xl bg-white px-4 text-muted-foreground transition border border-input focus-within:border-marine focus-within:ring-2 focus-within:ring-marine"
     >
         <Search class="size-[18px] shrink-0" aria-hidden="true" />
         <span class="sr-only">{{ libelle }}</span>

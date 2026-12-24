@@ -121,7 +121,7 @@ function deposer() {
                 À partir de 640 px : fenêtre centrée.
             -->
             <DialogContent
-                class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92svh] flex-col gap-5 overflow-y-auto rounded-t-3xl bg-[linear-gradient(180deg,#e8eefb_0%,#ffffff_150px)] px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(31,41,55,0.25)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-10 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100svh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-[580px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:gap-[22px] sm:rounded-3xl sm:p-8 sm:shadow-[0_24px_60px_rgba(31,41,55,0.35)]"
+                class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92svh] flex-col gap-5 overflow-y-auto rounded-t-3xl bg-white px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(31,41,55,0.25)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-10 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100svh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-[580px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:gap-[22px] sm:rounded-3xl sm:p-8 sm:shadow-[0_24px_60px_rgba(31,41,55,0.35)]"
             >
                 <!-- Poignée du panneau : téléphone seulement -->
                 <span aria-hidden="true" class="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-[#c9d3e6] sm:hidden"></span>
@@ -132,7 +132,7 @@ function deposer() {
                         <div class="flex items-center gap-3 sm:gap-4">
                             <span
                                 aria-hidden="true"
-                                class="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-marine shadow-[0_8px_18px_rgba(54,76,132,0.28)] sm:size-[52px] sm:rounded-[15px]"
+                                class="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-marine sm:size-[52px] sm:rounded-[15px]"
                             >
                                 <Upload class="size-[22px] text-anis sm:size-[26px]" :stroke-width="2.2" />
                             </span>
@@ -160,7 +160,7 @@ function deposer() {
                         @drop.prevent="surDepot"
                     >
                         <span
-                            class="flex size-14 items-center justify-center rounded-2xl bg-white shadow-[0_6px_16px_rgba(54,76,132,0.12)] transition-transform group-hover:-translate-y-1"
+                            class="flex size-14 items-center justify-center rounded-2xl bg-white transition-transform group-hover:-translate-y-1 border border-border"
                             :class="{ 'scale-110': enSurvol }"
                         >
                             <Upload class="size-7 text-marine" aria-hidden="true" />
@@ -185,7 +185,7 @@ function deposer() {
                         v-if="fichier"
                         class="flex items-center gap-3 rounded-[14px] border border-[#f0ecdc] bg-creme px-3.5 py-3 animate-in fade-in slide-in-from-top-2"
                     >
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-anis-bord bg-anis text-[11px] font-bold text-marine-fonce">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-anis-bord bg-anis text-xs font-bold text-marine-fonce">
                             {{ extension(fichier).toUpperCase() }}
                         </span>
                         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -239,7 +239,7 @@ function deposer() {
                         <button
                             type="submit"
                             :disabled="!peutDeposer"
-                            class="h-12 cursor-pointer rounded-xl bg-marine px-[22px] text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] transition hover:bg-marine-fonce disabled:cursor-not-allowed disabled:opacity-50 sm:h-[46px]"
+                            class="h-12 cursor-pointer rounded-xl bg-marine px-[22px] text-[15px] font-semibold text-white transition hover:bg-marine-fonce disabled:cursor-not-allowed disabled:opacity-50 sm:h-[46px]"
                         >
                             Déposer
                         </button>

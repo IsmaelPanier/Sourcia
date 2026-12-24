@@ -149,7 +149,7 @@ function replacerFocus(evenement: Event) {
         </p>
 
         <!-- Liste : cartes sur téléphone et tablette, colonnes à partir de 1280 px -->
-        <Apparition :delai="80" class="xl:rounded-3xl xl:bg-white xl:px-6 xl:pt-5 xl:pb-3 xl:shadow-[0_10px_30px_rgba(54,76,132,0.08)]">
+        <Apparition :delai="80" class="xl:rounded-3xl xl:bg-white xl:px-6 xl:pt-5 xl:pb-3 xl:border xl:border-border">
             <div
                 v-if="resultats.length > 0"
                 aria-hidden="true"
@@ -167,7 +167,7 @@ function replacerFocus(evenement: Event) {
                 <li
                     v-for="doc in resultats"
                     :key="doc.id"
-                    class="relative flex min-w-0 flex-col gap-3 rounded-[18px] bg-white p-4 shadow-[0_8px_22px_rgba(54,76,132,0.07)] transition-colors xl:flex-row xl:items-center xl:gap-4 xl:rounded-2xl xl:px-3 xl:py-3.5 xl:shadow-none xl:hover:bg-[#f7f9fe]"
+                    class="relative flex min-w-0 flex-col gap-3 rounded-[18px] bg-white p-4 transition-colors xl:flex-row xl:items-center xl:gap-4 xl:rounded-2xl xl:px-3 xl:py-3.5 xl:shadow-none xl:hover:bg-[#f7f9fe] border border-border"
                 >
                     <div class="flex min-w-0 items-start gap-3.5 pr-12 xl:flex-1 xl:items-center xl:pr-0">
                         <span

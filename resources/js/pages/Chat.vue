@@ -297,7 +297,7 @@ function surTouche(e: KeyboardEvent) {
 
             <button
                 type="button"
-                class="group flex h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.24)] transition hover:-translate-y-0.5 hover:bg-marine-fonce"
+                class="group flex h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine text-[15px] font-semibold text-white transition hover:bg-marine-fonce"
                 @click="nouvelleQuestion"
             >
                 <Plus class="size-[18px] text-anis transition-transform group-hover:rotate-90" :stroke-width="2.2" aria-hidden="true" />
@@ -326,7 +326,7 @@ function surTouche(e: KeyboardEvent) {
             <!-- Solde du compte, séparé de la conversation -->
             <section
                 aria-label="Votre solde"
-                class="mt-auto flex shrink-0 flex-col gap-2 rounded-2xl border border-white bg-white/70 p-4"
+                class="mt-auto flex shrink-0 flex-col gap-2 rounded-2xl border border-border bg-white/70 p-4"
             >
                 <span class="text-[13px] font-semibold text-muted-foreground">Votre solde</span>
                 <span class="flex items-center gap-2 text-[15px]">
@@ -358,7 +358,7 @@ function surTouche(e: KeyboardEvent) {
                     aria-label="Voir mes conversations"
                     aria-controls="mes-conversations"
                     :aria-expanded="listeOuverte"
-                    class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white text-marine shadow-[0_4px_14px_rgba(54,76,132,0.08)] transition hover:bg-ciel-pale"
+                    class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white text-marine transition hover:bg-ciel-pale border border-border"
                     @click="listeOuverte = true"
                 >
                     <MessagesSquare class="size-5" aria-hidden="true" />
@@ -369,7 +369,7 @@ function surTouche(e: KeyboardEvent) {
                 <button
                     type="button"
                     aria-label="Nouvelle question"
-                    class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-marine text-anis shadow-[0_6px_14px_rgba(54,76,132,0.25)] transition hover:bg-marine-fonce"
+                    class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-marine text-anis transition hover:bg-marine-fonce"
                     @click="nouvelleQuestion"
                 >
                     <Plus class="size-5" :stroke-width="2.2" />
@@ -385,7 +385,7 @@ function surTouche(e: KeyboardEvent) {
                         v-if="!conversationActive"
                         class="flex flex-col items-center gap-4 px-2 py-10 text-center animate-in fade-in slide-in-from-bottom-2 duration-500 sm:py-16"
                     >
-                        <span class="flex size-14 items-center justify-center rounded-2xl bg-marine shadow-[0_10px_22px_rgba(54,76,132,0.28)]">
+                        <span class="flex size-14 items-center justify-center rounded-2xl bg-marine">
                             <Sparkles class="size-7 text-anis" aria-hidden="true" />
                         </span>
                         <p class="text-xl font-semibold sm:text-2xl">Que voulez-vous savoir&nbsp;?</p>
@@ -397,7 +397,7 @@ function surTouche(e: KeyboardEvent) {
                                 v-for="suggestion in suggestions"
                                 :key="suggestion"
                                 type="button"
-                                class="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border-[1.5px] border-[#d5ddec] bg-white px-4 py-3 text-left text-[15px] transition hover:-translate-y-0.5 hover:border-ciel"
+                                class="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border-[1.5px] border-input bg-white px-4 py-3 text-left text-[15px] transition hover:border-marine"
                                 @click="utiliserSuggestion(suggestion)"
                             >
                                 {{ suggestion }}
@@ -410,7 +410,7 @@ function surTouche(e: KeyboardEvent) {
                         <!-- Question : glisse depuis la droite -->
                         <div
                             v-if="message.auteur === 'utilisateur'"
-                            class="max-w-[85%] self-end rounded-[18px_18px_4px_18px] bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_70%)] px-4 py-3 text-[15px] text-white shadow-[0_8px_18px_rgba(54,76,132,0.22)] animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none sm:max-w-[75%] sm:px-[18px] sm:py-3.5 sm:text-base"
+                            class="max-w-[85%] self-end rounded-[18px_18px_4px_18px] bg-marine px-4 py-3 text-[15px] text-white animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none sm:max-w-[75%] sm:px-[18px] sm:py-3.5 sm:text-base"
                         >
                             {{ message.texte }}
                         </div>
@@ -448,7 +448,7 @@ function surTouche(e: KeyboardEvent) {
                             <!-- Réponse avec ses sources -->
                             <div
                                 v-else
-                                class="flex min-w-0 flex-1 flex-col gap-3 rounded-[4px_18px_18px_18px] border border-[#f0ecdc] bg-creme px-4 py-3.5 shadow-[0_8px_22px_rgba(54,76,132,0.08)] sm:gap-3.5 sm:px-5 sm:py-[18px]"
+                                class="flex min-w-0 flex-1 flex-col gap-3 rounded-[4px_18px_18px_18px] border border-[#f0ecdc] bg-creme px-4 py-3.5 sm:gap-3.5 sm:px-5 sm:py-[18px]"
                             >
                                 <p class="text-[15px] leading-[1.55] sm:text-base">
                                     <template v-for="(m, i) in morceaux(message.texte)" :key="i">
@@ -467,7 +467,7 @@ function surTouche(e: KeyboardEvent) {
                                         v-for="source in message.sources"
                                         :key="`${source.fichier}-${source.passage}`"
                                         href="#"
-                                        class="flex flex-col gap-1.5 rounded-xl border border-[#dce6a0] bg-[#f7fae4] px-3.5 py-3 text-foreground transition hover:-translate-y-0.5 hover:border-anis-bord"
+                                        class="flex flex-col gap-1.5 rounded-xl border border-[#dce6a0] bg-[#f7fae4] px-3.5 py-3 text-foreground transition hover:border-anis-bord"
                                     >
                                         <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-semibold">
                                             <FileText class="size-4 text-marine" aria-hidden="true" />
@@ -504,7 +504,7 @@ function surTouche(e: KeyboardEvent) {
             <!-- Champ de question : collé en bas -->
             <form class="mx-auto flex w-full max-w-[880px] flex-col gap-2" @submit.prevent="envoyer">
                 <div
-                    class="flex items-end gap-2 rounded-[18px] border-[1.5px] border-[#d5ddec] bg-white py-2 pr-2 pl-4 shadow-[0_10px_30px_rgba(54,76,132,0.1)] transition-colors focus-within:border-ciel sm:gap-2.5 sm:py-2.5 sm:pr-2.5 sm:pl-[18px]"
+                    class="flex items-end gap-2 rounded-[18px] border-[1.5px] border-input bg-white py-2 pr-2 pl-4 transition-colors focus-within:border-marine focus-within:ring-2 focus-within:ring-marine sm:gap-2.5 sm:py-2.5 sm:pr-2.5 sm:pl-[18px]"
                 >
                     <label class="flex flex-1">
                         <span class="sr-only">Votre question</span>
@@ -527,7 +527,7 @@ function surTouche(e: KeyboardEvent) {
                         type="submit"
                         aria-label="Envoyer la question"
                         :disabled="question.trim() === '' || questionsRestantes <= 0 || enReflexion"
-                        class="group flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-marine text-white shadow-[0_6px_14px_rgba(54,76,132,0.25)] transition hover:bg-marine-fonce disabled:cursor-not-allowed disabled:opacity-50 sm:size-[46px]"
+                        class="group flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-marine text-white transition hover:bg-marine-fonce disabled:cursor-not-allowed disabled:opacity-50 sm:size-[46px]"
                     >
                         <ArrowRight class="size-5 transition-transform group-enabled:group-hover:translate-x-0.5" :stroke-width="2.2" aria-hidden="true" />
                     </button>

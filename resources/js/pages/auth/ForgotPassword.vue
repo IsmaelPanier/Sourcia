@@ -43,8 +43,10 @@ defineProps<{
                     autocomplete="off"
                     v-focus
                     placeholder="vous@exemple.fr"
+                    :aria-invalid="errors.email ? true : undefined"
+                    :aria-describedby="errors.email ? 'email-erreur' : undefined"
                 />
-                <InputError :message="errors.email" />
+                <InputError id="email-erreur" :message="errors.email" />
             </div>
 
             <div class="my-6 flex items-center justify-start">

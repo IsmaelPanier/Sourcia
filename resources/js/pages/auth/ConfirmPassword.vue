@@ -54,9 +54,11 @@ defineOptions({
                     required
                     autocomplete="current-password"
                     autofocus
+                    :aria-invalid="errors.password ? true : undefined"
+                    :aria-describedby="errors.password ? 'password-erreur' : undefined"
                 />
 
-                <InputError :message="errors.password" />
+                <InputError id="password-erreur" :message="errors.password" />
             </div>
 
             <div class="flex items-center">

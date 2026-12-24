@@ -19,8 +19,8 @@ defineProps<{
             class="flex h-11 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-3 text-sm font-semibold transition"
             :class="
                 choix === option.valeur
-                    ? 'border-marine bg-marine text-white shadow-[0_6px_14px_rgba(54,76,132,0.25)]'
-                    : 'border-[#d5ddec] bg-white text-foreground hover:border-ciel'
+                    ? 'border-marine bg-marine text-white'
+                    : 'border-input bg-white text-foreground hover:border-marine'
             "
             @click="choix = option.valeur"
         >

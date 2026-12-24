@@ -12,7 +12,7 @@ defineProps<{
 
 <template>
     <label
-        class="relative flex h-11 shrink-0 items-center rounded-xl border-[1.5px] border-[#d5ddec] bg-white pl-3.5 text-sm text-muted-foreground transition focus-within:border-marine hover:border-ciel"
+        class="relative flex h-11 shrink-0 items-center rounded-xl border-[1.5px] border-input bg-white pl-3.5 text-sm text-muted-foreground transition focus-within:border-marine focus-within:ring-2 focus-within:ring-marine hover:border-marine"
     >
         <span class="shrink-0">{{ libelle }}&nbsp;:</span>
         <select

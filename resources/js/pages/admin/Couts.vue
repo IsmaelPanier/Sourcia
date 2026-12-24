@@ -73,17 +73,17 @@ const chiffres = computed(() => [
     {
         libelle: 'Questions posées',
         valeur: enNombre(requetesPeriode.value.length),
-        fond: 'bg-[linear-gradient(160deg,#ffffff_45%,#f3f8d4_100%)]',
+        fond: 'bg-white',
     },
     {
         libelle: 'Coût moyen par question',
         valeur: connues.value.length === 0 ? INCONNU : eurosFins(somme(connues.value) / connues.value.length),
-        fond: 'bg-[linear-gradient(160deg,#ffffff_45%,#fff8e6_100%)]',
+        fond: 'bg-white',
     },
     {
         libelle: 'Tokens consommés',
         valeur: connues.value.length === 0 ? INCONNU : enNombre(connues.value.reduce((t, r) => t + (r.tokens ?? 0), 0)),
-        fond: 'bg-[linear-gradient(160deg,#ffffff_45%,#e8eefb_100%)]',
+        fond: 'bg-white',
     },
 ]);
 
@@ -182,7 +182,7 @@ onMounted(async () => {
     <div class="flex flex-col gap-5 sm:gap-6">
         <!-- Période : elle s'applique à toute la page -->
         <Apparition class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <fieldset class="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1.5 shadow-[0_6px_18px_rgba(54,76,132,0.06)] sm:flex sm:shrink-0">
+            <fieldset class="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1.5 sm:flex sm:shrink-0 border border-border">
                 <legend class="sr-only">Période</legend>
                 <label
                     v-for="(option, cle) in periodes"
@@ -201,7 +201,7 @@ onMounted(async () => {
         <section aria-labelledby="total-titre" class="grid gap-3 sm:gap-6 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
             <Apparition
                 :delai="60"
-                class="relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_55%,#26386a_100%)] p-5 text-white shadow-[0_16px_34px_rgba(54,76,132,0.3)] sm:p-6"
+                class="relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-marine p-5 text-white sm:p-6"
             >
                 <span aria-hidden="true" class="absolute -top-10 -right-8 size-36 rounded-full bg-white/8"></span>
                 <h2 id="total-titre" class="relative flex items-center gap-2 text-[15px] font-medium text-[#dce4f6]">
@@ -224,7 +224,7 @@ onMounted(async () => {
                     v-for="(chiffre, index) in chiffres"
                     :key="chiffre.libelle"
                     :delai="120 + index * 60"
-                    class="flex min-w-0 items-center justify-between gap-2 rounded-[20px] border border-white p-4 shadow-[0_8px_22px_rgba(54,76,132,0.07)] min-[480px]:flex-col min-[480px]:items-start sm:p-5"
+                    class="flex min-w-0 items-center justify-between gap-2 rounded-[20px] border border-border p-4 min-[480px]:flex-col min-[480px]:items-start sm:p-5"
                     :class="chiffre.fond"
                 >
                     <dt class="text-sm leading-snug text-muted-foreground">{{ chiffre.libelle }}</dt>
@@ -238,7 +238,7 @@ onMounted(async () => {
             <Apparition
                 as="section"
                 aria-labelledby="jours-titre"
-                class="min-w-0 rounded-3xl bg-white p-5 shadow-[0_10px_30px_rgba(54,76,132,0.08)] sm:p-6"
+                class="min-w-0 rounded-3xl bg-white p-5 sm:p-6 border border-border"
             >
                 <h2 id="jours-titre" class="text-base font-semibold">Coût par jour</h2>
                 <p v-if="nombreInconnues > 0" class="text-sm text-muted-foreground">Sans les questions au coût inconnu</p>
@@ -255,7 +255,7 @@ onMounted(async () => {
                 as="section"
                 :delai="80"
                 aria-labelledby="modeles-titre"
-                class="flex min-w-0 flex-col gap-4 rounded-3xl bg-[linear-gradient(160deg,#ffffff_45%,#e8eefb_100%)] p-5 shadow-[0_10px_30px_rgba(54,76,132,0.08)] sm:p-6"
+                class="flex min-w-0 flex-col gap-4 rounded-3xl bg-white p-5 sm:p-6 border border-border"
             >
                 <h2 id="modeles-titre" class="text-base font-semibold">Coût par modèle</h2>
                 <ul class="flex flex-col gap-4">
@@ -298,7 +298,7 @@ onMounted(async () => {
                     <li
                         v-for="requete in affichees"
                         :key="requete.id"
-                        class="flex flex-col gap-1 rounded-[18px] bg-white p-4 shadow-[0_8px_22px_rgba(54,76,132,0.07)]"
+                        class="flex flex-col gap-1 rounded-[18px] bg-white p-4 border border-border"
                     >
                         <span class="flex items-baseline justify-between gap-3 text-[15px] font-semibold">
                             <span>{{ requete.utilisateur }}</span>
@@ -315,7 +315,7 @@ onMounted(async () => {
                 </ul>
 
                 <!-- À partir de 768 px : tableau -->
-                <div class="hidden rounded-[20px] bg-white px-2 pb-2 shadow-[0_10px_30px_rgba(54,76,132,0.08)] md:block">
+                <div class="hidden rounded-[20px] bg-white px-2 pb-2 md:block border border-border">
                     <table class="w-full text-[15px]">
                         <caption class="sr-only">Coût de chaque question</caption>
                         <thead>
@@ -353,7 +353,7 @@ onMounted(async () => {
                 <button
                     v-if="affichees.length < resultats.length"
                     type="button"
-                    class="flex h-11 cursor-pointer items-center self-center rounded-xl bg-white px-5 text-sm font-semibold text-marine shadow-[0_4px_14px_rgba(54,76,132,0.08)] transition-colors hover:bg-ciel-pale"
+                    class="flex h-11 cursor-pointer items-center self-center rounded-xl bg-white px-5 text-sm font-semibold text-marine transition-colors hover:bg-ciel-pale border border-border"
                     @click="afficherPlus"
                 >
                     Afficher plus de questions

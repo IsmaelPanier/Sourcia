@@ -65,7 +65,7 @@ const miniChiffres = [
         unite: '',
         icone: FileText,
         pastille: 'bg-ciel-pale text-marine',
-        fond: 'bg-[linear-gradient(160deg,#ffffff_45%,#e8eefb_100%)]',
+        fond: 'bg-white',
     },
     {
         libelle: 'posées ce mois-ci',
@@ -73,7 +73,7 @@ const miniChiffres = [
         unite: 'questions',
         icone: ChartColumn,
         pastille: 'border border-anis-bord bg-anis text-marine-fonce',
-        fond: 'bg-[linear-gradient(160deg,#ffffff_45%,#f3f8d4_100%)]',
+        fond: 'bg-white',
     },
     {
         libelle: 'Dernier dépôt',
@@ -81,7 +81,7 @@ const miniChiffres = [
         unite: '',
         icone: CalendarDays,
         pastille: 'border border-[#efe3bf] bg-[#fbf3dc] text-[#8a6a1f]',
-        fond: 'bg-[linear-gradient(160deg,#ffffff_45%,#fff8e6_100%)]',
+        fond: 'bg-white',
     },
 ];
 </script>
@@ -94,7 +94,7 @@ const miniChiffres = [
         <Apparition class="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
             <form role="search" class="w-full sm:w-auto sm:flex-[0_1_340px]" @submit.prevent="rechercher">
                 <div
-                    class="flex h-[46px] items-center gap-2.5 rounded-xl bg-white pr-[3px] pl-4 text-muted-foreground shadow-[0_4px_14px_rgba(54,76,132,0.06)] transition focus-within:shadow-[0_0_0_2px_#95b1ee,0_4px_14px_rgba(54,76,132,0.06)]"
+                    class="flex h-[46px] items-center gap-2.5 rounded-xl bg-white pr-[3px] pl-4 text-muted-foreground transition border border-border"
                 >
                     <Search class="size-[18px] shrink-0" aria-hidden="true" />
                     <label for="recherche-documents" class="sr-only">Rechercher un document par titre</label>
@@ -117,7 +117,7 @@ const miniChiffres = [
                             v-if="recherche.trim() !== ''"
                             type="submit"
                             aria-label="Lancer la recherche"
-                            class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-marine text-white shadow-[0_4px_10px_rgba(54,76,132,0.25)] transition-colors hover:bg-marine-fonce"
+                            class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-marine text-white transition-colors hover:bg-marine-fonce"
                         >
                             <ArrowRight class="size-[18px]" :stroke-width="2.2" aria-hidden="true" />
                         </button>
@@ -126,7 +126,7 @@ const miniChiffres = [
             </form>
             <Link
                 :href="liens.nouvelleQuestion"
-                class="group flex h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-marine px-5 text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] transition hover:-translate-y-0.5 hover:bg-marine-fonce sm:w-auto"
+                class="group flex h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-marine px-5 text-[15px] font-semibold text-white transition hover:bg-marine-fonce sm:w-auto"
             >
                 <Plus class="size-[18px] text-anis transition-transform group-hover:rotate-90" aria-hidden="true" />
                 Nouvelle question
@@ -138,7 +138,7 @@ const miniChiffres = [
             <Apparition
                 as="section"
                 :delai="80"
-                class="flex min-w-0 flex-[2_1_460px] flex-wrap items-center gap-6 rounded-3xl bg-white px-5 py-6 shadow-[0_10px_30px_rgba(54,76,132,0.08)] sm:px-10 sm:py-9"
+                class="flex min-w-0 flex-[2_1_460px] flex-wrap items-center gap-6 rounded-3xl bg-white px-5 py-6 sm:px-10 sm:py-9 border border-border"
             >
                 <div class="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5">
                     <h1 class="text-[clamp(28px,6vw,40px)] leading-tight font-semibold">Bonjour {{ prenom }}&nbsp;!</h1>
@@ -151,7 +151,7 @@ const miniChiffres = [
                             v-for="raccourci in raccourcis"
                             :key="raccourci.titre"
                             :href="raccourci.href"
-                            class="group flex min-h-11 flex-col items-center justify-center gap-2 rounded-2xl border border-[#e3e8f2] bg-[#f7f9fe] p-3 text-center text-sm font-medium text-foreground transition-colors hover:border-ciel hover:text-marine sm:flex-row sm:justify-start sm:gap-2.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-left sm:text-[15px] sm:font-normal"
+                            class="group flex min-h-11 flex-col items-center justify-center gap-2 rounded-2xl border border-[#e3e8f2] bg-[#f7f9fe] p-3 text-center text-sm font-medium text-foreground transition-colors hover:border-marine hover:text-marine sm:flex-row sm:justify-start sm:gap-2.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-left sm:text-[15px] sm:font-normal"
                         >
                             <span
                                 class="flex size-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-110 sm:size-7 sm:rounded-lg"
@@ -194,7 +194,7 @@ const miniChiffres = [
                     v-for="item in dernieresQuestions"
                     :key="item.question"
                     :href="lienConversation(item.conversationId)"
-                    class="flex items-center gap-3.5 rounded-[18px] bg-white p-4 text-foreground shadow-[0_6px_18px_rgba(54,76,132,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(54,76,132,0.12)]"
+                    class="flex items-center gap-3.5 rounded-[18px] bg-white p-4 text-foreground transition border border-border"
                 >
                     <span
                         class="flex size-[42px] shrink-0 items-center justify-center rounded-xl"
@@ -219,7 +219,7 @@ const miniChiffres = [
             <!-- Carte vedette : questions restantes -->
             <Apparition
                 :delai="240"
-                class="relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_55%,#26386a_100%)] p-5 text-white shadow-[0_16px_34px_rgba(54,76,132,0.3)] sm:p-6"
+                class="relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-marine p-5 text-white sm:p-6"
             >
                 <!-- Décor : cercles et grande bulle en filigrane -->
                 <span aria-hidden="true" class="absolute -top-10 -right-8 size-36 rounded-full bg-white/8"></span>
@@ -265,7 +265,7 @@ const miniChiffres = [
                     v-for="(chiffre, index) in miniChiffres"
                     :key="chiffre.libelle"
                     :delai="320 + index * 80"
-                    class="flex min-w-0 flex-col gap-2 rounded-[20px] border border-white p-3 shadow-[0_8px_22px_rgba(54,76,132,0.07)] hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(54,76,132,0.12)] sm:gap-3 sm:p-5"
+                    class="flex min-w-0 flex-col gap-2 rounded-[20px] border border-border p-3 sm:gap-3 sm:p-5"
                     :class="chiffre.fond"
                 >
                     <span

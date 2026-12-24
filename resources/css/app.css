@@ -89,7 +89,7 @@
 .dark {
     color-scheme: light;
 
-    --background: #eef2fa;
+    --background: #f6f8fc;
     --foreground: #1f2937;
     --card: #ffffff;
     --card-foreground: #1f2937;
@@ -105,9 +105,10 @@
     --accent-foreground: #26386a;
     --destructive: #9f1d2d;
     --destructive-foreground: #9f1d2d;
-    --border: #e3e8f2;
-    --input: #c9d3e6;
-    --ring: #95b1ee;
+    --border: #dbe2ef;
+    /* Contour des champs et des boutons clairs : 3:1 minimum sur blanc et sur le fond */
+    --input: #7a8bb0;
+    --ring: #364c84;
     --chart-1: #364c84;
     --chart-2: #95b1ee;
     --chart-3: #b9c95a;
@@ -121,16 +122,32 @@
     --sidebar-accent: #e8eefb;
     --sidebar-accent-foreground: #364c84;
     --sidebar-border: #eef0f5;
-    --sidebar-ring: #95b1ee;
+    --sidebar-ring: #364c84;
 }
 
 @layer base {
     * {
-        @apply border-border outline-ring/50;
+        @apply border-border outline-ring;
     }
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* Contour bien visible sur l'élément atteint au clavier */
+    :focus-visible {
+        outline: 3px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    /* Sur un fond bleu marine, le contour passe en vert anis */
+    .sur-marine :focus-visible {
+        outline-color: var(--color-anis);
+    }
+
+    /* Titres et zones qui reçoivent le focus par le code : pas de contour */
+    [tabindex='-1']:focus-visible {
+        outline: none;
     }
 }
 

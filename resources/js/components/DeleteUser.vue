@@ -73,8 +73,10 @@ const passwordInput = useTemplateRef('passwordInput');
                                 name="password"
                                 ref="passwordInput"
                                 placeholder="Mot de passe"
+                                :aria-invalid="errors.password ? true : undefined"
+                                :aria-describedby="errors.password ? 'password-erreur' : undefined"
                             />
-                            <InputError :message="errors.password" />
+                            <InputError id="password-erreur" :message="errors.password" />
                         </div>
 
                         <DialogFooter class="gap-2">

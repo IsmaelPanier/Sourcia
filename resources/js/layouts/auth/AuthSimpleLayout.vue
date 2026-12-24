@@ -1,31 +1,23 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { Check, FileText } from '@lucide/vue';
+import LienEvitement from '@/components/LienEvitement.vue';
 import { home } from '@/routes';
 
 defineProps<{
     title?: string;
     description?: string;
 }>();
-
-// Fond du côté formulaire : le même que dans l'application.
-const fond = [
-    'radial-gradient(ellipse 60% 45% at 50% 0%, rgba(149,177,238,0.5) 0%, rgba(149,177,238,0) 70%)',
-    'radial-gradient(ellipse 45% 40% at 100% 100%, rgba(231,241,168,0.55) 0%, rgba(231,241,168,0) 70%)',
-    '#eef2fa',
-].join(', ');
 </script>
 
 <template>
     <div class="flex min-h-svh">
+        <LienEvitement />
+
         <!-- Partie visuelle : plus étroite, contenu centré, masquée sur petit écran -->
         <aside
-            class="relative hidden w-[44%] max-w-[720px] shrink-0 flex-col items-center justify-center gap-10 overflow-hidden bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_55%,#26386a_100%)] p-12 text-center text-white lg:flex"
+            class="sur-marine relative hidden w-[44%] max-w-[720px] shrink-0 flex-col items-center justify-center gap-10 overflow-hidden bg-marine p-12 text-center text-white lg:flex"
         >
-            <!-- Halos décoratifs -->
-            <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-ciel/30 blur-3xl"></div>
-            <div aria-hidden="true" class="pointer-events-none absolute -bottom-32 -left-20 size-[28rem] rounded-full bg-anis/25 blur-3xl"></div>
-
             <Link :href="home()" aria-label="Sourcia, accueil" class="relative flex items-center gap-3">
                 <span
                     aria-hidden="true"
@@ -36,14 +28,14 @@ const fond = [
                 <span class="text-xl font-semibold">Sourcia</span>
             </Link>
 
-            <h2 class="relative max-w-[440px] text-[clamp(26px,2.4vw,34px)] leading-tight font-semibold">
+            <p class="relative max-w-[440px] text-[clamp(26px,2.4vw,34px)] leading-tight font-semibold">
                 Interrogez vos documents, obtenez des réponses <span class="text-anis">sourcées</span>.
-            </h2>
+            </p>
 
             <!-- Aperçu du Chat -->
             <div
                 aria-hidden="true"
-                class="relative flex w-full max-w-[440px] flex-col gap-3 rounded-3xl bg-white/10 p-5 text-left ring-1 ring-white/20 backdrop-blur-sm"
+                class="relative flex w-full max-w-[440px] flex-col gap-3 rounded-3xl bg-white/10 p-5 text-left ring-1 ring-white/20"
             >
                 <div class="max-w-[85%] self-end rounded-[16px_16px_4px_16px] bg-white px-4 py-2.5 text-[15px] text-marine-fonce">
                     Quel est le délai pour envoyer mon justificatif&nbsp;?
@@ -67,8 +59,9 @@ const fond = [
 
         <!-- Formulaire -->
         <main
-            class="flex flex-1 flex-col items-center justify-center p-6 md:p-10"
-            :style="{ background: fond }"
+            id="contenu"
+            tabindex="-1"
+            class="flex min-w-0 flex-1 flex-col items-center justify-center px-4 py-8 min-[375px]:px-6 md:p-10"
         >
             <div class="flex w-full max-w-[400px] flex-col gap-8">
                 <div class="flex flex-col gap-5">

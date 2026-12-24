@@ -20,7 +20,7 @@ const { isCurrentUrl } = useCurrentUrl();
             <div class="flex items-center gap-3.5">
                 <span
                     aria-hidden="true"
-                    class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_55%,#26386a_100%)] shadow-[0_8px_18px_rgba(54,76,132,0.28)]"
+                    class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-marine"
                 >
                     <ShieldCheck class="size-6 text-anis" />
                 </span>
@@ -33,14 +33,14 @@ const { isCurrentUrl } = useCurrentUrl();
             <!-- Téléphone : 4 onglets égaux, icône au-dessus du texte, pour qu'aucun ne soit caché -->
             <nav
                 aria-label="Administration"
-                class="grid grid-cols-4 gap-1 rounded-2xl bg-white p-1.5 shadow-[0_6px_18px_rgba(54,76,132,0.06)] sm:flex sm:self-start lg:self-auto"
+                class="grid grid-cols-4 gap-1 rounded-2xl bg-white p-1.5 sm:flex sm:self-start lg:self-auto border border-border"
             >
                 <Link
                     v-for="onglet in onglets"
                     :key="onglet.titre"
                     :href="onglet.href"
                     :aria-current="isCurrentUrl(onglet.href) ? 'page' : undefined"
-                    class="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition-colors min-[375px]:text-xs sm:min-h-11 sm:flex-row sm:gap-2 sm:px-4 sm:text-[15px] sm:whitespace-nowrap lg:px-3 xl:px-4"
+                    class="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold tracking-tight transition-colors sm:min-h-11 sm:flex-row sm:gap-2 sm:px-4 sm:text-[15px] sm:whitespace-nowrap lg:px-3 xl:px-4"
                     :class="
                         isCurrentUrl(onglet.href)
                             ? 'bg-ciel-pale text-marine'

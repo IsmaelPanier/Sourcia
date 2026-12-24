@@ -41,12 +41,13 @@ defineOptions({
                     type="text"
                     required
                     v-focus
-                    :tabindex="1"
                     autocomplete="name"
                     name="name"
                     placeholder="Prénom Nom"
+                    :aria-invalid="errors.name ? true : undefined"
+                    :aria-describedby="errors.name ? 'name-erreur' : undefined"
                 />
-                <InputError :message="errors.name" />
+                <InputError id="name-erreur" :message="errors.name" />
             </div>
 
             <div class="grid gap-2">
@@ -55,12 +56,13 @@ defineOptions({
                     id="email"
                     type="email"
                     required
-                    :tabindex="2"
                     autocomplete="email"
                     name="email"
                     placeholder="vous@exemple.fr"
+                    :aria-invalid="errors.email ? true : undefined"
+                    :aria-describedby="errors.email ? 'email-erreur' : undefined"
                 />
-                <InputError :message="errors.email" />
+                <InputError id="email-erreur" :message="errors.email" />
             </div>
 
             <div class="grid gap-2">
@@ -68,13 +70,14 @@ defineOptions({
                 <PasswordInput
                     id="password"
                     required
-                    :tabindex="3"
                     autocomplete="new-password"
                     name="password"
                     placeholder="Choisissez un mot de passe"
                     :passwordrules="passwordRules"
+                    :aria-invalid="errors.password ? true : undefined"
+                    :aria-describedby="errors.password ? 'password-erreur' : undefined"
                 />
-                <InputError :message="errors.password" />
+                <InputError id="password-erreur" :message="errors.password" />
             </div>
 
             <div class="grid gap-2">
@@ -82,19 +85,19 @@ defineOptions({
                 <PasswordInput
                     id="password_confirmation"
                     required
-                    :tabindex="4"
                     autocomplete="new-password"
                     name="password_confirmation"
                     placeholder="Retapez le mot de passe"
                     :passwordrules="passwordRules"
+                    :aria-invalid="errors.password_confirmation ? true : undefined"
+                    :aria-describedby="errors.password_confirmation ? 'password_confirmation-erreur' : undefined"
                 />
-                <InputError :message="errors.password_confirmation" />
+                <InputError id="password_confirmation-erreur" :message="errors.password_confirmation" />
             </div>
 
             <Button
                 type="submit"
                 class="mt-2 h-11 w-full text-[15px]"
-                tabindex="5"
                 :disabled="processing"
                 data-test="register-user-button"
             >
@@ -108,7 +111,6 @@ defineOptions({
             <TextLink
                 :href="login()"
                 class="underline underline-offset-4"
-                :tabindex="6"
                 >Se connecter</TextLink
             >
         </div>

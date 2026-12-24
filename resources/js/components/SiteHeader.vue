@@ -52,12 +52,13 @@ onBeforeUnmount(() => {
 <template>
     <header
         class="sticky top-4 z-40 mx-auto w-full max-w-[1180px] transition-transform duration-300 ease-out motion-reduce:transition-none"
+        @focusin="cache = false"
         :class="cache ? '-translate-y-[calc(100%+2rem)]' : 'translate-y-0'"
     >
         <div
-            class="flex items-center justify-between gap-4 rounded-[20px] border border-[#dfe6f3] bg-white/95 py-2.5 pr-3 pl-4 shadow-[0_10px_28px_rgba(54,76,132,0.14)] backdrop-blur-md"
+            class="flex items-center justify-between gap-4 rounded-[20px] border border-border bg-white/95 py-2.5 pr-3 pl-4 shadow-[0_6px_20px_rgba(54,76,132,0.08)] backdrop-blur-md"
         >
-            <Link :href="home()" aria-label="Sourcia, accueil" class="flex items-center gap-2.5 text-marine">
+            <Link :href="home()" aria-label="Sourcia, accueil" class="flex min-h-11 items-center gap-2.5 text-marine">
                 <span
                     aria-hidden="true"
                     class="flex size-[38px] items-center justify-center rounded-[11px] bg-marine text-xl font-bold text-anis"
@@ -85,20 +86,20 @@ onBeforeUnmount(() => {
                 <Link
                     v-if="connecte"
                     :href="dashboard()"
-                    class="flex h-[42px] items-center rounded-xl bg-marine px-[18px] text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] transition hover:-translate-y-0.5 hover:bg-marine-fonce"
+                    class="flex h-11 items-center rounded-xl bg-marine px-[18px] text-[15px] font-semibold text-white transition hover:bg-marine-fonce"
                 >
                     Mon espace
                 </Link>
                 <template v-else>
                     <Link
                         :href="login()"
-                        class="flex h-[42px] items-center rounded-xl border-[1.5px] border-[#d5ddec] bg-white px-4 text-[15px] font-semibold text-marine transition hover:border-ciel"
+                        class="flex h-11 items-center rounded-xl border-[1.5px] border-input bg-white px-4 text-[15px] font-semibold text-marine transition hover:border-marine"
                     >
                         Se connecter
                     </Link>
                     <Link
                         :href="register()"
-                        class="flex h-[42px] items-center rounded-xl bg-marine px-[18px] text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] transition hover:-translate-y-0.5 hover:bg-marine-fonce"
+                        class="flex h-11 items-center rounded-xl bg-marine px-[18px] text-[15px] font-semibold text-white transition hover:bg-marine-fonce"
                     >
                         Créer un compte
                     </Link>
@@ -113,6 +114,7 @@ onBeforeUnmount(() => {
                 aria-controls="menu-mobile"
                 :aria-label="menuOuvert ? 'Fermer le menu' : 'Ouvrir le menu'"
                 @click="menuOuvert = !menuOuvert"
+                @keydown.esc="menuOuvert = false"
             >
                 <X v-if="menuOuvert" class="size-6" />
                 <Menu v-else class="size-6" />
@@ -124,7 +126,7 @@ onBeforeUnmount(() => {
             v-if="menuOuvert"
             id="menu-mobile"
             aria-label="Menu"
-            class="mt-2 flex flex-col gap-1 rounded-[20px] border border-[#dfe6f3] bg-white p-3 shadow-[0_16px_40px_rgba(54,76,132,0.18)] animate-in fade-in slide-in-from-top-2 lg:hidden"
+            class="mt-2 flex flex-col gap-1 rounded-[20px] border border-border bg-white p-3 shadow-[0_12px_30px_rgba(54,76,132,0.12)] animate-in fade-in slide-in-from-top-2 motion-reduce:animate-none lg:hidden"
         >
             <a
                 v-for="lien in liens"
@@ -148,7 +150,7 @@ onBeforeUnmount(() => {
                 <template v-else>
                     <Link
                         :href="login()"
-                        class="flex h-12 items-center justify-center rounded-xl border-[1.5px] border-[#d5ddec] bg-white text-base font-semibold text-marine"
+                        class="flex h-12 items-center justify-center rounded-xl border-[1.5px] border-input bg-white text-base font-semibold text-marine"
                     >
                         Se connecter
                     </Link>

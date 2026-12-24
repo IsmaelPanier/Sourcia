@@ -41,12 +41,25 @@
                 flex-direction: column;
                 font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
                 color: #1f2937;
-                background:
-                    radial-gradient(ellipse 55% 45% at 50% 35%, rgba(149, 177, 238, 0.5) 0%, rgba(149, 177, 238, 0) 70%),
-                    radial-gradient(ellipse 35% 30% at 80% 85%, rgba(231, 241, 168, 0.55) 0%, rgba(231, 241, 168, 0) 70%),
-                    radial-gradient(ellipse 30% 25% at 12% 75%, rgba(149, 177, 238, 0.3) 0%, rgba(149, 177, 238, 0) 70%),
-                    #eef2fa;
+                background: #f6f8fc;
             }
+
+            /* Visible seulement quand on l'atteint au clavier */
+            .evitement {
+                position: absolute;
+                top: 12px;
+                left: 12px;
+                z-index: 10;
+                padding: 12px 20px;
+                border-radius: 12px;
+                background: #364c84;
+                color: #ffffff;
+                font-weight: 600;
+                text-decoration: none;
+                transform: translateY(-80px);
+            }
+
+            .evitement:focus { transform: none; }
 
             /* En-tête : le logo, comme dans le menu du site */
             header { padding: 20px clamp(16px, 4vw, 40px); }
@@ -59,6 +72,7 @@
                 font-size: 18px;
                 font-weight: 600;
                 text-decoration: none;
+                min-height: 44px;
             }
 
             .logo span {
@@ -106,7 +120,7 @@
                 position: relative;
                 width: clamp(140px, 36vw, 190px);
                 height: auto;
-                animation: flotter 6s ease-in-out infinite;
+                animation: flotter 6s ease-in-out 2;
             }
 
             .pastille {
@@ -160,34 +174,31 @@
                 font-size: 16px;
                 font-weight: 600;
                 text-decoration: none;
-                transition: transform 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out;
+                transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
             }
 
-            .bouton:hover { transform: translateY(-2px); }
-
-            .bouton:focus-visible { outline: 3px solid #95b1ee; outline-offset: 2px; }
+            a:focus-visible { outline: 3px solid #364c84; outline-offset: 2px; }
 
             .principal {
                 background: #364c84;
                 color: #ffffff;
-                box-shadow: 0 10px 22px rgba(54, 76, 132, 0.3);
             }
 
             .principal:hover { background: #26386a; }
 
             .secondaire {
-                border: 1.5px solid #d5ddec;
+                border: 1.5px solid #7a8bb0;
                 background: #ffffff;
                 color: #364c84;
             }
 
-            .secondaire:hover { border-color: #95b1ee; }
+            .secondaire:hover { border-color: #364c84; }
 
             footer {
                 padding: 20px;
                 text-align: center;
                 font-size: 13px;
-                color: #6b7280;
+                color: #4b5563;
             }
 
             main > :not(.filigrane) { animation: apparaitre 0.6s ease-out both; }
@@ -210,11 +221,12 @@
                 .illustration,
                 main > :not(.filigrane) { animation: none; }
                 .bouton { transition: none; }
-                .bouton:hover { transform: none; }
             }
         </style>
     </head>
     <body>
+        <a href="#contenu" class="evitement">Aller au contenu</a>
+
         <header>
             <a href="{{ url('/') }}" class="logo" aria-label="Sourcia, accueil">
                 <span aria-hidden="true">S</span>
@@ -222,7 +234,7 @@
             </a>
         </header>
 
-        <main>
+        <main id="contenu" tabindex="-1">
             <div class="filigrane" aria-hidden="true">{{ $code }}</div>
 
             <!-- Un document et une loupe, dans le style des illustrations du site -->

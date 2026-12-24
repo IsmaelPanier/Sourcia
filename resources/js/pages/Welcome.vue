@@ -4,6 +4,7 @@ import { ArrowRight, Check, FileText } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import Apparition from '@/components/Apparition.vue';
 import GrilleOffres from '@/components/GrilleOffres.vue';
+import LienEvitement from '@/components/LienEvitement.vue';
 import SiteFooter from '@/components/SiteFooter.vue';
 import SiteHeader from '@/components/SiteHeader.vue';
 import { offres } from '@/lib/offres';
@@ -57,14 +58,15 @@ const documentsDemo = [
         class="min-h-svh px-4 pt-4 text-foreground sm:px-5 sm:pt-5"
         style="background: radial-gradient(ellipse 60% 35% at 50% 12%, rgba(149,177,238,0.55) 0%, rgba(149,177,238,0) 70%), radial-gradient(ellipse 35% 25% at 85% 35%, rgba(231,241,168,0.6) 0%, rgba(231,241,168,0) 70%), radial-gradient(ellipse 30% 22% at 10% 50%, rgba(149,177,238,0.35) 0%, rgba(149,177,238,0) 70%), #eef2fa"
     >
+        <LienEvitement />
         <SiteHeader />
 
-        <main>
+        <main id="contenu" tabindex="-1">
             <!-- Accroche -->
             <section class="mx-auto flex max-w-[900px] flex-col items-center gap-4 pt-10 text-center sm:gap-[22px] sm:pt-16 md:pt-[72px]">
                 <Apparition>
                     <span
-                        class="inline-flex items-center gap-2 rounded-full bg-white/85 py-1.5 pr-3.5 pl-1.5 text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap text-marine-fonce uppercase shadow-[0_4px_14px_rgba(54,76,132,0.08)] sm:text-[13px]"
+                        class="inline-flex items-center gap-2 rounded-full bg-white/85 py-1.5 pr-3.5 pl-1.5 text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap text-marine-fonce uppercase sm:text-[13px]"
                     >
                         <span aria-hidden="true" class="flex size-6 items-center justify-center rounded-full border border-anis-bord bg-anis">
                             <Check class="size-3.5" :stroke-width="2.6" />
@@ -89,14 +91,14 @@ const documentsDemo = [
                 <Apparition :delai="300" class="mt-1.5 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
                     <Link
                         :href="actionPrincipale.href"
-                        class="group flex h-[50px] items-center justify-center gap-2 rounded-[14px] bg-marine px-6 text-base font-semibold text-white shadow-[0_10px_22px_rgba(54,76,132,0.3)] transition hover:-translate-y-0.5 hover:bg-marine-fonce"
+                        class="group flex h-[50px] items-center justify-center gap-2 rounded-[14px] bg-marine px-6 text-base font-semibold text-white transition hover:bg-marine-fonce"
                     >
                         {{ actionPrincipale.titre }}
                         <ArrowRight class="size-[18px] text-anis transition-transform group-hover:translate-x-1" :stroke-width="2.4" aria-hidden="true" />
                     </Link>
                     <a
                         href="#fonctionnement"
-                        class="flex h-[50px] items-center justify-center rounded-[14px] border-[1.5px] border-[#d5ddec] bg-white px-[22px] text-base font-semibold text-marine transition hover:-translate-y-0.5 hover:border-ciel"
+                        class="flex h-[50px] items-center justify-center rounded-[14px] border-[1.5px] border-input bg-white px-[22px] text-base font-semibold text-marine transition hover:border-marine"
                     >
                         Voir comment ça marche
                     </a>
@@ -111,7 +113,7 @@ const documentsDemo = [
                 ></div>
 
                 <!-- Fenêtre du Chat -->
-                <div aria-hidden="true" class="relative mx-auto max-w-[580px] overflow-hidden rounded-3xl border border-[#e3e9f5] bg-white shadow-[0_30px_70px_rgba(54,76,132,0.18)]">
+                <div aria-hidden="true" class="relative mx-auto max-w-[580px] overflow-hidden rounded-3xl border border-[#e3e9f5] bg-white">
                     <div class="flex items-center gap-2 border-b border-[#eef0f5] px-[18px] py-3.5">
                         <span class="size-2.5 rounded-full bg-[#f3b8bf]"></span>
                         <span class="size-2.5 rounded-full bg-[#f5e1a4]"></span>
@@ -120,7 +122,7 @@ const documentsDemo = [
                         <span class="w-[46px]"></span>
                     </div>
                     <div class="flex flex-col gap-3.5 bg-[linear-gradient(180deg,#f7f9fe_0%,#ffffff_100%)] p-4 text-left sm:p-[22px]">
-                        <div class="max-w-[85%] self-end rounded-[16px_16px_4px_16px] bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_70%)] px-4 py-3 text-[15px] text-white">
+                        <div class="max-w-[85%] self-end rounded-[16px_16px_4px_16px] bg-marine px-4 py-3 text-[15px] text-white">
                             Quel est le délai pour envoyer mon justificatif&nbsp;?
                         </div>
                         <div class="flex items-start gap-2.5">
@@ -135,7 +137,7 @@ const documentsDemo = [
                                 </span>
                             </div>
                         </div>
-                        <div class="mt-1 flex items-center gap-2.5 rounded-[14px] border-[1.5px] border-[#d5ddec] bg-white py-2 pr-2 pl-4">
+                        <div class="mt-1 flex items-center gap-2.5 rounded-[14px] border-[1.5px] border-input bg-white py-2 pr-2 pl-4">
                             <span class="flex-1 truncate text-sm text-[#6b7280]">Posez votre question sur vos documents…</span>
                             <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-marine">
                                 <ArrowRight class="size-4 text-white" :stroke-width="2.4" />
@@ -147,7 +149,7 @@ const documentsDemo = [
                 <!-- Cartes flottantes : seulement sur grand écran -->
                 <div
                     aria-hidden="true"
-                    class="flotte absolute top-[60px] -left-10 hidden w-[210px] flex-col gap-2.5 rounded-[18px] border border-white bg-white/92 p-4 text-left shadow-[0_18px_40px_rgba(54,76,132,0.16)] lg:flex"
+                    class="flotte absolute top-[60px] -left-10 hidden w-[210px] flex-col gap-2.5 rounded-[18px] border border-border bg-white/92 p-4 text-left lg:flex"
                 >
                     <span class="text-[13px] font-semibold text-muted-foreground">Mes documents</span>
                     <div v-for="doc in documentsDemo" :key="doc.nom" class="flex items-center justify-between gap-2 text-sm">
@@ -157,7 +159,7 @@ const documentsDemo = [
                 </div>
                 <div
                     aria-hidden="true"
-                    class="flotte flotte-decalee absolute top-[150px] -right-10 hidden w-[230px] flex-col gap-2 rounded-[18px] border border-white bg-white/92 p-4 text-left shadow-[0_18px_40px_rgba(54,76,132,0.16)] lg:flex"
+                    class="flotte flotte-decalee absolute top-[150px] -right-10 hidden w-[230px] flex-col gap-2 rounded-[18px] border border-border bg-white/92 p-4 text-left lg:flex"
                 >
                     <span class="flex items-center gap-2 text-[13px] font-semibold text-muted-foreground">
                         <FileText class="size-[15px] text-marine" />
@@ -191,7 +193,7 @@ const documentsDemo = [
                         :key="etape.numero"
                         :delai="index * 120"
                         as="article"
-                        class="flex flex-col gap-3.5 rounded-3xl bg-white p-7 shadow-[0_10px_30px_rgba(54,76,132,0.08)] hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(54,76,132,0.14)]"
+                        class="flex flex-col gap-3.5 rounded-3xl bg-white p-7 border border-border"
                     >
                         <span class="flex size-12 items-center justify-center rounded-[14px] text-xl font-bold" :class="etape.fond">
                             {{ etape.numero }}
@@ -205,7 +207,7 @@ const documentsDemo = [
             <!-- Avantages -->
             <section id="avantages" aria-labelledby="avantages-titre" class="mx-auto mt-20 max-w-[1180px] scroll-mt-20 md:mt-[100px]">
                 <Apparition
-                    class="flex flex-wrap items-center gap-8 rounded-[28px] bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_55%,#26386a_100%)] p-6 text-white shadow-[0_30px_60px_rgba(54,76,132,0.3)] sm:p-8 md:gap-10 md:rounded-[32px] md:p-12"
+                    class="flex flex-wrap items-center gap-8 rounded-[28px] bg-marine p-6 text-white sm:p-8 md:gap-10 md:rounded-[32px] md:p-12"
                 >
                     <div class="flex flex-[1_1_280px] flex-col gap-3.5">
                         <h2 id="avantages-titre" class="text-[clamp(26px,3vw,36px)] leading-tight font-semibold">

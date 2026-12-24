@@ -3,6 +3,7 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Check, File, Lock } from '@lucide/vue';
 import { computed } from 'vue';
 import Apparition from '@/components/Apparition.vue';
+import LienEvitement from '@/components/LienEvitement.vue';
 import SiteFooter from '@/components/SiteFooter.vue';
 import SiteHeader from '@/components/SiteHeader.vue';
 import { dashboard, register } from '@/routes';
@@ -44,7 +45,7 @@ const equipe = [
         prenom: 'Ismael',
         role: 'Ingénieur IA',
         texte: 'Conçoit la recherche dans vos documents et la rédaction des réponses.',
-        avatar: 'bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_70%)] text-anis',
+        avatar: 'bg-marine text-anis',
     },
     {
         prenom: 'Hans',
@@ -77,9 +78,10 @@ const lignesDocument = [
     </Head>
 
     <div class="min-h-svh bg-[#f7f9fe] px-4 pt-4 text-foreground sm:px-5 sm:pt-5">
+        <LienEvitement />
         <SiteHeader actif="À propos" />
 
-        <main>
+        <main id="contenu" tabindex="-1">
             <!-- Bandeau d'en-tête -->
             <section
                 aria-labelledby="apropos-titre"
@@ -88,7 +90,7 @@ const lignesDocument = [
             >
                 <div class="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center sm:gap-[18px]">
                     <Apparition>
-                        <span class="rounded-full border border-white bg-white/85 px-3.5 py-1.5 text-[13px] font-semibold tracking-[0.04em] text-marine-fonce uppercase">
+                        <span class="rounded-full border border-border bg-white/85 px-3.5 py-1.5 text-[13px] font-semibold tracking-[0.04em] text-marine-fonce uppercase">
                             À propos
                         </span>
                     </Apparition>
@@ -127,7 +129,7 @@ const lignesDocument = [
                     </div>
                     <!-- Bulle de réponse -->
                     <div
-                        class="flotte absolute right-4 bottom-6 flex w-[210px] flex-col gap-2 rounded-[4px_16px_16px_16px] border border-[#f0ecdc] bg-creme px-4 py-3.5 text-sm leading-[1.45] shadow-[0_14px_30px_rgba(54,76,132,0.16)] sm:right-10 sm:bottom-[50px] sm:w-[240px]"
+                        class="flotte absolute right-4 bottom-6 flex w-[210px] flex-col gap-2 rounded-[4px_16px_16px_16px] border border-[#f0ecdc] bg-creme px-4 py-3.5 text-sm leading-[1.45] sm:right-10 sm:bottom-[50px] sm:w-[240px]"
                     >
                         <span>«&nbsp;Dans les <strong>30 jours</strong> suivant la dépense.&nbsp;»</span>
                         <span class="inline-flex items-center gap-1.5 self-start rounded-full border border-anis-bord bg-anis px-[9px] py-[3px] text-xs font-bold text-marine-fonce">
@@ -139,7 +141,7 @@ const lignesDocument = [
 
                 <!-- Texte : marge intérieure sur mobile, alignée sur celle du bandeau du haut -->
                 <Apparition :delai="150" class="flex min-w-0 flex-[1_1_420px] flex-col gap-4 px-5 md:px-0">
-                    <span class="self-start rounded-full border border-[#d5ddec] bg-white px-3 py-[5px] text-[13px] font-semibold text-marine">
+                    <span class="self-start rounded-full border border-input bg-white px-3 py-[5px] text-[13px] font-semibold text-marine">
                         Notre mission
                     </span>
                     <h2 id="mission-titre" class="text-[clamp(26px,3vw,34px)] leading-[1.2] font-semibold text-balance">
@@ -163,7 +165,7 @@ const lignesDocument = [
                 class="mx-auto flex max-w-[1180px] flex-col items-center gap-9 pt-20 md:pt-[100px]"
             >
                 <Apparition class="flex flex-col items-center gap-2.5 text-center">
-                    <span class="rounded-full border border-[#d5ddec] bg-white px-3 py-[5px] text-[13px] font-semibold text-marine">
+                    <span class="rounded-full border border-input bg-white px-3 py-[5px] text-[13px] font-semibold text-marine">
                         Nos valeurs
                     </span>
                     <h2 id="valeurs-titre" class="text-[clamp(26px,3.2vw,38px)] leading-[1.15] font-semibold">
@@ -176,7 +178,7 @@ const lignesDocument = [
                         :key="valeur.titre"
                         :delai="index * 120"
                         as="article"
-                        class="flex flex-col gap-3.5 rounded-3xl border border-[#e3e9f5] bg-white p-7 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(54,76,132,0.12)] sm:p-[30px]"
+                        class="flex flex-col gap-3.5 rounded-3xl border border-[#e3e9f5] bg-white p-7 sm:p-[30px]"
                     >
                         <span aria-hidden="true" class="flex size-12 items-center justify-center rounded-[14px]" :class="valeur.fond">
                             <component :is="valeur.icone" class="size-6" :stroke-width="2.2" />
@@ -195,7 +197,7 @@ const lignesDocument = [
             >
                 <div class="mx-auto flex max-w-[1000px] flex-col items-center gap-9">
                     <Apparition class="flex flex-col items-center gap-2.5 text-center">
-                        <span class="rounded-full border border-[#d5ddec] bg-white px-3 py-[5px] text-[13px] font-semibold text-marine">
+                        <span class="rounded-full border border-input bg-white px-3 py-[5px] text-[13px] font-semibold text-marine">
                             L'équipe
                         </span>
                         <h2 id="equipe-titre" class="text-[clamp(26px,3.2vw,38px)] leading-[1.15] font-semibold text-balance">
@@ -214,7 +216,7 @@ const lignesDocument = [
                             :key="membre.prenom"
                             :delai="index * 120"
                             as="article"
-                            class="flex items-start gap-4 rounded-[20px] bg-white p-4 text-left shadow-[0_10px_26px_rgba(54,76,132,0.1)] sm:max-w-[300px] sm:flex-[1_1_260px] sm:flex-col sm:items-center sm:gap-3 sm:rounded-3xl sm:p-7 sm:text-center sm:shadow-[0_14px_34px_rgba(54,76,132,0.12)] sm:hover:-translate-y-1 sm:hover:shadow-[0_20px_44px_rgba(54,76,132,0.18)]"
+                            class="flex items-start gap-4 rounded-[20px] bg-white p-4 text-left sm:max-w-[300px] sm:flex-[1_1_260px] sm:flex-col sm:items-center sm:gap-3 sm:rounded-3xl sm:p-7 sm:text-center sm:hover:-translate-y-1 border border-border"
                         >
                             <span
                                 aria-hidden="true"
@@ -246,7 +248,7 @@ const lignesDocument = [
                     </p>
                     <Link
                         :href="actionPrincipale.href"
-                        class="mt-1.5 flex h-[50px] w-full items-center justify-center rounded-[14px] bg-marine px-6 text-base font-semibold text-white shadow-[0_10px_22px_rgba(54,76,132,0.3)] transition hover:-translate-y-0.5 hover:bg-marine-fonce sm:w-auto"
+                        class="mt-1.5 flex h-[50px] w-full items-center justify-center rounded-[14px] bg-marine px-6 text-base font-semibold text-white transition hover:bg-marine-fonce sm:w-auto"
                     >
                         {{ actionPrincipale.titre }}
                     </Link>

@@ -86,7 +86,7 @@ const chiffres = [
         libelle: 'inscrits au total',
         icone: Users,
         pastille: 'bg-ciel-pale text-marine',
-        fond: 'bg-[linear-gradient(160deg,#ffffff_45%,#e8eefb_100%)]',
+        fond: 'bg-white',
     },
     {
         valeur: stats.documents,
@@ -94,7 +94,7 @@ const chiffres = [
         libelle: 'déposés au total',
         icone: FileText,
         pastille: 'border border-[#efe3bf] bg-[#fbf3dc] text-[#8a6a1f]',
-        fond: 'bg-[linear-gradient(160deg,#ffffff_45%,#fff8e6_100%)]',
+        fond: 'bg-white',
     },
     {
         valeur: stats.questionsMois,
@@ -102,7 +102,7 @@ const chiffres = [
         libelle: 'posées ce mois-ci',
         icone: MessageCircle,
         pastille: 'border border-anis-bord bg-anis text-marine-fonce',
-        fond: 'bg-[linear-gradient(160deg,#ffffff_45%,#f3f8d4_100%)]',
+        fond: 'bg-white',
     },
 ];
 
@@ -146,7 +146,7 @@ const aSurveiller = computed(() =>
 
         <!-- Carte vedette : coût de l'IA -->
         <Apparition
-            class="relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_55%,#26386a_100%)] p-5 text-white shadow-[0_16px_34px_rgba(54,76,132,0.3)] sm:p-6"
+            class="relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-marine p-5 text-white sm:p-6"
         >
             <span aria-hidden="true" class="absolute -top-10 -right-8 size-36 rounded-full bg-white/8"></span>
             <span aria-hidden="true" class="absolute -bottom-14 left-1/3 size-32 rounded-full bg-anis/10"></span>
@@ -189,7 +189,7 @@ const aSurveiller = computed(() =>
                 v-for="(chiffre, index) in chiffres"
                 :key="chiffre.libelle"
                 :delai="80 + index * 80"
-                class="flex min-w-0 flex-col gap-2 rounded-[20px] border border-white p-2.5 shadow-[0_8px_22px_rgba(54,76,132,0.07)] min-[375px]:p-3 sm:gap-3 sm:p-5"
+                class="flex min-w-0 flex-col gap-2 rounded-[20px] border border-border p-2.5 min-[375px]:p-3 sm:gap-3 sm:p-5"
                 :class="chiffre.fond"
             >
                 <span
@@ -221,7 +221,7 @@ const aSurveiller = computed(() =>
             <li v-for="point in aSurveiller" :key="point.titre">
                 <Link
                     :href="point.href"
-                    class="group flex h-full items-center gap-3.5 rounded-[18px] bg-white p-4 shadow-[0_6px_18px_rgba(54,76,132,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(54,76,132,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                    class="group flex h-full items-center gap-3.5 rounded-[18px] bg-white p-4 transition motion-reduce:transition-none motion-reduce:hover:translate-y-0 border border-border"
                 >
                     <span
                         aria-hidden="true"
@@ -242,7 +242,7 @@ const aSurveiller = computed(() =>
         <!-- Rien à signaler -->
         <p
             v-else
-            class="flex items-center gap-3.5 rounded-[18px] bg-white p-4 text-[15px] font-semibold shadow-[0_6px_18px_rgba(54,76,132,0.06)]"
+            class="flex items-center gap-3.5 rounded-[18px] bg-white p-4 text-[15px] font-semibold border border-border"
         >
             <span aria-hidden="true" class="flex size-[42px] shrink-0 items-center justify-center rounded-xl bg-statut-ok">
                 <CircleCheck class="size-5 text-statut-ok-texte" />
@@ -257,7 +257,7 @@ const aSurveiller = computed(() =>
 
         <div class="grid gap-3 sm:gap-6 lg:grid-cols-[1.6fr_1fr]">
             <!-- Questions par jour -->
-            <Apparition class="min-w-0 rounded-3xl bg-white p-5 shadow-[0_10px_30px_rgba(54,76,132,0.08)] sm:p-6">
+            <Apparition class="min-w-0 rounded-3xl bg-white p-5 sm:p-6 border border-border">
                 <h3 class="text-base font-semibold">Questions par jour</h3>
                 <p class="text-sm text-muted-foreground">{{ enQuestions(totalJours) }} sur les 14 derniers jours</p>
                 <GraphiqueBarres :points="questionsParJour" :format="enQuestions" :colonnes="['Jour', 'Questions']" />
@@ -266,7 +266,7 @@ const aSurveiller = computed(() =>
             <!-- Part des questions qui ont trouvé leur réponse -->
             <Apparition
                 :delai="80"
-                class="flex min-w-0 flex-col gap-4 rounded-3xl bg-[linear-gradient(160deg,#ffffff_45%,#e8eefb_100%)] p-5 shadow-[0_10px_30px_rgba(54,76,132,0.08)] sm:p-6"
+                class="flex min-w-0 flex-col gap-4 rounded-3xl bg-white p-5 sm:p-6 border border-border"
             >
                 <div>
                     <h3 class="text-base font-semibold">Réponses de Sourcia</h3>

@@ -163,13 +163,13 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
         <Apparition class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <h1 class="text-[clamp(26px,5vw,34px)] font-semibold">Mes documents</h1>
-                <span class="rounded-full bg-white px-3 py-1 text-[15px] font-semibold text-muted-foreground shadow-[0_2px_8px_rgba(54,76,132,0.06)]">
+                <span class="rounded-full bg-white px-3 py-1 text-[15px] font-semibold text-muted-foreground border border-border">
                     {{ documents.length }}
                 </span>
             </div>
             <button
                 type="button"
-                class="group flex h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine px-5 text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] transition hover:-translate-y-0.5 hover:bg-marine-fonce sm:w-auto"
+                class="group flex h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine px-5 text-[15px] font-semibold text-white transition hover:bg-marine-fonce sm:w-auto"
                 @click="ouvrirDepot()"
             >
                 <Upload class="size-[18px] text-anis transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
@@ -180,7 +180,7 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
         <!-- Recherche -->
         <Apparition :delai="60">
             <label
-                class="flex h-[46px] w-full items-center gap-2.5 rounded-xl bg-white px-4 text-muted-foreground shadow-[0_4px_14px_rgba(54,76,132,0.06)] sm:max-w-[360px]"
+                class="flex h-[46px] w-full items-center gap-2.5 rounded-xl bg-white px-4 text-muted-foreground sm:max-w-[360px] border border-border"
             >
                 <Search class="size-[18px]" aria-hidden="true" />
                 <span class="sr-only">Rechercher par titre</span>
@@ -208,8 +208,8 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
                     class="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-3.5 text-sm font-semibold transition"
                     :class="
                         filtreEtat === pastille.valeur
-                            ? 'border-marine bg-marine text-white shadow-[0_6px_14px_rgba(54,76,132,0.25)]'
-                            : 'border-[#d5ddec] bg-white text-foreground hover:border-ciel'
+                            ? 'border-marine bg-marine text-white'
+                            : 'border-input bg-white text-foreground hover:border-marine'
                     "
                     @click="filtreEtat = pastille.valeur"
                 >
@@ -228,7 +228,7 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
                 <label
                     v-for="filtre in filtres"
                     :key="filtre.nom"
-                    class="relative flex h-10 shrink-0 items-center rounded-xl border-[1.5px] border-[#d5ddec] bg-white text-sm text-muted-foreground transition hover:border-ciel"
+                    class="relative flex h-10 shrink-0 items-center rounded-xl border-[1.5px] border-input bg-white text-sm text-muted-foreground transition hover:border-marine"
                 >
                     <span class="pointer-events-none absolute left-3.5">{{ filtre.nom }}&nbsp;:</span>
                     <select
@@ -250,7 +250,7 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
             as="section"
             :delai="180"
             aria-label="Liste des documents"
-            class="flex flex-col gap-4 rounded-3xl bg-white px-3 pt-3 pb-4 shadow-[0_10px_30px_rgba(54,76,132,0.08)] sm:px-6 sm:pt-5 sm:pb-6"
+            class="flex flex-col gap-4 rounded-3xl bg-white px-3 pt-3 pb-4 sm:px-6 sm:pt-5 sm:pb-6 border border-border"
         >
             <ul class="flex flex-col">
                 <!-- En-têtes de colonnes : grand écran seulement -->
@@ -351,7 +351,7 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
             <!-- Zone de dépôt : ouvre la fenêtre, au clic ou en y glissant un fichier -->
             <button
                 type="button"
-                class="group flex w-full cursor-pointer flex-wrap items-center justify-center gap-x-4 gap-y-3 rounded-[18px] border-[1.5px] border-dashed bg-[linear-gradient(135deg,#f5f8fe_0%,#fafce9_100%)] px-5 py-6 text-center transition-colors hover:border-ciel sm:py-[26px]"
+                class="group flex w-full cursor-pointer flex-wrap items-center justify-center gap-x-4 gap-y-3 rounded-[18px] border-[1.5px] border-dashed bg-[linear-gradient(135deg,#f5f8fe_0%,#fafce9_100%)] px-5 py-6 text-center transition-colors hover:border-marine sm:py-[26px]"
                 :class="survolZone ? 'border-marine' : 'border-input'"
                 @click="ouvrirDepot()"
                 @dragover.prevent="survolZone = true"
@@ -359,7 +359,7 @@ function surDepose(donnees: { fichier: File; titre: string; description: string 
                 @drop.prevent="deposerSurZone"
             >
                 <span
-                    class="flex size-12 items-center justify-center rounded-[14px] bg-white shadow-[0_6px_16px_rgba(54,76,132,0.12)] transition-transform group-hover:-translate-y-1"
+                    class="flex size-12 items-center justify-center rounded-[14px] bg-white transition-transform group-hover:-translate-y-1 border border-border"
                     :class="{ 'scale-110': survolZone }"
                 >
                     <Upload class="size-6 text-marine" aria-hidden="true" />

@@ -34,8 +34,6 @@ const user = computed(() => page.props.auth.user);
 <template>
     <Head title="Profil" />
 
-    <h1 class="sr-only">Paramètres du profil</h1>
-
     <div class="flex flex-col space-y-6">
         <Heading
             variant="small"
@@ -59,8 +57,10 @@ const user = computed(() => page.props.auth.user);
                     required
                     autocomplete="name"
                     placeholder="Prénom Nom"
+                    :aria-invalid="errors.name ? true : undefined"
+                    :aria-describedby="errors.name ? 'name-erreur' : undefined"
                 />
-                <InputError class="mt-2" :message="errors.name" />
+                <InputError id="name-erreur" class="mt-2" :message="errors.name" />
             </div>
 
             <div class="grid gap-2">
@@ -74,8 +74,10 @@ const user = computed(() => page.props.auth.user);
                     required
                     autocomplete="username"
                     placeholder="vous@exemple.fr"
+                    :aria-invalid="errors.email ? true : undefined"
+                    :aria-describedby="errors.email ? 'email-erreur' : undefined"
                 />
-                <InputError class="mt-2" :message="errors.email" />
+                <InputError id="email-erreur" class="mt-2" :message="errors.email" />
             </div>
 
             <!-- @chisel-email-verification -->

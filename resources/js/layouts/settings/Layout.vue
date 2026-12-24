@@ -45,7 +45,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
                         :class="
                             isCurrentOrParentUrl(item.href)
                                 ? 'bg-ciel-pale text-marine'
-                                : 'text-muted-foreground hover:bg-white hover:text-marine'
+                                : 'text-muted-foreground hover:bg-muted hover:text-marine'
                         "
                     >
                         {{ item.title }}
