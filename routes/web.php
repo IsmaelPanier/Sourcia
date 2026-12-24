@@ -8,6 +8,8 @@ Route::inertia('a-propos', 'APropos')->name('apropos');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
     Route::inertia('documents', 'Documents')->name('documents');
+    // À faire côté serveur : remplacer par un contrôleur qui vérifie à qui appartient le document.
+    Route::inertia('documents/{document}', 'Lecture')->whereNumber('document')->name('lecture');
     Route::inertia('chat', 'Chat')->name('chat');
     Route::inertia('credits', 'Credits')->name('credits');
 });

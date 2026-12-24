@@ -1,53 +1,131 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import {
-    ArrowRight,
-    Check,
-    ChevronRight,
-    FileText,
-    SearchX,
-    Sparkles,
-} from '@lucide/vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
+import { ArrowUp } from '@lucide/vue';
 import { useMediaQuery } from '@vueuse/core';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import PassageSource from '@/components/PassageSource.vue';
-import type { Source } from '@/components/PassageSource.vue';
+import BulleSourcia from '@/components/BulleSourcia.vue';
+import PanneauDocument from '@/components/PanneauDocument.vue';
 import { useCompte, utiliserCredit } from '@/lib/compteDemo';
-import { conversations, idConversation } from '@/lib/conversationsDemo';
+import { conversations, idConversation, repondre, texteSimple } from '@/lib/conversationsDemo';
+import type { Source } from '@/lib/conversationsDemo';
+import { aujourdhui, jourEtMois } from '@/lib/dates';
+import { trouverDocument } from '@/lib/documentsDemo';
 import { prendreQuestion } from '@/lib/questionEnAttente';
-import { credits, documents } from '@/routes';
+import { credits, documents, lecture } from '@/routes';
 
-// Exemples proposés sur l'écran « nouvelle question »
+// Exemples proposés dans une nouvelle conversation
 const suggestions = [
-    'Quel est le délai pour envoyer mon justificatif\u00a0?',
-    'Comment demander un remboursement\u00a0?',
-    'Que dit le règlement sur le télétravail\u00a0?',
+    'Combien de jours de télétravail par semaine\u00a0?',
+    'Quel est le délai pour envoyer une note de frais\u00a0?',
+    'Quel préavis pour résilier le contrat de nettoyage\u00a0?',
 ];
+
+const page = usePage();
+const prenom = computed(() => page.props.auth.user.name.split(' ')[0]);
 
 // Solde du compte (1 crédit = 1 question)
 const compte = useCompte();
-const creditsRestants = computed(() => compte.value.creditsRestants);
+const abonnement = computed(() => compte.value.abonnement);
 
-const conversationActive = computed(
-    () => conversations.value.find((c) => c.id === idConversation.value) ?? null,
-);
+const conversation = computed(() => conversations.value.find((c) => c.id === idConversation.value) ?? null);
+const messages = computed(() => conversation.value?.messages ?? []);
+const jour = computed(() => {
+    if (!conversation.value) {
+        return '';
+    }
+
+    return conversation.value.date === aujourdhui() ? 'Aujourd’hui' : jourEtMois(conversation.value.date);
+});
 
 const question = ref('');
 const enReflexion = ref(false);
-// Lu par les lecteurs d'écran : « Sourcia écrit… », puis la réponse elle-même
+// Lu par les lecteurs d'écran : la réponse, une fois arrivée
 const annonce = ref('');
 
-// Source ouverte à côté de la conversation
-const sourceOuverte = ref<Source | null>(null);
 const zoneMessages = ref<HTMLElement | null>(null);
 const champQuestion = ref<HTMLTextAreaElement | null>(null);
 
-// À côté de la conversation sur grand écran, par le bas en dessous
-const grandEcran = useMediaQuery('(min-width: 1280px)');
+// Découpe « texte **gras** et mot [1]. » en morceaux, sans HTML injecté.
+// Le numéro garde avec lui le mot d'avant et la ponctuation d'après, pour ne jamais être seul à la ligne.
+type Morceau = { type: 'texte' | 'gras' | 'source'; valeur: string; avant?: string; apres?: string };
 
-// Découpe « texte **gras** texte » en morceaux, sans HTML injecté
-const morceaux = (texte: string) =>
-    texte.split(/\*\*(.+?)\*\*/).map((partie, i) => ({ partie, gras: i % 2 === 1 }));
+const morceaux = (texte: string): Morceau[] =>
+    texte
+        .split(/(\*\*.+?\*\*|[^\s*]* ?\[\d\][.,;]?)/)
+        .filter((partie) => partie !== '')
+        .map((partie) => {
+            if (partie.startsWith('**')) {
+                return { type: 'gras', valeur: partie.slice(2, -2) };
+            }
+
+            const [, avant, numero, apres] = partie.match(/^([^\s*]*) ?\[(\d)\]([.,;]?)$/) ?? [];
+
+            return numero ? { type: 'source', valeur: numero, avant, apres } : { type: 'texte', valeur: partie };
+        });
+
+const nomSource = (source: Source) => trouverDocument(source.document)?.titre ?? 'Document supprimé';
+
+/*
+ * Document cité.
+ * Grand écran : il s'ouvre à droite avec chaque réponse, sauf si la personne l'a fermé.
+ * En dessous : il s'ouvre seulement quand on touche la citation.
+ */
+const grandEcran = useMediaQuery('(min-width: 1280px)');
+const ouverte = ref<{ message: number; index: number } | null>(null);
+const automatique = ref(false);
+let refuse = false;
+
+const sourceOuverte = computed(() => {
+    const message = messages.value.find((m) => m.id === ouverte.value?.message);
+
+    return message?.sources?.[ouverte.value?.index ?? 0] ?? null;
+});
+const lienDocument = computed(() => {
+    if (!sourceOuverte.value || !ouverte.value) {
+        return documents().url;
+    }
+
+    const { message, index } = ouverte.value;
+
+    return `${lecture(sourceOuverte.value.document).url}?conversation=${idConversation.value}&message=${message}&source=${index}`;
+});
+
+const estOuverte = (message: number, index: number) => ouverte.value?.message === message && ouverte.value.index === index;
+const idCitation = (message: number, index: number) => `citation-${message}-${index}`;
+
+function ouvrirSource(message: number, index: number) {
+    refuse = false;
+    automatique.value = false;
+    ouverte.value = { message, index };
+}
+
+async function fermerSource() {
+    const { message, index } = ouverte.value ?? { message: 0, index: 0 };
+    refuse = true;
+    ouverte.value = null;
+    await nextTick();
+    document.getElementById(idCitation(message, index))?.focus({ preventScroll: true });
+}
+
+function montrerDerniereSource() {
+    if (!grandEcran.value || refuse) {
+        return;
+    }
+
+    const dernier = messages.value.at(-1);
+
+    automatique.value = true;
+    ouverte.value = dernier?.sources?.some((s) => trouverDocument(s.document)) ? { message: dernier.id, index: 0 } : null;
+}
+
+watch(grandEcran, () => {
+    if (!ouverte.value) {
+        montrerDerniereSource();
+    } else if (!grandEcran.value && automatique.value) {
+        // Une feuille ne s'ouvre jamais toute seule
+        ouverte.value = null;
+    }
+});
 
 async function defilerEnBas(doux = true) {
     await nextTick();
@@ -58,34 +136,14 @@ async function defilerEnBas(doux = true) {
     });
 }
 
-async function nouvelleQuestion() {
-    idConversation.value = null;
-    question.value = '';
-    await nextTick();
-    champQuestion.value?.focus();
-}
-
-async function utiliserSuggestion(texte: string) {
-    question.value = texte;
-    await nextTick();
-    champQuestion.value?.focus();
-}
-
-// À chaque changement de conversation, on se place sur le dernier message
-watch(idConversation, () => {
-    sourceOuverte.value = null;
-    defilerEnBas(false);
-});
-
-// Arrivée depuis le tableau de bord : /chat?nouvelle=1 ou /chat?conversation=2
-onMounted(() => {
+// Arrivée depuis une autre page ou le menu : /chat?nouvelle=1 ou /chat?conversation=2
+onMounted(async () => {
     // Question tapée sur le tableau de bord : on l'envoie tout de suite
     const questionTapee = prendreQuestion();
 
     if (questionTapee !== '') {
         idConversation.value = null;
-        question.value = questionTapee;
-        envoyer();
+        envoyer(questionTapee);
 
         return;
     }
@@ -93,7 +151,9 @@ onMounted(() => {
     const parametres = new URLSearchParams(window.location.search);
 
     if (parametres.get('nouvelle') === '1') {
-        nouvelleQuestion();
+        idConversation.value = null;
+        await nextTick();
+        champQuestion.value?.focus();
 
         return;
     }
@@ -104,49 +164,59 @@ onMounted(() => {
         idConversation.value = id;
     }
 
+    montrerDerniereSource();
     defilerEnBas(false);
 });
 
-function envoyer() {
-    const texte = question.value.trim();
+function envoyer(saisie: string) {
+    const texte = saisie.trim();
 
-    if (texte === '' || creditsRestants.value <= 0 || enReflexion.value) {
+    if (enReflexion.value || compte.value.creditsRestants <= 0) {
         return;
     }
 
-    if (!conversationActive.value) {
-        conversations.value.unshift({
-            id: Date.now(),
-            titre: texte,
-            date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
-            messages: [],
-        });
+    if (texte === '') {
+        champQuestion.value?.focus();
+
+        return;
+    }
+
+    if (!conversation.value) {
+        conversations.value.unshift({ id: Date.now(), titre: texte, date: aujourdhui(), messages: [] });
         idConversation.value = conversations.value[0].id;
     }
 
     // On garde la version réactive de la conversation, pour que l'ajout différé s'affiche
-    const conversation = conversationActive.value!;
+    const encours = conversation.value!;
 
-    conversation.messages.push({ id: Date.now(), auteur: 'utilisateur', texte });
+    encours.messages.push({ id: Date.now(), auteur: 'utilisateur', texte });
     utiliserCredit(compte.value);
     question.value = '';
     enReflexion.value = true;
-    annonce.value = 'Sourcia écrit une réponse…';
+    annonce.value = '';
     defilerEnBas();
 
-    // En démo : la réponse arrive après un court délai, et c'est toujours « Je ne trouve pas ».
+    // En démo : la réponse arrive après un court délai.
     window.setTimeout(() => {
-        conversation.messages.push({ id: Date.now(), auteur: 'ia', texte: '', nonTrouve: true });
+        const reponse = { id: Date.now(), auteur: 'ia' as const, ...repondre(texte) };
+
+        encours.messages.push(reponse);
         enReflexion.value = false;
-        annonce.value = 'Réponse de Sourcia : je ne trouve pas cette information dans vos documents.';
-        defilerEnBas();
-    }, 1200);
+        annonce.value = `Réponse de Sourcia : ${texteSimple(reponse)}`;
+
+        // La personne a pu ouvrir une autre conversation entre-temps
+        if (encours.id === idConversation.value) {
+            montrerDerniereSource();
+            defilerEnBas();
+        }
+    }, 1800);
 }
 
 function surTouche(e: KeyboardEvent) {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    // isComposing : la touche Entrée valide un accent ou un caractère, elle n'envoie pas
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
-        envoyer();
+        envoyer(question.value);
     }
 }
 </script>
@@ -155,224 +225,182 @@ function surTouche(e: KeyboardEvent) {
     <Head title="Chat" />
 
     <!-- Hauteur : tout l'écran, moins la barre du haut sur téléphone et tablette -->
-    <div class="relative flex h-[calc(100dvh-4rem)] flex-none lg:h-svh">
-        <!-- Conversation -->
-        <section
-            aria-labelledby="chat-titre"
-            class="flex min-w-0 flex-[999_1_520px] flex-col gap-3 px-3 pt-3 pb-3 sm:gap-6 sm:px-[clamp(20px,3.5vw,48px)] sm:pt-5 sm:pb-5 lg:pt-8 lg:pb-7"
-        >
-            <h1 id="chat-titre" class="sr-only text-[clamp(26px,4vw,34px)] leading-tight font-semibold lg:not-sr-only">Chat</h1>
+    <div class="flex h-[calc(100dvh-4rem)] flex-none lg:h-svh">
+        <section aria-labelledby="chat-titre" class="flex min-w-0 flex-1 flex-col">
+            <h1 id="chat-titre" class="sr-only">Chat</h1>
 
-            <div ref="zoneMessages" tabindex="0" role="region" aria-label="Messages" class="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-xl p-1 focus-visible:-outline-offset-2">
-                <div class="mx-auto flex w-full max-w-[880px] flex-col gap-4 sm:gap-[22px]">
-                    <!-- Nouvelle question : accueil avec des exemples -->
-                    <div
-                        v-if="!conversationActive"
-                        class="flex flex-col items-center gap-4 px-2 py-10 text-center animate-in fade-in slide-in-from-bottom-2 duration-500 motion-reduce:animate-none sm:py-16"
-                    >
-                        <span class="flex size-14 items-center justify-center rounded-2xl bg-marine">
-                            <Sparkles class="size-7 text-anis" aria-hidden="true" />
-                        </span>
-                        <h2 class="text-xl font-semibold sm:text-2xl">Que voulez-vous savoir&nbsp;?</h2>
-                        <p class="max-w-[440px] text-[15px] text-muted-foreground">
-                            Posez votre question en langage courant. Sourcia répond à partir de vos documents et cite ses sources.
-                        </p>
-                        <div class="mt-2 flex w-full max-w-[520px] flex-col gap-2">
-                            <button
-                                v-for="suggestion in suggestions"
-                                :key="suggestion"
-                                type="button"
-                                class="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border-[1.5px] border-input bg-white px-4 py-3 text-left text-[15px] transition hover:border-marine"
-                                @click="utiliserSuggestion(suggestion)"
-                            >
-                                {{ suggestion }}
-                                <ArrowRight class="size-4 shrink-0 text-marine transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                            </button>
-                        </div>
-                    </div>
-
-                    <template v-for="message in conversationActive?.messages ?? []" :key="message.id">
-                        <!-- Question : glisse depuis la droite -->
-                        <div
-                            v-if="message.auteur === 'utilisateur'"
-                            class="max-w-[85%] self-end rounded-[18px_18px_4px_18px] bg-marine px-4 py-3 text-[15px] text-white animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none sm:max-w-[75%] sm:px-[18px] sm:py-3.5 sm:text-base"
-                        >
-                            <span class="sr-only">Vous&nbsp;: </span>{{ message.texte }}
-                        </div>
-
-                        <!-- Réponse : glisse depuis la gauche -->
-                        <div
-                            v-else
-                            class="flex items-start gap-2.5 animate-in fade-in slide-in-from-left-4 duration-300 motion-reduce:animate-none sm:gap-3"
-                        >
-                            <span
-                                aria-hidden="true"
-                                class="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-marine text-base font-bold text-anis sm:size-9 sm:rounded-[11px] sm:text-lg"
-                            >
-                                S
-                            </span>
-
-                            <span class="sr-only">Réponse de Sourcia&nbsp;:</span>
-
-                            <!-- Rien trouvé dans les documents -->
-                            <div
-                                v-if="message.nonTrouve"
-                                class="flex min-w-0 flex-1 items-start gap-3 rounded-[4px_18px_18px_18px] border-[1.5px] border-dashed border-input bg-white px-4 py-3.5 sm:gap-3.5 sm:px-5 sm:py-[18px]"
-                            >
-                                <span aria-hidden="true" class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-muted">
-                                    <SearchX class="size-[18px] text-muted-foreground" />
-                                </span>
-                                <div class="flex flex-col gap-1">
-                                    <p class="text-[15px] font-semibold sm:text-base">Je ne trouve pas cette information dans vos documents.</p>
-                                    <p class="text-sm text-muted-foreground sm:text-[15px]">
-                                        Essayez de reformuler votre question, ou
-                                        <Link :href="documents()" class="text-marine underline hover:text-marine-fonce">déposez le document</Link>
-                                        qui la contient.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Réponse avec ses sources -->
-                            <div
-                                v-else
-                                class="flex min-w-0 flex-1 flex-col gap-3 rounded-[4px_18px_18px_18px] border border-[#f0ecdc] bg-creme px-4 py-3.5 sm:gap-3.5 sm:px-5 sm:py-[18px]"
-                            >
-                                <p class="text-[15px] leading-[1.55] sm:text-base">
-                                    <template v-for="(m, i) in morceaux(message.texte)" :key="i">
-                                        <strong v-if="m.gras">{{ m.partie }}</strong>
-                                        <template v-else>{{ m.partie }}</template>
-                                    </template>
-                                </p>
-                                <div v-if="message.sources?.length" class="flex flex-col gap-2">
-                                    <span
-                                        class="inline-flex items-center gap-1.5 self-start rounded-full border border-anis-bord bg-anis px-2.5 py-1 text-[13px] font-bold text-marine-fonce"
-                                    >
-                                        <Check class="size-3.5" :stroke-width="2.4" aria-hidden="true" />
-                                        {{ message.sources.length }} source{{ message.sources.length > 1 ? 's' : '' }}
-                                    </span>
-                                    <button
-                                        v-for="source in message.sources"
-                                        :key="`${source.fichier}-${source.passage}`"
-                                        type="button"
-                                        :aria-expanded="sourceOuverte === source"
-                                        class="flex cursor-pointer flex-col gap-1.5 rounded-xl border bg-white px-3.5 py-3 text-left transition-colors hover:border-marine"
-                                        :class="sourceOuverte === source ? 'border-marine ring-1 ring-marine' : 'border-input'"
-                                        @click="sourceOuverte = sourceOuverte === source ? null : source"
-                                    >
-                                        <span class="flex items-start gap-2 text-sm font-semibold">
-                                            <FileText class="mt-0.5 size-4 shrink-0 text-marine" aria-hidden="true" />
-                                            <span>
-                                                {{ source.document }}
-                                                <span class="font-normal text-muted-foreground">
-                                                    {{ source.fichier }}, passage {{ source.passage }}
-                                                </span>
-                                            </span>
-                                        </span>
-                                        <span class="text-sm text-muted-foreground">«&nbsp;{{ source.extrait }}&nbsp;»</span>
-                                        <span class="flex items-center gap-1 text-sm font-semibold text-marine">
-                                            Lire le passage
-                                            <ChevronRight class="size-4" aria-hidden="true" />
-                                        </span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+            <div
+                ref="zoneMessages"
+                tabindex="0"
+                role="region"
+                aria-label="Messages"
+                class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto focus-visible:-outline-offset-4"
+            >
+                <!-- Les messages partent du bas, comme dans une messagerie -->
+                <div class="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end px-4 pt-8 pb-6 sm:px-8 lg:px-10">
+                    <template v-if="messages.length === 0">
+                        <BulleSourcia>Bonjour {{ prenom }}. Que cherchez-vous dans vos documents&nbsp;?</BulleSourcia>
+                        <ul v-if="compte.creditsRestants > 0" aria-label="Exemples de questions" class="mt-6 flex flex-col items-end gap-2.5">
+                            <li v-for="suggestion in suggestions" :key="suggestion" class="max-w-[85%]">
+                                <button
+                                    type="button"
+                                    class="min-h-12 cursor-pointer rounded-3xl rounded-br-md border border-indigo-300 bg-white px-4 py-2.5 text-left font-medium text-indigo-800 transition duration-200 hover:border-indigo-600 hover:bg-indigo-50 motion-reduce:transition-none sm:px-5"
+                                    @click="envoyer(suggestion)"
+                                >
+                                    {{ suggestion }}
+                                </button>
+                            </li>
+                        </ul>
                     </template>
 
-                    <!-- Sourcia écrit… -->
-                    <div v-if="enReflexion" class="flex items-start gap-2.5 animate-in fade-in duration-300 motion-reduce:animate-none sm:gap-3">
-                        <span
-                            aria-hidden="true"
-                            class="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-marine text-base font-bold text-anis sm:size-9 sm:rounded-[11px] sm:text-lg"
-                        >
-                            S
-                        </span>
-                        <div class="flex items-center gap-1.5 rounded-[4px_18px_18px_18px] border border-[#f0ecdc] bg-creme px-4 py-3.5" aria-hidden="true">
-                            <span class="point size-2 rounded-full bg-marine"></span>
-                            <span class="point size-2 rounded-full bg-marine [animation-delay:150ms]"></span>
-                            <span class="point size-2 rounded-full bg-marine [animation-delay:300ms]"></span>
+                    <template v-else>
+                        <p class="mb-6 text-center text-sm text-slate-600">{{ jour }}</p>
+                        <div class="flex flex-col gap-5">
+                            <template v-for="message in messages" :key="message.id">
+                                <p
+                                    v-if="message.auteur === 'utilisateur'"
+                                    class="message ml-auto w-fit max-w-[80%] rounded-3xl rounded-br-md bg-indigo-600 px-4 py-3 text-[17px] leading-relaxed wrap-anywhere text-white sm:px-5"
+                                >
+                                    <span class="sr-only">Vous&nbsp;: </span>{{ message.texte }}
+                                </p>
+
+                                <BulleSourcia v-else class="message">
+                                    <template v-if="message.etat === 'introuvable'">
+                                        <p>
+                                            Je ne trouve pas cette information dans vos documents. Essayez avec d’autres mots, ou déposez le
+                                            document qui en parle.
+                                        </p>
+                                        <Link :href="`${documents().url}?depot=1`" class="lien-action mt-1 text-base">Déposer un document</Link>
+                                    </template>
+
+                                    <template v-else-if="message.etat === 'analyse'">
+                                        <p>
+                                            «&nbsp;{{ trouverDocument(message.documentEnAnalyse ?? 0)?.titre ?? 'Ce document' }}&nbsp;» est encore
+                                            en cours d’analyse. Reposez-moi la question dans quelques minutes.
+                                        </p>
+                                        <Link :href="documents()" class="lien-action mt-1 text-base">Suivre l’analyse</Link>
+                                    </template>
+
+                                    <template v-else>
+                                        <p>
+                                            <template v-for="(morceau, i) in morceaux(message.texte)" :key="i">
+                                                <strong v-if="morceau.type === 'gras'" class="font-semibold">{{ morceau.valeur }}</strong>
+                                                <span v-else-if="morceau.type === 'source'" class="whitespace-nowrap"
+                                                    >{{ morceau.avant }}<button
+                                                        type="button"
+                                                        :aria-label="`Voir la source ${morceau.valeur}`"
+                                                        :aria-expanded="estOuverte(message.id, Number(morceau.valeur) - 1)"
+                                                        class="ml-1.5 inline-grid h-6 min-w-6 cursor-pointer place-items-center rounded-md border border-indigo-200 bg-linear-to-br from-indigo-50 to-cyan-50 px-1 align-[1px] text-[13px] font-semibold text-indigo-700 transition duration-200 hover:border-indigo-500 aria-expanded:border-indigo-600 aria-expanded:bg-indigo-600 aria-expanded:bg-none aria-expanded:text-white motion-reduce:transition-none"
+                                                        @click="ouvrirSource(message.id, Number(morceau.valeur) - 1)"
+                                                    >
+                                                        {{ morceau.valeur }}
+                                                    </button>{{ morceau.apres }}</span>
+                                                <template v-else>{{ morceau.valeur }}</template>
+                                            </template>
+                                        </p>
+
+                                        <!-- La phrase du document : toute la citation s'ouvre -->
+                                        <button
+                                            v-for="(source, index) in message.sources"
+                                            :id="idCitation(message.id, index)"
+                                            :key="index"
+                                            type="button"
+                                            :aria-expanded="estOuverte(message.id, index)"
+                                            class="group mt-3 block w-full cursor-pointer border-l-[3px] border-indigo-400 py-0.5 pl-3 text-left transition duration-200 hover:border-indigo-600 aria-expanded:border-indigo-600 motion-reduce:transition-none"
+                                            @click="ouvrirSource(message.id, index)"
+                                        >
+                                            <span class="block text-base leading-relaxed text-slate-700">«&nbsp;{{ source.extrait }}&nbsp;»</span>
+                                            <span class="mt-1 block text-[15px] font-semibold text-indigo-700 group-hover:underline">
+                                                {{ nomSource(source) }}<template v-if="source.page">,
+                                                    <span class="whitespace-nowrap">page {{ source.page }}</span></template>
+                                            </span>
+                                        </button>
+                                    </template>
+                                </BulleSourcia>
+                            </template>
+
+                            <BulleSourcia v-if="enReflexion" class="message">
+                                <span role="status" class="flex items-center gap-3">
+                                    <span aria-hidden="true" class="flex gap-1">
+                                        <span
+                                            v-for="delai in [0, 150, 300]"
+                                            :key="delai"
+                                            class="size-2 animate-bounce rounded-full bg-indigo-500 motion-reduce:animate-none"
+                                            :style="{ animationDelay: `${delai}ms` }"
+                                        ></span>
+                                    </span>
+                                    <span class="text-slate-700">Sourcia réfléchit…</span>
+                                </span>
+                            </BulleSourcia>
                         </div>
-                    </div>
+                    </template>
                     <p class="sr-only" aria-live="polite">{{ annonce }}</p>
                 </div>
             </div>
 
-            <!-- Champ de question : collé en bas -->
-            <form class="mx-auto flex w-full max-w-[880px] flex-col gap-2" @submit.prevent="envoyer">
+            <!-- Champ de question : toujours en bas -->
+            <div class="mx-auto w-full max-w-3xl px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-8 sm:pb-6 lg:px-10">
                 <!-- Plus de crédits : on dit pourquoi, et quoi faire -->
                 <div
-                    v-if="creditsRestants <= 0"
+                    v-if="compte.creditsRestants <= 0 && !enReflexion"
                     role="status"
-                    class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d9b866] bg-[#fbf3dc] px-4 py-3 text-[15px]"
+                    class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-slate-200 pt-5"
                 >
-                    Vous n'avez plus de crédits pour poser une question.
-                    <Link
-                        :href="credits()"
-                        class="flex h-11 items-center rounded-xl bg-marine px-4 font-semibold text-white transition-colors hover:bg-marine-fonce"
-                    >
-                        Ajouter des crédits
-                    </Link>
+                    <p>
+                        <span class="block font-semibold">Vous n’avez plus de crédits.</span>
+                        <span v-if="abonnement && !abonnement.resilie" class="text-slate-600">
+                            Ils seront renouvelés le {{ jourEtMois(abonnement.renouvellement) }}.
+                        </span>
+                    </p>
+                    <Link :href="`${credits().url}#offres`" class="btn btn-action max-sm:w-full">Voir les offres</Link>
                 </div>
-                <div
-                    v-else
-                    class="flex items-end gap-2 rounded-[18px] border-[1.5px] border-input bg-white py-2 pr-2 pl-4 transition-colors focus-within:border-marine focus-within:ring-2 focus-within:ring-marine sm:gap-2.5 sm:py-2.5 sm:pr-2.5 sm:pl-[18px]"
-                >
-                    <label class="flex flex-1">
-                        <span class="sr-only">Votre question</span>
+                <form v-else @submit.prevent="envoyer(question)">
+                    <label for="question" class="sr-only">Votre question</label>
+                    <div class="champ flex items-end gap-2 rounded-2xl p-2 pl-4 shadow-[0_8px_24px_rgb(99_102_241/.12)]">
                         <!-- Le champ grandit avec le texte (jusqu'à environ 6 lignes) -->
                         <textarea
+                            id="question"
                             ref="champQuestion"
                             v-model="question"
                             rows="1"
-                            placeholder="Posez votre question sur vos documents…"
-                            class="field-sizing-content max-h-40 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base outline-none sm:min-h-12"
+                            enterkeyhint="send"
+                            placeholder="Écrivez votre question"
+                            class="field-sizing-content max-h-40 min-h-12 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-base leading-7 placeholder:text-slate-500 sm:text-lg"
                             @keydown="surTouche"
                         ></textarea>
-                    </label>
-                    <button
-                        type="submit"
-                        aria-label="Envoyer la question"
-                        :disabled="question.trim() === '' || enReflexion"
-                        class="group flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-marine text-white transition hover:bg-marine-fonce disabled:cursor-not-allowed disabled:opacity-50 sm:size-[46px]"
-                    >
-                        <ArrowRight class="size-5 transition-transform group-enabled:group-hover:translate-x-0.5" :stroke-width="2.2" aria-hidden="true" />
-                    </button>
-                </div>
-                <p class="hidden text-center text-[13px] text-muted-foreground sm:block">
-                    Les réponses s'appuient uniquement sur vos documents.
-                </p>
-            </form>
+                        <button type="submit" aria-label="Demander" :disabled="enReflexion" class="btn btn-action size-12 shrink-0 px-0">
+                            <ArrowUp class="size-5" aria-hidden="true" />
+                        </button>
+                    </div>
+                </form>
+            </div>
         </section>
 
-        <!-- Passage d'une source : à côté sur grand écran, par le bas en dessous -->
-        <PassageSource v-model:source="sourceOuverte" :a-cote="grandEcran" />
+        <PanneauDocument
+            :source="sourceOuverte"
+            :lien="lienDocument"
+            :a-cote="grandEcran"
+            :automatique="automatique"
+            @fermer="fermerSource"
+        />
     </div>
 </template>
 
 <style scoped>
-/* Les trois points de « Sourcia écrit… » rebondissent l'un après l'autre */
-.point {
-    animation: rebondir 1s ease-in-out infinite;
+.message {
+    animation: arriver 200ms ease-out both;
 }
 
-@keyframes rebondir {
-    0%,
-    60%,
-    100% {
-        transform: translateY(0);
-        opacity: 0.4;
-    }
-
-    30% {
-        transform: translateY(-5px);
-        opacity: 1;
+@keyframes arriver {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .point {
+    .message {
         animation: none;
-        opacity: 0.7;
     }
 }
 </style>
