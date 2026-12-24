@@ -131,7 +131,7 @@ const aSurveiller = computed(() =>
             detail: accord(stats.questionsSansCout, 'Non comptée dans le total', 'Non comptées dans le total'),
             icone: CircleHelp,
             pastille: 'bg-statut-info text-statut-info-texte',
-            href: couts().url,
+            href: `${couts().url}?cout=inconnu`,
         },
     ].filter((point) => point.nombre > 0),
 );

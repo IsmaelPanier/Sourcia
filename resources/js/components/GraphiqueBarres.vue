@@ -13,6 +13,8 @@ const props = defineProps<{
     points: PointGraphique[];
     // Valeur en toutes lettres : « 5 questions »
     format: (valeur: number) => string;
+    // Chiffre court au-dessus de la plus haute barre : « 6 »
+    etiquette?: (valeur: number) => string;
     // Titres des colonnes du tableau
     colonnes: [string, string];
 }>();
@@ -61,9 +63,9 @@ const positionBulle = computed(() => {
                     >
                         <span
                             v-if="index === indexMaximum && actif === null"
-                            class="absolute inset-x-0 bottom-full pb-1 text-center text-sm font-semibold text-foreground"
+                            class="absolute bottom-full left-1/2 -translate-x-1/2 pb-1 text-sm font-semibold whitespace-nowrap text-foreground"
                         >
-                            {{ point.valeur }}
+                            {{ etiquette ? etiquette(point.valeur) : point.valeur }}
                         </span>
                     </div>
                 </div>
