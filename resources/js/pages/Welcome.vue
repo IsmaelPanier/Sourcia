@@ -55,8 +55,7 @@ const documentsDemo = [
     </Head>
 
     <div
-        class="min-h-svh px-4 pt-4 text-foreground sm:px-5 sm:pt-5"
-        style="background: radial-gradient(ellipse 60% 35% at 50% 12%, rgba(149,177,238,0.55) 0%, rgba(149,177,238,0) 70%), radial-gradient(ellipse 35% 25% at 85% 35%, rgba(231,241,168,0.6) 0%, rgba(231,241,168,0) 70%), radial-gradient(ellipse 30% 22% at 10% 50%, rgba(149,177,238,0.35) 0%, rgba(149,177,238,0) 70%), #eef2fa"
+        class="min-h-svh bg-background px-4 pt-4 text-foreground sm:px-5 sm:pt-5"
     >
         <LienEvitement />
         <SiteHeader />
@@ -66,7 +65,7 @@ const documentsDemo = [
             <section class="mx-auto flex max-w-[900px] flex-col items-center gap-4 pt-10 text-center sm:gap-[22px] sm:pt-16 md:pt-[72px]">
                 <Apparition>
                     <span
-                        class="inline-flex items-center gap-2 rounded-full bg-white/85 py-1.5 pr-3.5 pl-1.5 text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap text-marine-fonce uppercase sm:text-[13px]"
+                        class="inline-flex items-center gap-2 rounded-full bg-white/85 py-1.5 pr-3.5 pl-1.5 text-xs font-semibold tracking-[0.04em] whitespace-nowrap text-marine-fonce uppercase sm:text-[13px]"
                     >
                         <span aria-hidden="true" class="flex size-6 items-center justify-center rounded-full border border-anis-bord bg-anis">
                             <Check class="size-3.5" :stroke-width="2.6" />
@@ -98,7 +97,7 @@ const documentsDemo = [
                     </Link>
                     <a
                         href="#fonctionnement"
-                        class="flex h-[50px] items-center justify-center rounded-[14px] border-[1.5px] border-input bg-white px-[22px] text-base font-semibold text-marine transition hover:border-marine"
+                        class="flex h-[50px] items-center justify-center rounded-[14px] border border-input bg-white px-[22px] text-base font-semibold text-marine transition hover:border-marine"
                     >
                         Voir comment ça marche
                     </a>
@@ -107,10 +106,6 @@ const documentsDemo = [
 
             <!-- Aperçu du produit -->
             <Apparition :delai="400" as="section" aria-label="Aperçu de Sourcia" class="relative mx-auto mt-10 max-w-[1040px] sm:mt-14">
-                <div
-                    aria-hidden="true"
-                    class="absolute top-[45%] left-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(149,177,238,0.55),rgba(231,241,168,0.25),rgba(238,242,250,0))] blur-[10px]"
-                ></div>
 
                 <!-- Fenêtre du Chat -->
                 <div aria-hidden="true" class="relative mx-auto max-w-[580px] overflow-hidden rounded-3xl border border-[#e3e9f5] bg-white">
@@ -121,7 +116,7 @@ const documentsDemo = [
                         <span class="flex-1 text-center text-sm font-semibold text-muted-foreground">Chat</span>
                         <span class="w-[46px]"></span>
                     </div>
-                    <div class="flex flex-col gap-3.5 bg-[linear-gradient(180deg,#f7f9fe_0%,#ffffff_100%)] p-4 text-left sm:p-[22px]">
+                    <div class="flex flex-col gap-3.5 bg-background p-4 text-left sm:p-[22px]">
                         <div class="max-w-[85%] self-end rounded-[16px_16px_4px_16px] bg-marine px-4 py-3 text-[15px] text-white">
                             Quel est le délai pour envoyer mon justificatif&nbsp;?
                         </div>
@@ -138,7 +133,7 @@ const documentsDemo = [
                             </div>
                         </div>
                         <div class="mt-1 flex items-center gap-2.5 rounded-[14px] border-[1.5px] border-input bg-white py-2 pr-2 pl-4">
-                            <span class="flex-1 truncate text-sm text-[#6b7280]">Posez votre question sur vos documents…</span>
+                            <span class="flex-1 truncate text-sm text-muted-foreground">Posez votre question sur vos documents…</span>
                             <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-marine">
                                 <ArrowRight class="size-4 text-white" :stroke-width="2.4" />
                             </span>
@@ -193,7 +188,7 @@ const documentsDemo = [
                         :key="etape.numero"
                         :delai="index * 120"
                         as="article"
-                        class="flex flex-col gap-3.5 rounded-3xl bg-white p-7 border border-border"
+                        class="flex flex-col gap-3.5 rounded-2xl bg-white p-6 border border-border"
                     >
                         <span class="flex size-12 items-center justify-center rounded-[14px] text-xl font-bold" :class="etape.fond">
                             {{ etape.numero }}
@@ -207,7 +202,7 @@ const documentsDemo = [
             <!-- Avantages -->
             <section id="avantages" aria-labelledby="avantages-titre" class="mx-auto mt-20 max-w-[1180px] scroll-mt-20 md:mt-[100px]">
                 <Apparition
-                    class="flex flex-wrap items-center gap-8 rounded-[28px] bg-marine p-6 text-white sm:p-8 md:gap-10 md:rounded-[32px] md:p-12"
+                    class="sur-marine flex flex-wrap items-center gap-8 rounded-[28px] bg-marine p-6 text-white sm:p-8 md:gap-10 md:rounded-[32px] md:p-12"
                 >
                     <div class="flex flex-[1_1_280px] flex-col gap-3.5">
                         <h2 id="avantages-titre" class="text-[clamp(26px,3vw,36px)] leading-tight font-semibold">
@@ -222,7 +217,7 @@ const documentsDemo = [
                         <li
                             v-for="avantage in avantages"
                             :key="avantage.titre"
-                            class="flex items-start gap-3.5 rounded-[18px] border border-white/18 bg-white/10 p-4 transition hover:bg-white/15 sm:p-[18px]"
+                            class="flex items-start gap-3.5 rounded-[18px] border border-white/18 bg-white/10 p-4 sm:p-[18px]"
                         >
                             <span aria-hidden="true" class="flex size-7 shrink-0 items-center justify-center rounded-full bg-anis">
                                 <Check class="size-[15px] text-marine-fonce" :stroke-width="2.6" />
@@ -250,11 +245,11 @@ const documentsDemo = [
                 <GrilleOffres v-model:type="typeOffre" :offres="offres" @choisir="choisirOffre" />
 
                 <Apparition class="flex flex-col items-center gap-3 text-center md:-mt-3">
-                    <p class="text-[13px] text-muted-foreground">1 crédit = 1 question · Sans engagement</p>
+                    <p class="text-sm text-muted-foreground">1 crédit = 1 question · Sans engagement</p>
                     <Link
                         v-if="!connecte"
                         :href="register()"
-                        class="text-[15px] font-semibold text-marine underline underline-offset-4 hover:text-marine-fonce"
+                        class="inline-flex min-h-11 items-center text-[15px] font-semibold text-marine underline underline-offset-4 hover:text-marine-fonce"
                     >
                         Ou créez un compte gratuit pour essayer d'abord
                     </Link>
@@ -269,11 +264,11 @@ const documentsDemo = [
 <style scoped>
 /* Les cartes flottantes ondulent doucement */
 .flotte {
-    animation: flotter 6s ease-in-out infinite;
+    animation: flotter 4s ease-in-out 1;
 }
 
 .flotte-decalee {
-    animation-delay: -3s;
+    animation-delay: 400ms;
 }
 
 @keyframes flotter {

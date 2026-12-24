@@ -77,7 +77,7 @@ const lignesDocument = [
         <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-serif:400i" />
     </Head>
 
-    <div class="min-h-svh bg-[#f7f9fe] px-4 pt-4 text-foreground sm:px-5 sm:pt-5">
+    <div class="min-h-svh bg-background px-4 pt-4 text-foreground sm:px-5 sm:pt-5">
         <LienEvitement />
         <SiteHeader actif="À propos" />
 
@@ -85,8 +85,7 @@ const lignesDocument = [
             <!-- Bandeau d'en-tête -->
             <section
                 aria-labelledby="apropos-titre"
-                class="mx-auto mt-4 max-w-[1240px] rounded-[28px] px-5 pt-12 pb-14 sm:rounded-[32px] sm:px-[30px] sm:pt-16 sm:pb-[70px]"
-                style="background: radial-gradient(ellipse 55% 60% at 50% 100%, rgba(149,177,238,0.75) 0%, rgba(149,177,238,0) 70%), radial-gradient(ellipse 35% 45% at 90% 20%, rgba(231,241,168,0.65) 0%, rgba(231,241,168,0) 70%), linear-gradient(180deg, #f4f7fd 0%, #dce6fa 100%)"
+                class="mx-auto mt-4 max-w-[1240px] rounded-[28px] bg-ciel-pale px-5 pt-12 pb-14 sm:rounded-[32px] sm:px-[30px] sm:pt-16 sm:pb-[70px]"
             >
                 <div class="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center sm:gap-[18px]">
                     <Apparition>
@@ -116,8 +115,7 @@ const lignesDocument = [
             >
                 <Apparition
                     aria-hidden="true"
-                    class="relative h-[280px] min-w-0 flex-[1_1_420px] overflow-hidden rounded-[28px] sm:h-[360px]"
-                    style="background: radial-gradient(ellipse 60% 60% at 30% 30%, rgba(149,177,238,0.6) 0%, rgba(149,177,238,0) 70%), radial-gradient(ellipse 50% 50% at 80% 85%, rgba(231,241,168,0.7) 0%, rgba(231,241,168,0) 70%), #eef2fa"
+                    class="relative h-[280px] min-w-0 flex-[1_1_420px] overflow-hidden rounded-[28px] bg-ciel-pale sm:h-[360px]"
                 >
                     <!-- Pile de documents -->
                     <div class="absolute top-10 left-6 h-[180px] w-[150px] -rotate-[8deg] rounded-[18px] bg-ciel sm:top-[60px] sm:left-[60px] sm:h-[230px] sm:w-[190px]"></div>
@@ -192,8 +190,7 @@ const lignesDocument = [
             <!-- Équipe : bandeau sur toute la largeur -->
             <section
                 aria-labelledby="equipe-titre"
-                class="-mx-4 mt-20 px-4 pt-16 pb-20 sm:-mx-5 sm:px-5 md:mt-[100px] md:pt-20 md:pb-[90px]"
-                style="background: radial-gradient(ellipse 50% 60% at 50% 100%, rgba(149,177,238,0.6) 0%, rgba(149,177,238,0) 70%), linear-gradient(180deg, #f7f9fe 0%, #e3eafa 100%)"
+                class="-mx-4 mt-20 bg-ciel-pale px-4 pt-16 pb-20 sm:-mx-5 sm:px-5 md:mt-[100px] md:pt-20 md:pb-[90px]"
             >
                 <div class="mx-auto flex max-w-[1000px] flex-col items-center gap-9">
                     <Apparition class="flex flex-col items-center gap-2.5 text-center">
@@ -216,7 +213,7 @@ const lignesDocument = [
                             :key="membre.prenom"
                             :delai="index * 120"
                             as="article"
-                            class="flex items-start gap-4 rounded-[20px] bg-white p-4 text-left sm:max-w-[300px] sm:flex-[1_1_260px] sm:flex-col sm:items-center sm:gap-3 sm:rounded-3xl sm:p-7 sm:text-center sm:hover:-translate-y-1 border border-border"
+                            class="flex items-start gap-4 rounded-[20px] bg-white p-4 text-left sm:max-w-[300px] sm:flex-[1_1_260px] sm:flex-col sm:items-center sm:gap-3 sm:rounded-3xl sm:p-7 sm:text-center border border-border"
                         >
                             <span
                                 aria-hidden="true"
@@ -263,7 +260,7 @@ const lignesDocument = [
 <style scoped>
 /* La bulle de réponse ondule doucement */
 .flotte {
-    animation: flotter 6s ease-in-out infinite;
+    animation: flotter 4s ease-in-out 1;
 }
 
 @keyframes flotter {

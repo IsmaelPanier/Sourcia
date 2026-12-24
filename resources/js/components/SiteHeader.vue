@@ -56,7 +56,7 @@ onBeforeUnmount(() => {
         :class="cache ? '-translate-y-[calc(100%+2rem)]' : 'translate-y-0'"
     >
         <div
-            class="flex items-center justify-between gap-4 rounded-[20px] border border-border bg-white/95 py-2.5 pr-3 pl-4 shadow-[0_6px_20px_rgba(54,76,132,0.08)] backdrop-blur-md"
+            class="flex items-center justify-between gap-4 rounded-[20px] border border-border bg-white py-2.5 pr-3 pl-4 shadow-[0_6px_20px_rgba(54,76,132,0.08)]"
         >
             <Link :href="home()" aria-label="Sourcia, accueil" class="flex min-h-11 items-center gap-2.5 text-marine">
                 <span
