@@ -1,15 +1,7 @@
 <script setup lang="ts">
-import { Upload, X } from '@lucide/vue';
-import {
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogOverlay,
-    DialogPortal,
-    DialogRoot,
-    DialogTitle,
-} from 'reka-ui';
-import { computed, ref, watch } from 'vue';
+import { FileCheck, FileUp } from '@lucide/vue';
+import { computed, nextTick, ref, watch } from 'vue';
+import Fenetre from '@/components/Fenetre.vue';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -19,7 +11,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    depose: [donnees: { fichier: File; titre: string; description: string }];
+    depose: [donnees: { fichier: File; titre: string }];
+    fermeture: [evenement: Event];
 }>();
 
 const FORMATS = ['pdf', 'docx', 'txt'];
@@ -27,37 +20,41 @@ const TAILLE_MAX = 20 * 1024 * 1024; // 20 Mo
 
 const fichier = ref<File | null>(null);
 const titre = ref('');
-const description = ref('');
-const erreur = ref('');
+const erreurFichier = ref('');
+const erreurTitre = ref('');
 const enSurvol = ref(false);
+const selecteur = ref<HTMLInputElement | null>(null);
+const champTitre = ref<HTMLInputElement | null>(null);
 
-const extension = (f: File) => f.name.split('.').pop()?.toLowerCase() ?? '';
-
-function choisir(f: File | null | undefined) {
-    erreur.value = '';
-
+async function choisir(f: File | null | undefined) {
     if (!f) {
         return;
     }
 
-    if (!FORMATS.includes(extension(f))) {
-        erreur.value = 'Format non accepté : choisissez un PDF, un DOCX ou un TXT.';
+    const extension = f.name.split('.').pop()?.toLowerCase() ?? '';
+
+    if (!FORMATS.includes(extension)) {
+        erreurFichier.value = 'Ce format n’est pas accepté. Choisissez un PDF, un DOCX ou un TXT.';
 
         return;
     }
 
     if (f.size > TAILLE_MAX) {
-        erreur.value = 'Fichier trop lourd : 20 Mo maximum.';
+        erreurFichier.value = 'Ce fichier dépasse 20\u00a0Mo.';
 
         return;
     }
 
+    erreurFichier.value = '';
+    erreurTitre.value = '';
     fichier.value = f;
 
-    // Titre proposé à partir du nom du fichier, si l'utilisateur n'en a pas encore écrit
-    if (titre.value.trim() === '') {
-        titre.value = f.name.replace(/\.[^.]+$/, '');
-    }
+    // Titre proposé à partir du nom du fichier : « note-de-frais.pdf » → « Note de frais »
+    const nom = f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+    titre.value = nom.charAt(0).toUpperCase() + nom.slice(1);
+
+    await nextTick();
+    champTitre.value?.focus();
 }
 
 function surChoix(e: Event) {
@@ -72,180 +69,100 @@ function surDepot(e: DragEvent) {
 }
 
 const taille = computed(() => {
-    if (!fichier.value) {
-        return '';
-    }
-
-    const octets = fichier.value.size;
+    const octets = fichier.value?.size ?? 0;
 
     return octets < 1024 * 1024
-        ? `${Math.max(1, Math.round(octets / 1024))} Ko`
-        : `${(octets / 1024 / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo`;
+        ? `${Math.max(1, Math.round(octets / 1024))}\u00a0Ko`
+        : `${(octets / 1024 / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}\u00a0Mo`;
 });
 
-const peutDeposer = computed(() => fichier.value !== null && titre.value.trim() !== '');
-
-// À chaque ouverture : formulaire vide, avec le fichier glissé s'il y en a un
+// À chaque ouverture : fenêtre vide, avec le fichier glissé s'il y en a un
 watch(open, (ouvert) => {
     if (ouvert) {
         fichier.value = null;
         titre.value = '';
-        description.value = '';
-        erreur.value = '';
+        erreurFichier.value = '';
+        erreurTitre.value = '';
         choisir(props.fichierDepose);
     }
 });
 
 function deposer() {
-    if (!fichier.value || titre.value.trim() === '') {
+    if (!fichier.value) {
         return;
     }
 
-    emit('depose', {
-        fichier: fichier.value,
-        titre: titre.value.trim(),
-        description: description.value.trim(),
-    });
+    if (titre.value.trim() === '') {
+        erreurTitre.value = 'Donnez un titre au document.';
+        champTitre.value?.focus();
+
+        return;
+    }
+
+    emit('depose', { fichier: fichier.value, titre: titre.value.trim() });
     open.value = false;
 }
 </script>
 
 <template>
-    <DialogRoot v-model:open="open">
-        <DialogPortal>
-            <DialogOverlay
-                class="fixed inset-0 z-50 bg-[#26386a]/55 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none!"
-            />
-            <!--
-                Téléphone : panneau qui monte du bas de l'écran.
-                À partir de 640 px : fenêtre centrée.
-            -->
-            <DialogContent
-                class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92svh] flex-col gap-5 overflow-y-auto rounded-t-3xl bg-white px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(31,41,55,0.25)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-10 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100svh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-[580px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:gap-[22px] sm:rounded-3xl sm:p-8 sm:shadow-[0_24px_60px_rgba(31,41,55,0.35)] motion-reduce:animate-none!"
+    <Fenetre v-model:open="open" titre="Déposer un document" @fermeture="emit('fermeture', $event)">
+        <form novalidate @submit.prevent="deposer">
+            <input ref="selecteur" type="file" accept=".pdf,.docx,.txt" class="hidden" @change="surChoix" />
+
+            <button
+                v-if="!fichier"
+                type="button"
+                class="depot mt-5 flex w-full flex-col items-center gap-1 rounded-xl px-4 py-9 text-center"
+                :class="{ 'border-indigo-600 bg-indigo-50': enSurvol }"
+                @click="selecteur?.click()"
+                @dragover.prevent="enSurvol = true"
+                @dragleave="enSurvol = false"
+                @drop.prevent.stop="surDepot"
             >
-                <!-- Poignée du panneau : téléphone seulement -->
-                <span aria-hidden="true" class="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-[#c9d3e6] sm:hidden"></span>
+                <FileUp class="size-7 text-indigo-600" aria-hidden="true" />
+                <span class="mt-2 font-semibold">
+                    <span class="sm:hidden">Choisir un fichier</span>
+                    <span class="max-sm:hidden">
+                        Glissez un fichier ici, ou <span class="text-indigo-700 underline underline-offset-4">parcourez</span>
+                    </span>
+                </span>
+                <span class="text-sm text-slate-600">PDF, DOCX ou TXT, 20&nbsp;Mo maximum</span>
+            </button>
 
-                <form class="contents" @submit.prevent="deposer">
-                    <!-- En-tête -->
-                    <div class="flex items-start justify-between gap-3 sm:gap-4">
-                        <div class="flex items-center gap-3 sm:gap-4">
-                            <span
-                                aria-hidden="true"
-                                class="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-marine sm:size-[52px] sm:rounded-[15px]"
-                            >
-                                <Upload class="size-[22px] text-anis sm:size-[26px]" :stroke-width="2.2" />
-                            </span>
-                            <div class="flex flex-col gap-1">
-                                <DialogTitle class="text-xl font-semibold sm:text-[26px]">Déposer un document</DialogTitle>
-                                <DialogDescription class="text-sm text-muted-foreground sm:text-[15px]">
-                                    Il sera analysé pour que vous puissiez l'interroger.
-                                </DialogDescription>
-                            </div>
-                        </div>
-                        <DialogClose
-                            aria-label="Fermer"
-                            class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted"
-                        >
-                            <X class="size-5" :stroke-width="2.2" />
-                        </DialogClose>
-                    </div>
-
-                    <!-- Zone de dépôt -->
-                    <label
-                        class="group flex cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-marine flex-col items-center gap-2.5 rounded-[18px] border-2 border-dashed bg-background px-5 py-6 text-center transition-colors sm:py-8"
-                        :class="enSurvol ? 'border-marine' : 'border-input'"
-                        @dragover.prevent="enSurvol = true"
-                        @dragleave="enSurvol = false"
-                        @drop.prevent="surDepot"
-                    >
-                        <span
-                            class="flex size-14 items-center justify-center rounded-2xl bg-white border border-border"
-                            :class="{ 'scale-110': enSurvol }"
-                        >
-                            <Upload class="size-7 text-marine" aria-hidden="true" />
-                        </span>
-                        <span class="text-base font-medium">
-                            <span class="sm:hidden">Touchez pour <span class="font-semibold text-marine underline">choisir un fichier</span></span>
-                            <span class="hidden sm:inline">
-                                Glissez votre fichier ici, ou
-                                <span class="font-semibold text-marine underline">parcourez vos fichiers</span>
-                            </span>
-                        </span>
-                        <span class="text-sm text-muted-foreground">PDF texte, DOCX ou TXT · 20 Mo maximum</span>
-                        <input type="file" accept=".pdf,.docx,.txt" class="sr-only" @change="surChoix" />
-                    </label>
-
-                    <p v-if="erreur" role="alert" class="-mt-2 text-sm font-medium text-statut-erreur-texte">
-                        {{ erreur }}
+            <template v-else>
+                <div class="mt-5 flex items-center gap-3">
+                    <FileCheck class="size-6 shrink-0 text-indigo-600" aria-hidden="true" />
+                    <p class="min-w-0 flex-1">
+                        <span class="block truncate font-medium">{{ fichier.name }}</span>
+                        <span class="text-sm text-slate-600">{{ taille }}</span>
                     </p>
+                    <button type="button" class="lien-action" @click="selecteur?.click()">Changer</button>
+                </div>
+                <label for="depot-titre" class="mt-5 block text-[15px] font-medium">Titre</label>
+                <div class="champ mt-1.5 rounded-xl px-3">
+                    <input
+                        id="depot-titre"
+                        ref="champTitre"
+                        v-model="titre"
+                        type="text"
+                        autocomplete="off"
+                        :aria-invalid="erreurTitre !== ''"
+                        :aria-describedby="erreurTitre ? 'depot-titre-erreur' : undefined"
+                        class="min-h-12 w-full bg-transparent"
+                        @input="erreurTitre = ''"
+                    />
+                </div>
+                <p v-if="erreurTitre" id="depot-titre-erreur" role="alert" class="mt-1.5 text-[15px] font-medium text-red-700">
+                    {{ erreurTitre }}
+                </p>
+            </template>
 
-                    <!-- Fichier choisi -->
-                    <div
-                        v-if="fichier"
-                        class="flex items-center gap-3 rounded-[14px] border border-[#f0ecdc] bg-creme px-3.5 py-3 animate-in fade-in slide-in-from-top-2"
-                    >
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-anis-bord bg-anis text-xs font-bold text-marine-fonce">
-                            {{ extension(fichier).toUpperCase() }}
-                        </span>
-                        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span class="truncate text-[15px] font-semibold">{{ fichier.name }}</span>
-                            <span class="text-[13px] text-muted-foreground">{{ taille }}</span>
-                        </span>
-                        <button
-                            type="button"
-                            :aria-label="`Retirer ${fichier.name}`"
-                            class="flex size-11 cursor-pointer items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-muted"
-                            @click="fichier = null"
-                        >
-                            <X class="size-[18px]" :stroke-width="2.2" />
-                        </button>
-                    </div>
+            <p v-if="erreurFichier" role="alert" class="mt-3 text-[15px] font-medium text-red-700">{{ erreurFichier }}</p>
 
-                    <!-- Champs -->
-                    <label class="flex flex-col gap-2">
-                        <span class="text-[15px] font-semibold">
-                            Titre <span class="text-statut-erreur-texte" aria-hidden="true">*</span>
-                            <span class="sr-only">(obligatoire)</span>
-                        </span>
-                        <input
-                            v-model="titre"
-                            type="text"
-                            required
-                            class="h-12 rounded-xl border-[1.5px] border-input bg-white px-3.5 text-[15px] transition-colors focus:border-marine"
-                        />
-                    </label>
-
-                    <label class="flex flex-col gap-2">
-                        <span class="text-[15px] font-semibold">
-                            Description <span class="font-normal text-muted-foreground">(facultatif)</span>
-                        </span>
-                        <textarea
-                            v-model="description"
-                            rows="3"
-                            placeholder="Ex. : notes de frais et justificatifs"
-                            class="resize-y rounded-xl border-[1.5px] border-input bg-white px-3.5 py-3 text-[15px] transition-colors focus:border-marine"
-                        ></textarea>
-                    </label>
-
-                    <!-- Boutons : côte à côte en pleine largeur sur téléphone -->
-                    <div class="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
-                        <DialogClose
-                            type="button"
-                            class="h-12 cursor-pointer rounded-xl border border-input bg-white px-5 text-[15px] font-semibold text-marine transition-colors hover:bg-ciel-pale sm:h-[46px]"
-                        >
-                            Annuler
-                        </DialogClose>
-                        <button
-                            type="submit"
-                            :disabled="!peutDeposer"
-                            class="h-12 cursor-pointer rounded-xl bg-marine px-[22px] text-[15px] font-semibold text-white transition hover:bg-marine-fonce disabled:cursor-not-allowed disabled:opacity-50 sm:h-[46px]"
-                        >
-                            Déposer
-                        </button>
-                    </div>
-                </form>
-            </DialogContent>
-        </DialogPortal>
-    </DialogRoot>
+            <div class="mt-6 flex gap-3 sm:justify-end">
+                <button type="button" class="btn btn-texte max-sm:flex-1" @click="open = false">Annuler</button>
+                <button v-if="fichier" type="submit" class="btn btn-action max-sm:flex-1">Déposer</button>
+            </div>
+        </form>
+    </Fenetre>
 </template>
