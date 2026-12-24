@@ -70,7 +70,7 @@ onBeforeUnmount(() => {
                 :href="item.href"
                 :title="item.title"
                 :aria-current="isCurrentUrl(item.href) ? 'page' : undefined"
-                class="flex h-14 min-w-16 flex-col items-center justify-center gap-1 rounded-[14px] px-2 transition-colors md:size-12 md:min-w-0 md:gap-0 md:px-0"
+                class="flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[14px] transition-colors md:size-12 md:flex-none md:gap-0"
                 :class="
                     isCurrentUrl(item.href)
                         ? 'bg-ciel-pale text-marine'
@@ -78,19 +78,19 @@ onBeforeUnmount(() => {
                 "
             >
                 <component :is="item.icon" class="size-[22px]" aria-hidden="true" />
-                <span class="text-[11px] leading-none font-semibold md:sr-only">
+                <span class="text-[11px] leading-none font-semibold max-[359px]:text-[10px] md:sr-only">
                     <span class="md:hidden">{{ item.court }}</span>
                     <span class="hidden md:inline">{{ item.title }}</span>
                 </span>
             </Link>
 
-            <!-- Admins seulement. Sur téléphone, le lien est dans le menu du compte, faute de place ici -->
+            <!-- Admins seulement. Sur ordinateur, à l'écart des autres, en bas du rail -->
             <Link
                 v-if="user.est_admin"
                 :href="apercu()"
                 title="Administration"
                 :aria-current="isCurrentOrParentUrl(apercu()) ? 'page' : undefined"
-                class="hidden size-12 items-center justify-center rounded-[14px] transition-colors md:mt-auto md:flex"
+                class="flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[14px] transition-colors md:mt-auto md:size-12 md:flex-none md:gap-0"
                 :class="
                     isCurrentOrParentUrl(apercu())
                         ? 'bg-ciel-pale text-marine'
@@ -98,7 +98,10 @@ onBeforeUnmount(() => {
                 "
             >
                 <ShieldCheck class="size-[22px]" aria-hidden="true" />
-                <span class="sr-only">Administration</span>
+                <span class="text-[11px] leading-none font-semibold max-[359px]:text-[10px] md:sr-only">
+                    <span class="md:hidden">Admin</span>
+                    <span class="hidden md:inline">Administration</span>
+                </span>
             </Link>
         </div>
 
