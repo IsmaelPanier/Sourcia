@@ -20,6 +20,10 @@ export const jourComplet = (jour: string) =>
 export const dateCourte = (jour: string) =>
     lire(jour).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
+// « 16 déc. »
+export const jourCourt = (jour: string) =>
+    lire(jour).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace(/^1 /, '1er ');
+
 export const ecartEnJours = (debut: string, fin: string) =>
     Math.round((lire(fin).getTime() - lire(debut).getTime()) / UN_JOUR);
 

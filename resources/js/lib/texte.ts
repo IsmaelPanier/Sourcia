@@ -5,10 +5,11 @@ export const INCONNU = 'Inconnu';
 export const accord = (nombre: number | null, singulier: string, pluriel: string) =>
     nombre === null || nombre > 1 ? pluriel : singulier;
 
-// Pour chercher sans tenir compte des majuscules ni des accents
+// Pour chercher sans tenir compte des majuscules, des accents ni du type d'apostrophe
 export const normaliser = (texte: string) =>
     texte
         .normalize('NFD')
         .replace(/\p{Diacritic}/gu, '')
+        .replaceAll('’', "'")
         .toLowerCase()
         .trim();

@@ -31,6 +31,8 @@ export type Compte = {
     creditsTotal: number;
     // Questions posées par jour depuis le dernier renouvellement
     utilisation: { jour: string; questions: number }[];
+    // Part des réponses qui citent une source, en pourcentage (« null » : pas encore assez de questions)
+    partSourcee: number | null;
     achats: Achat[];
 };
 
@@ -42,6 +44,7 @@ const comptes = reactive<Record<'abonne' | 'packs', Compte>>({
         creditsRestants: 62,
         creditsTotal: 100,
         utilisation: questionsParJour.map((questions, index) => ({ jour: `2026-12-${10 + index}`, questions })),
+        partSourcee: 89,
         achats: [
             { id: 2, date: '2026-12-10', offre: 'Abonnement Pro', montant: 11.99 },
             { id: 1, date: '2026-11-02', offre: 'Pack Découverte', montant: 4.99 },
@@ -52,6 +55,7 @@ const comptes = reactive<Record<'abonne' | 'packs', Compte>>({
         creditsRestants: 12,
         creditsTotal: 20,
         utilisation: [],
+        partSourcee: null,
         achats: [{ id: 1, date: '2026-12-10', offre: 'Pack Découverte', montant: 4.99 }],
     },
 });

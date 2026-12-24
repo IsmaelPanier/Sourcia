@@ -104,3 +104,10 @@ export const conversations = ref<Conversation[]>([
 
 // Conversation affichée dans le Chat (« null » : nouvelle question)
 export const idConversation = ref<number | null>(1);
+
+// Première réponse en une ligne, sans les marques de mise en forme : pour le tableau de bord
+export function premiereReponse(conversation: Conversation) {
+    const reponse = conversation.messages.find((message) => message.auteur === 'ia' && message.texte !== '');
+
+    return reponse?.texte.replace(/\*\*| ?\[\d\]/g, '') ?? 'Pas de réponse dans vos documents.';
+}
