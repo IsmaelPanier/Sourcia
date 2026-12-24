@@ -7,28 +7,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Direction « Aurore » : blanc, ardoise (slate) et indigo.
- * Les anciens noms (marine, anis, ciel…) pointent vers les nouvelles couleurs,
- * le temps de refaire chaque écran. À retirer une fois la refonte terminée.
- */
-@theme {
-    --color-marine: #4338ca;
-    --color-marine-fonce: #312e81;
-    --color-creme: #f8fafc;
-    --color-ciel: #c7d2fe;
-    --color-ciel-pale: #eef2ff;
-    --color-anis: #e0e7ff;
-    --color-anis-bord: #a5b4fc;
-
-    --color-statut-ok: #d1fae5;
-    --color-statut-ok-texte: #065f46;
-    --color-statut-info: #fef3c7;
-    --color-statut-info-texte: #92400e;
-    --color-statut-erreur: #fee2e2;
-    --color-statut-erreur-texte: #991b1b;
-}
-
+/* Direction « Aurore » : blanc, ardoise (slate) et indigo */
 @theme inline {
     --font-sans:
         Inter, ui-sans-serif, system-ui, sans-serif,
@@ -150,10 +129,6 @@
         outline-offset: 2px;
     }
 
-    /* Sur un fond indigo, le contour s'éclaircit */
-    .sur-marine :focus-visible {
-        outline-color: var(--color-anis);
-    }
 
     /* Titres et zones qui reçoivent le focus par le code : pas de contour */
     [tabindex='-1']:focus-visible {

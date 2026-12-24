@@ -6,7 +6,7 @@ defineProps<{
 
 <template>
     <!-- role="alert" : l'erreur est lue dès qu'elle apparaît. Son id est relié au champ par aria-describedby. -->
-    <p v-if="message" role="alert" class="text-sm font-medium text-statut-erreur-texte">
+    <p v-if="message" role="alert" class="text-sm font-medium text-red-800">
         {{ message }}
     </p>
 </template>

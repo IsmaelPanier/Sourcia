@@ -97,7 +97,7 @@ defineOptions({
 
             <Button
                 type="submit"
-                class="mt-2 h-11 w-full text-[15px]"
+                class="mt-2 h-12 w-full text-base"
                 :disabled="processing"
                 data-test="register-user-button"
             >

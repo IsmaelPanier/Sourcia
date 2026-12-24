@@ -18,7 +18,7 @@ defineProps<Props>();
         :tabindex="tabindex"
         :method="method"
         :as="as"
-        class="py-3 font-medium text-marine underline underline-offset-4 transition-colors hover:text-marine-fonce"
+        class="py-3 font-medium text-indigo-700 underline underline-offset-4 transition-colors hover:text-indigo-900"
     >
         <slot />
     </Link>

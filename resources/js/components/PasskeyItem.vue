@@ -35,9 +35,9 @@ const handleDelete = () => {
     <div class="flex items-center justify-between border-b p-4 last:border-b-0">
         <div class="flex items-center gap-4">
             <div
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ciel-pale"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50"
             >
-                <KeyRound class="h-5 w-5 text-marine" />
+                <KeyRound class="h-5 w-5 text-indigo-700" />
             </div>
             <div class="space-y-1">
                 <div class="flex items-center gap-2.5">

@@ -63,7 +63,7 @@ defineOptions({
 
             <div class="flex items-center">
                 <Button
-                    class="h-11 w-full text-[15px]"
+                    class="h-12 w-full text-base"
                     :disabled="processing"
                     data-test="confirm-password-button"
                 >

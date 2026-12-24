@@ -19,8 +19,8 @@ defineProps<{
             class="flex h-11 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-3 text-sm font-semibold transition"
             :class="
                 choix === option.valeur
-                    ? 'border-marine bg-marine text-white'
-                    : 'border-input bg-white text-foreground hover:border-marine'
+                    ? 'border-indigo-700 bg-indigo-700 text-white'
+                    : 'border-input bg-white text-foreground hover:border-indigo-700'
             "
             @click="choix = option.valeur"
         >
@@ -28,7 +28,7 @@ defineProps<{
             {{ option.libelle }}
             <span
                 class="rounded-full px-1.5 text-xs"
-                :class="choix === option.valeur ? 'bg-white/20 text-white' : 'bg-ciel-pale text-marine'"
+                :class="choix === option.valeur ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-700'"
             >
                 {{ option.nombre }}
             </span>

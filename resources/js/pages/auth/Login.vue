@@ -36,7 +36,7 @@ defineProps<{
     <div
         v-if="status"
         role="status"
-        class="rounded-xl bg-statut-ok px-4 py-3 text-center text-sm font-medium text-statut-ok-texte"
+        class="rounded-xl bg-emerald-100 px-4 py-3 text-center text-sm font-medium text-emerald-800"
     >
         {{ status }}
     </div>
@@ -102,7 +102,7 @@ defineProps<{
 
             <Button
                 type="submit"
-                class="mt-4 h-11 w-full text-[15px]"
+                class="mt-4 h-12 w-full text-base"
                 :disabled="processing"
                 data-test="login-button"
             >

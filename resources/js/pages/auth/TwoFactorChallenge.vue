@@ -85,14 +85,14 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                     </div>
                     <InputError id="code-erreur" :message="errors.code" />
                 </div>
-                <Button type="submit" class="h-11 w-full text-[15px]" :disabled="processing"
+                <Button type="submit" class="h-12 w-full text-base" :disabled="processing"
                     >Continuer</Button
                 >
                 <div class="text-center text-sm text-muted-foreground">
                     <span>ou </span>
                     <button
                         type="button"
-                        class="min-h-11 cursor-pointer text-marine underline underline-offset-4 hover:text-marine-fonce"
+                        class="min-h-11 cursor-pointer text-indigo-700 underline underline-offset-4 hover:text-indigo-900"
                         @click="() => toggleRecoveryMode(clearErrors)"
                     >
                         {{ authConfigContent.buttonText }}
@@ -120,7 +120,7 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                     :aria-describedby="errors.recovery_code ? 'recovery_code-erreur' : undefined"
                 />
                 <InputError id="recovery_code-erreur" :message="errors.recovery_code" />
-                <Button type="submit" class="h-11 w-full text-[15px]" :disabled="processing"
+                <Button type="submit" class="h-12 w-full text-base" :disabled="processing"
                     >Continuer</Button
                 >
 
@@ -128,7 +128,7 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                     <span>ou </span>
                     <button
                         type="button"
-                        class="min-h-11 cursor-pointer text-marine underline underline-offset-4 hover:text-marine-fonce"
+                        class="min-h-11 cursor-pointer text-indigo-700 underline underline-offset-4 hover:text-indigo-900"
                         @click="() => toggleRecoveryMode(clearErrors)"
                     >
                         {{ authConfigContent.buttonText }}

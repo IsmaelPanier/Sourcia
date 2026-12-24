@@ -49,9 +49,9 @@ const handleRegisterSuccess = () => {
 
             <div v-else class="p-8 text-center">
                 <div
-                    class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-ciel-pale"
+                    class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50"
                 >
-                    <KeyRound class="h-7 w-7 text-marine" />
+                    <KeyRound class="h-7 w-7 text-indigo-700" />
                 </div>
                 <p class="font-medium">Aucune clé d'accès pour l'instant</p>
                 <p class="mt-1 text-sm text-muted-foreground">

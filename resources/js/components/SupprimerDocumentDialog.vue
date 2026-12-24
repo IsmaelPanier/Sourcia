@@ -37,7 +37,7 @@ function supprimer() {
     <AlertDialogRoot v-model:open="open">
         <AlertDialogPortal>
             <AlertDialogOverlay
-                class="fixed inset-0 z-50 bg-[#26386a]/55 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none!"
+                class="fixed inset-0 z-50 bg-slate-900/45 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none!"
             />
             <!--
                 Téléphone : panneau qui monte du bas de l'écran.
@@ -48,14 +48,14 @@ function supprimer() {
                 class="fixed inset-x-0 bottom-0 z-50 flex flex-col gap-5 rounded-t-3xl bg-white px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(31,41,55,0.25)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-10 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[calc(100%-2rem)] sm:max-w-[460px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:p-8 sm:shadow-[0_24px_60px_rgba(31,41,55,0.35)] motion-reduce:animate-none!"
             >
                 <!-- Poignée du panneau : téléphone seulement -->
-                <span aria-hidden="true" class="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-[#c9d3e6] sm:hidden"></span>
+                <span aria-hidden="true" class="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-slate-300 sm:hidden"></span>
 
                 <div class="flex flex-col items-center gap-3 text-center">
                     <span
                         aria-hidden="true"
-                        class="flex size-14 items-center justify-center rounded-2xl border border-[#f6c9cf] bg-statut-erreur"
+                        class="flex size-14 items-center justify-center rounded-2xl border border-red-200 bg-red-100"
                     >
-                        <Trash2 class="size-7 text-statut-erreur-texte" />
+                        <Trash2 class="size-7 text-red-800" />
                     </span>
                     <AlertDialogTitle class="text-xl font-semibold sm:text-2xl">Supprimer ce document&nbsp;?</AlertDialogTitle>
                     <AlertDialogDescription class="text-[15px] leading-normal text-muted-foreground">
@@ -67,12 +67,12 @@ function supprimer() {
                 <!-- Boutons : côte à côte en pleine largeur -->
                 <div class="grid grid-cols-2 gap-3">
                     <AlertDialogCancel
-                        class="h-12 cursor-pointer rounded-xl border border-input bg-white px-5 text-[15px] font-semibold text-marine transition-colors hover:bg-ciel-pale"
+                        class="h-12 cursor-pointer rounded-xl border border-input bg-white px-5 text-[15px] font-semibold text-indigo-700 transition-colors hover:bg-indigo-50"
                     >
                         Annuler
                     </AlertDialogCancel>
                     <AlertDialogAction
-                        class="h-12 cursor-pointer rounded-xl bg-statut-erreur-texte px-5 text-[15px] font-semibold text-white transition hover:bg-[#7f1724]"
+                        class="h-12 cursor-pointer rounded-xl bg-red-800 px-5 text-[15px] font-semibold text-white transition hover:bg-[#7f1724]"
                         @click="supprimer"
                     >
                         Supprimer
