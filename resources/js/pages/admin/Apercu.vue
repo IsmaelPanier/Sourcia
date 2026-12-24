@@ -72,7 +72,7 @@ const enQuestions = (nombre: number) => `${nombre} ${accord(nombre, 'question', 
 const totalReponses = reponsesMois.trouvees + reponsesMois.introuvables;
 const partTrouvees = totalReponses === 0 ? 0 : Math.round((reponsesMois.trouvees / totalReponses) * 100);
 const reponses = [
-    { libelle: 'Réponse trouvée', nombre: reponsesMois.trouvees, part: partTrouvees, couleur: 'bg-[#4a64a8]' },
+    { libelle: 'Réponse trouvée', nombre: reponsesMois.trouvees, part: partTrouvees, couleur: 'bg-marine' },
     { libelle: 'Réponse introuvable', nombre: reponsesMois.introuvables, part: 100 - partTrouvees, couleur: 'bg-[#b98a24]' },
 ];
 
@@ -146,22 +146,19 @@ const aSurveiller = computed(() =>
 
         <!-- Carte vedette : coût de l'IA -->
         <Apparition
-            class="relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-marine p-5 text-white sm:p-6"
+            class="flex flex-col gap-3 rounded-2xl border border-border bg-white p-5 sm:p-6"
         >
-            <span aria-hidden="true" class="absolute -top-10 -right-8 size-36 rounded-full bg-white/8"></span>
-            <span aria-hidden="true" class="absolute -bottom-14 left-1/3 size-32 rounded-full bg-anis/10"></span>
-
             <div class="relative flex items-center justify-between gap-3">
-                <h3 class="flex items-center gap-2 text-[15px] font-medium text-[#dce4f6]">
-                    <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/12">
-                        <Coins class="size-[18px] text-anis" />
+                <h3 class="flex items-center gap-2 text-[15px] font-semibold">
+                    <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ciel-pale">
+                        <Coins class="size-[18px] text-marine" />
                     </span>
                     Coût de l'IA
                 </h3>
                 <Link
                     :href="couts()"
                     aria-label="Voir le détail des coûts de l'IA"
-                    class="group flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-anis-bord bg-anis px-4 text-sm font-bold text-marine-fonce transition hover:bg-[#dbe890]"
+                    class="group flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-input bg-white px-4 text-sm font-semibold text-marine transition-colors hover:bg-ciel-pale"
                 >
                     Détail
                     <ArrowRight
@@ -175,10 +172,10 @@ const aSurveiller = computed(() =>
                 <span class="leading-none font-semibold" :class="stats.coutMois === null ? 'text-[26px]' : 'text-[42px]'">
                     {{ montant(stats.coutMois) }}
                 </span>
-                <span class="text-[15px] text-[#dce4f6]">{{ stats.coutMois === null ? '' : 'estimés ' }}en {{ stats.mois }}</span>
+                <span class="text-[15px] text-muted-foreground">{{ stats.coutMois === null ? '' : 'estimés ' }}en {{ stats.mois }}</span>
             </p>
 
-            <p class="relative text-sm text-[#dce4f6]">
+            <p class="relative text-sm text-muted-foreground">
                 En {{ stats.moisPrecedent }}&nbsp;: {{ montant(stats.coutMoisPrecedent) }}
             </p>
         </Apparition>
@@ -189,7 +186,7 @@ const aSurveiller = computed(() =>
                 v-for="(chiffre, index) in chiffres"
                 :key="chiffre.libelle"
                 :delai="80 + index * 80"
-                class="flex min-w-0 flex-col gap-2 rounded-[20px] border border-border p-2.5 min-[375px]:p-3 sm:gap-3 sm:p-5"
+                class="flex min-w-0 flex-col gap-2 rounded-2xl border border-border p-2.5 min-[375px]:p-3 sm:gap-3 sm:p-5"
                 :class="chiffre.fond"
             >
                 <span
@@ -257,7 +254,7 @@ const aSurveiller = computed(() =>
 
         <div class="grid gap-3 sm:gap-6 lg:grid-cols-[1.6fr_1fr]">
             <!-- Questions par jour -->
-            <Apparition class="min-w-0 rounded-3xl bg-white p-5 sm:p-6 border border-border">
+            <Apparition class="min-w-0 rounded-2xl bg-white p-5 sm:p-6 border border-border">
                 <h3 class="text-base font-semibold">Questions par jour</h3>
                 <p class="text-sm text-muted-foreground">{{ enQuestions(totalJours) }} sur les 14 derniers jours</p>
                 <GraphiqueBarres :points="questionsParJour" :format="enQuestions" :colonnes="['Jour', 'Questions']" />
@@ -266,7 +263,7 @@ const aSurveiller = computed(() =>
             <!-- Part des questions qui ont trouvé leur réponse -->
             <Apparition
                 :delai="80"
-                class="flex min-w-0 flex-col gap-4 rounded-3xl bg-white p-5 sm:p-6 border border-border"
+                class="flex min-w-0 flex-col gap-4 rounded-2xl bg-white p-5 sm:p-6 border border-border"
             >
                 <div>
                     <h3 class="text-base font-semibold">Réponses de Sourcia</h3>

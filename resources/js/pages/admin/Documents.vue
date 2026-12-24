@@ -149,11 +149,11 @@ function replacerFocus(evenement: Event) {
         </p>
 
         <!-- Liste : cartes sur téléphone et tablette, colonnes à partir de 1280 px -->
-        <Apparition :delai="80" class="xl:rounded-3xl xl:bg-white xl:px-6 xl:pt-5 xl:pb-3 xl:border xl:border-border">
+        <Apparition :delai="80" class="xl:rounded-2xl xl:bg-white xl:px-6 xl:pt-5 xl:pb-3 xl:border xl:border-border">
             <div
                 v-if="resultats.length > 0"
                 aria-hidden="true"
-                class="hidden items-center gap-x-4 border-b border-[#eef0f5] px-3 pt-1 pb-3 text-[13px] font-semibold text-muted-foreground xl:flex"
+                class="hidden items-center gap-x-4 border-b border-border px-3 pt-1 pb-3 text-[13px] font-semibold text-muted-foreground xl:flex"
             >
                 <span class="flex-1">Document</span>
                 <span class="w-[150px]">Propriétaire</span>
@@ -203,7 +203,7 @@ function replacerFocus(evenement: Event) {
                                 <span
                                     aria-hidden="true"
                                     class="size-2 rounded-full"
-                                    :class="[etats[doc.etat].point, { 'animate-pulse motion-reduce:animate-none': doc.etat === 'analyse' }]"
+                                    :class="etats[doc.etat].point"
                                 ></span>
                                 {{ etats[doc.etat].libelle }}
                             </span>
@@ -223,7 +223,7 @@ function replacerFocus(evenement: Event) {
             </ul>
 
             <!-- Aucun résultat -->
-            <div v-else class="flex flex-col items-center gap-3 rounded-3xl bg-white px-4 py-10 text-center">
+            <div v-else class="flex flex-col items-center gap-3 rounded-2xl bg-white px-4 py-10 text-center">
                 <span aria-hidden="true" class="flex size-14 items-center justify-center rounded-2xl bg-ciel-pale">
                     <FolderSearch class="size-7 text-marine" />
                 </span>

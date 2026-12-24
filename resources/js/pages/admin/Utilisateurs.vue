@@ -155,11 +155,11 @@ function replacerFocus(evenement: Event) {
         </p>
 
         <!-- Liste : cartes sur téléphone et tablette, colonnes à partir de 1280 px -->
-        <Apparition :delai="80" class="xl:rounded-3xl xl:bg-white xl:px-6 xl:pt-5 xl:pb-3 xl:border xl:border-border">
+        <Apparition :delai="80" class="xl:rounded-2xl xl:bg-white xl:px-6 xl:pt-5 xl:pb-3 xl:border xl:border-border">
             <div
                 v-if="resultats.length > 0"
                 aria-hidden="true"
-                class="hidden items-center gap-x-4 border-b border-[#eef0f5] px-3 pt-1 pb-3 text-[13px] font-semibold text-muted-foreground xl:flex"
+                class="hidden items-center gap-x-4 border-b border-border px-3 pt-1 pb-3 text-[13px] font-semibold text-muted-foreground xl:flex"
             >
                 <span class="flex-1">Utilisateur</span>
                 <span class="w-[110px]">Documents</span>
@@ -212,7 +212,7 @@ function replacerFocus(evenement: Event) {
                     </div>
 
                     <!-- Supprimer reste à l'écart de l'action courante, pour éviter les erreurs au doigt -->
-                    <div class="mt-auto flex min-h-11 items-center justify-between gap-2 border-t border-[#eef0f5] pt-3 xl:mt-0 xl:w-[190px] xl:justify-end xl:border-0 xl:pt-0">
+                    <div class="mt-auto flex min-h-11 items-center justify-between gap-2 border-t border-border pt-3 xl:mt-0 xl:w-[190px] xl:justify-end xl:border-0 xl:pt-0">
                         <span v-if="estMoi(utilisateur)" class="text-sm text-muted-foreground">C'est votre compte</span>
                         <template v-else>
                             <!-- Un seul bouton qui change de texte : il garde ainsi le focus du clavier -->
@@ -240,7 +240,7 @@ function replacerFocus(evenement: Event) {
             </ul>
 
             <!-- Aucun résultat -->
-            <div v-else class="flex flex-col items-center gap-3 rounded-3xl bg-white px-4 py-10 text-center">
+            <div v-else class="flex flex-col items-center gap-3 rounded-2xl bg-white px-4 py-10 text-center">
                 <span aria-hidden="true" class="flex size-14 items-center justify-center rounded-2xl bg-ciel-pale">
                     <UserSearch class="size-7 text-marine" />
                 </span>

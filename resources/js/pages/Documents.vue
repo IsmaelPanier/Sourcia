@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import {
-    ChevronDown,
     FileText,
     FolderSearch,
     Pencil,
-    Search,
     Trash2,
     Upload,
 } from '@lucide/vue';
 import { computed, onMounted, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import Apparition from '@/components/Apparition.vue';
+import ChampRecherche from '@/components/ChampRecherche.vue';
 import DepotDialog from '@/components/DepotDialog.vue';
+import FiltreListe from '@/components/FiltreListe.vue';
 import ModifierDocumentDialog from '@/components/ModifierDocumentDialog.vue';
+import PastillesFiltre from '@/components/PastillesFiltre.vue';
 import SupprimerDocumentDialog from '@/components/SupprimerDocumentDialog.vue';
+import { accord, normaliser } from '@/lib/texte';
 
 type Etat = 'pret' | 'analyse' | 'erreur';
 type Format = 'PDF' | 'DOCX' | 'TXT';
@@ -77,32 +79,20 @@ const nomMois = (mois: string) =>
 const documentsFiltres = computed(() =>
     documents.value.filter(
         (d) =>
-            d.titre.toLowerCase().includes(recherche.value.trim().toLowerCase()) &&
+            normaliser(d.titre).includes(normaliser(recherche.value)) &&
             (filtreEtat.value === '' || d.etat === filtreEtat.value) &&
             (filtreFormat.value === '' || d.format === filtreFormat.value) &&
             (filtreDate.value === '' || d.mois === filtreDate.value),
     ),
 );
 
-const filtres = computed(() => [
-    {
-        nom: 'Format',
-        modele: filtreFormat,
-        options: [
-            { valeur: '', libelle: 'Tous' },
-            { valeur: 'PDF', libelle: 'PDF' },
-            { valeur: 'DOCX', libelle: 'DOCX' },
-            { valeur: 'TXT', libelle: 'TXT' },
-        ],
-    },
-    {
-        nom: 'Date',
-        modele: filtreDate,
-        options: [
-            { valeur: '', libelle: 'Toutes' },
-            ...moisDisponibles.value.map((m) => ({ valeur: m, libelle: nomMois(m) })),
-        ],
-    },
+const optionsFormat = [
+    { valeur: '', libelle: 'Tous' },
+    ...(Object.keys(formats) as Format[]).map((format) => ({ valeur: format, libelle: format })),
+];
+const optionsDate = computed(() => [
+    { valeur: '', libelle: 'Toutes' },
+    ...moisDisponibles.value.map((mois) => ({ valeur: mois, libelle: nomMois(mois) })),
 ]);
 
 function effacerFiltres() {
@@ -213,94 +203,41 @@ function surSupprime(id: number) {
             </div>
             <button
                 type="button"
-                class="group flex h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine px-5 text-[15px] font-semibold text-white transition hover:bg-marine-fonce sm:w-auto"
+                class="group flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine px-5 text-[15px] font-semibold text-white transition hover:bg-marine-fonce sm:w-auto"
                 @click="ouvrirDepot()"
             >
-                <Upload class="size-[18px] text-anis transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
+                <Upload class="size-[18px] text-anis" aria-hidden="true" />
                 Déposer un document
             </button>
         </Apparition>
 
-        <!-- Recherche -->
-        <Apparition :delai="60">
-            <label
-                class="flex h-[46px] w-full items-center gap-2.5 rounded-xl bg-white px-4 text-muted-foreground sm:max-w-[360px] border border-border"
-            >
-                <Search class="size-[18px]" aria-hidden="true" />
-                <span class="sr-only">Rechercher par titre</span>
-                <input
-                    v-model="recherche"
-                    type="search"
-                    placeholder="Rechercher par titre…"
-                    class="min-w-0 flex-1 bg-transparent text-[15px] text-foreground"
-                />
-            </label>
-        </Apparition>
-
-        <!-- Filtres : pastilles d'état cliquables, puis format et date. Défilent sur téléphone, sans barre visible. -->
-        <Apparition :delai="120" class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div
-                role="group"
-                aria-label="Filtrer par état"
-                class="sans-barre -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-            >
-                <button
-                    v-for="pastille in pastillesEtat"
-                    :key="pastille.valeur"
-                    type="button"
-                    :aria-pressed="filtreEtat === pastille.valeur"
-                    class="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-3.5 text-sm font-semibold transition"
-                    :class="
-                        filtreEtat === pastille.valeur
-                            ? 'border-marine bg-marine text-white'
-                            : 'border-input bg-white text-foreground hover:border-marine'
-                    "
-                    @click="filtreEtat = pastille.valeur"
-                >
-                    <span v-if="pastille.point" class="size-2 rounded-full" :class="pastille.point" aria-hidden="true"></span>
-                    {{ pastille.libelle }}
-                    <span
-                        class="rounded-full px-1.5 text-xs"
-                        :class="filtreEtat === pastille.valeur ? 'bg-white/20 text-white' : 'bg-ciel-pale text-marine'"
-                    >
-                        {{ pastille.nombre }}
-                    </span>
-                </button>
+        <!-- Recherche et filtres -->
+        <Apparition :delai="60" class="flex flex-col gap-3">
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+                <ChampRecherche v-model="recherche" libelle="Rechercher par titre" class="lg:max-w-[360px]" />
+                <div class="grid grid-cols-1 gap-2 min-[340px]:grid-cols-2 sm:flex">
+                    <FiltreListe v-model="filtreFormat" libelle="Format" :options="optionsFormat" />
+                    <FiltreListe v-model="filtreDate" libelle="Date" :options="optionsDate" />
+                </div>
             </div>
-
-            <div class="sans-barre -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-                <label
-                    v-for="filtre in filtres"
-                    :key="filtre.nom"
-                    class="relative flex h-10 shrink-0 items-center rounded-xl border-[1.5px] border-input bg-white text-sm text-muted-foreground transition hover:border-marine"
-                >
-                    <span class="pointer-events-none absolute left-3.5">{{ filtre.nom }}&nbsp;:</span>
-                    <select
-                        v-model="filtre.modele.value"
-                        class="h-full cursor-pointer appearance-none rounded-xl bg-transparent pr-9 font-semibold text-foreground"
-                        :style="{ paddingLeft: `${filtre.nom.length * 8 + 26}px` }"
-                    >
-                        <option v-for="option in filtre.options" :key="option.valeur" :value="option.valeur">
-                            {{ option.libelle }}
-                        </option>
-                    </select>
-                    <ChevronDown class="pointer-events-none absolute right-3.5 size-3.5" aria-hidden="true" />
-                </label>
-            </div>
+            <PastillesFiltre v-model="filtreEtat" libelle="Filtrer par état" :options="pastillesEtat" />
+            <p class="sr-only" role="status">
+                {{ documentsFiltres.length }} {{ accord(documentsFiltres.length, 'document affiché', 'documents affichés') }}
+            </p>
         </Apparition>
 
         <!-- Liste -->
         <Apparition
             as="section"
-            :delai="180"
+            :delai="120"
             aria-label="Liste des documents"
-            class="flex flex-col gap-4 rounded-3xl bg-white px-3 pt-3 pb-4 sm:px-6 sm:pt-5 sm:pb-6 border border-border"
+            class="flex flex-col gap-4 rounded-2xl bg-white px-3 pt-3 pb-4 sm:px-6 sm:pt-5 sm:pb-6 border border-border"
         >
             <ul class="flex flex-col">
                 <!-- En-têtes de colonnes : grand écran seulement -->
                 <li
                     aria-hidden="true"
-                    class="hidden items-center gap-x-6 border-b border-[#eef0f5] px-3 pt-1 pb-3 text-[13px] font-semibold text-muted-foreground lg:flex"
+                    class="hidden items-center gap-x-6 border-b border-border px-3 pt-1 pb-3 text-[13px] font-semibold text-muted-foreground lg:flex"
                 >
                     <span class="flex-[1_1_320px]">Document</span>
                     <span class="flex-[0_0_70px]">Format</span>
@@ -316,8 +253,8 @@ function surSupprime(id: number) {
                 <li
                     v-for="(doc, index) in documentsFiltres"
                     :key="doc.id"
-                    class="ligne flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl px-3 py-4 transition-colors hover:bg-[#f7f9fe] lg:gap-x-6"
-                    :class="{ 'border-t border-[#eef0f5]': index > 0 }"
+                    class="ligne flex flex-wrap items-center gap-x-4 gap-y-3 px-3 py-4 transition-colors hover:bg-background lg:gap-x-6"
+                    :class="{ 'border-t border-border': index > 0 }"
                     :style="{ animationDelay: `${200 + index * 60}ms` }"
                 >
                     <div class="flex min-w-0 flex-[1_1_100%] items-center gap-3.5 lg:flex-[1_1_320px]">
@@ -350,7 +287,7 @@ function surSupprime(id: number) {
                         >
                             <span
                                 class="size-2 rounded-full"
-                                :class="[etats[doc.etat].point, { 'animate-pulse motion-reduce:animate-none': doc.etat === 'analyse' }]"
+                                :class="etats[doc.etat].point"
                                 aria-hidden="true"
                             ></span>
                             {{ etats[doc.etat].libelle }}
@@ -386,7 +323,7 @@ function surSupprime(id: number) {
                     <span class="text-base font-semibold">Aucun document ne correspond à votre recherche</span>
                     <button
                         type="button"
-                        class="h-10 cursor-pointer rounded-xl px-4 text-sm font-semibold text-marine transition-colors hover:bg-ciel-pale"
+                        class="h-11 cursor-pointer rounded-xl border border-input px-4 text-sm font-semibold text-marine transition-colors hover:bg-ciel-pale"
                         @click="effacerFiltres"
                     >
                         Effacer les filtres
@@ -397,7 +334,7 @@ function surSupprime(id: number) {
             <!-- Zone de dépôt : ouvre la fenêtre, au clic ou en y glissant un fichier -->
             <button
                 type="button"
-                class="group flex w-full cursor-pointer flex-wrap items-center justify-center gap-x-4 gap-y-3 rounded-[18px] border-[1.5px] border-dashed bg-[linear-gradient(135deg,#f5f8fe_0%,#fafce9_100%)] px-5 py-6 text-center transition-colors hover:border-marine sm:py-[26px]"
+                class="group flex w-full cursor-pointer flex-wrap items-center justify-center gap-x-4 gap-y-3 rounded-[18px] border-[1.5px] border-dashed bg-background px-5 py-6 text-center transition-colors hover:border-marine sm:py-[26px]"
                 :class="survolZone ? 'border-marine' : 'border-input'"
                 @click="ouvrirDepot()"
                 @dragover.prevent="survolZone = true"
@@ -405,7 +342,7 @@ function surSupprime(id: number) {
                 @drop.prevent="deposerSurZone"
             >
                 <span
-                    class="flex size-12 items-center justify-center rounded-[14px] bg-white transition-transform group-hover:-translate-y-1 border border-border"
+                    class="flex size-12 items-center justify-center rounded-[14px] bg-white border border-border"
                     :class="{ 'scale-110': survolZone }"
                 >
                     <Upload class="size-6 text-marine" aria-hidden="true" />
@@ -430,15 +367,6 @@ function surSupprime(id: number) {
 </template>
 
 <style scoped>
-/* Rangées qui défilent au doigt : on garde le défilement, sans la barre grise */
-.sans-barre {
-    scrollbar-width: none;
-}
-
-.sans-barre::-webkit-scrollbar {
-    display: none;
-}
-
 /* Chaque ligne arrive en glissant légèrement, l'une après l'autre */
 .ligne {
     animation: arriver 500ms ease-out both;

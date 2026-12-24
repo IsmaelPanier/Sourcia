@@ -58,7 +58,7 @@ function payer() {
     <DialogRoot v-model:open="open">
         <DialogPortal>
             <DialogOverlay
-                class="fixed inset-0 z-50 bg-[#26386a]/55 backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
+                class="fixed inset-0 z-50 bg-[#26386a]/55 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none!"
             />
             <!--
                 Téléphone : panneau qui monte du bas de l'écran.
@@ -66,7 +66,7 @@ function payer() {
             -->
             <DialogContent
                 v-if="offre"
-                class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92svh] flex-col gap-5 overflow-y-auto rounded-t-3xl bg-white px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(31,41,55,0.25)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-10 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100svh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-[520px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:gap-[22px] sm:rounded-3xl sm:p-8 sm:shadow-[0_24px_60px_rgba(31,41,55,0.35)]"
+                class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92svh] flex-col gap-5 overflow-y-auto rounded-t-3xl bg-white px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(31,41,55,0.25)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-10 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100svh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-[520px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:gap-[22px] sm:rounded-3xl sm:p-8 sm:shadow-[0_24px_60px_rgba(31,41,55,0.35)] motion-reduce:animate-none!"
             >
                 <!-- Poignée du panneau : téléphone seulement -->
                 <span aria-hidden="true" class="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-[#c9d3e6] sm:hidden"></span>
@@ -89,7 +89,7 @@ function payer() {
                     </div>
                     <DialogClose
                         aria-label="Fermer"
-                        class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-white"
+                        class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted"
                     >
                         <X class="size-5" :stroke-width="2.2" />
                     </DialogClose>
@@ -129,7 +129,7 @@ function payer() {
                     <DialogClose
                         type="button"
                         :disabled="enCours"
-                        class="h-12 cursor-pointer rounded-xl bg-background px-5 text-[15px] font-semibold text-marine transition-colors hover:bg-ciel-pale disabled:cursor-not-allowed disabled:opacity-50 sm:h-[46px]"
+                        class="h-12 cursor-pointer rounded-xl border border-input bg-white px-5 text-[15px] font-semibold text-marine transition-colors hover:bg-ciel-pale disabled:cursor-not-allowed disabled:opacity-50 sm:h-[46px]"
                     >
                         Annuler
                     </DialogClose>

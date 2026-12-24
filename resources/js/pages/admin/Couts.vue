@@ -201,22 +201,21 @@ onMounted(async () => {
         <section aria-labelledby="total-titre" class="grid gap-3 sm:gap-6 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
             <Apparition
                 :delai="60"
-                class="relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-marine p-5 text-white sm:p-6"
+                class="flex flex-col gap-3 rounded-2xl border border-border bg-white p-5 sm:p-6"
             >
-                <span aria-hidden="true" class="absolute -top-10 -right-8 size-36 rounded-full bg-white/8"></span>
-                <h2 id="total-titre" class="relative flex items-center gap-2 text-[15px] font-medium text-[#dce4f6]">
-                    <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/12">
-                        <Coins class="size-[18px] text-anis" />
+                <h2 id="total-titre" class="relative flex items-center gap-2 text-[15px] font-semibold">
+                    <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ciel-pale">
+                        <Coins class="size-[18px] text-marine" />
                     </span>
                     Coût total estimé
                 </h2>
                 <p class="relative leading-none font-semibold" :class="total === null ? 'text-[30px]' : 'text-[42px]'">
                     {{ total === null ? INCONNU : euros(total) }}
                 </p>
-                <p v-if="nombreInconnues > 0" class="relative text-sm text-[#dce4f6]">
+                <p v-if="nombreInconnues > 0" class="relative text-sm text-muted-foreground">
                     Sans compter {{ nombreInconnues }} {{ accord(nombreInconnues, 'question', 'questions') }} au coût inconnu
                 </p>
-                <p v-else class="relative text-sm text-[#dce4f6]">Tous les coûts sont connus</p>
+                <p v-else class="relative text-sm text-muted-foreground">Tous les coûts sont connus</p>
             </Apparition>
 
             <dl class="grid gap-3 min-[480px]:grid-cols-3 sm:gap-6 lg:contents">
@@ -224,7 +223,7 @@ onMounted(async () => {
                     v-for="(chiffre, index) in chiffres"
                     :key="chiffre.libelle"
                     :delai="120 + index * 60"
-                    class="flex min-w-0 items-center justify-between gap-2 rounded-[20px] border border-border p-4 min-[480px]:flex-col min-[480px]:items-start sm:p-5"
+                    class="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-border p-4 min-[480px]:flex-col min-[480px]:items-start sm:p-5"
                     :class="chiffre.fond"
                 >
                     <dt class="text-sm leading-snug text-muted-foreground">{{ chiffre.libelle }}</dt>
@@ -238,7 +237,7 @@ onMounted(async () => {
             <Apparition
                 as="section"
                 aria-labelledby="jours-titre"
-                class="min-w-0 rounded-3xl bg-white p-5 sm:p-6 border border-border"
+                class="min-w-0 rounded-2xl bg-white p-5 sm:p-6 border border-border"
             >
                 <h2 id="jours-titre" class="text-base font-semibold">Coût par jour</h2>
                 <p v-if="nombreInconnues > 0" class="text-sm text-muted-foreground">Sans les questions au coût inconnu</p>
@@ -255,7 +254,7 @@ onMounted(async () => {
                 as="section"
                 :delai="80"
                 aria-labelledby="modeles-titre"
-                class="flex min-w-0 flex-col gap-4 rounded-3xl bg-white p-5 sm:p-6 border border-border"
+                class="flex min-w-0 flex-col gap-4 rounded-2xl bg-white p-5 sm:p-6 border border-border"
             >
                 <h2 id="modeles-titre" class="text-base font-semibold">Coût par modèle</h2>
                 <ul class="flex flex-col gap-4">
@@ -265,7 +264,7 @@ onMounted(async () => {
                             <span class="text-[15px] font-semibold">{{ ligne.cout === null ? INCONNU : euros(ligne.cout) }}</span>
                         </span>
                         <span aria-hidden="true" class="h-2 overflow-hidden rounded-full bg-[#dfe6f5]">
-                            <span class="block h-full rounded-full bg-[#4a64a8]" :style="{ width: `${ligne.part}%` }"></span>
+                            <span class="block h-full rounded-full bg-marine" :style="{ width: `${ligne.part}%` }"></span>
                         </span>
                         <span class="text-[13px] text-muted-foreground">
                             {{ ligne.questions }} {{ accord(ligne.questions, 'question', 'questions') }}
@@ -315,7 +314,7 @@ onMounted(async () => {
                 </ul>
 
                 <!-- À partir de 768 px : tableau -->
-                <div class="hidden rounded-[20px] bg-white px-2 pb-2 md:block border border-border">
+                <div class="hidden rounded-2xl bg-white px-2 pb-2 md:block border border-border">
                     <table class="w-full text-[15px]">
                         <caption class="sr-only">Coût de chaque question</caption>
                         <thead>
@@ -331,7 +330,7 @@ onMounted(async () => {
                             <tr
                                 v-for="requete in affichees"
                                 :key="requete.id"
-                                class="border-t border-[#eef0f5] transition-colors hover:bg-[#f7f9fe]"
+                                class="border-t border-border transition-colors hover:bg-[#f7f9fe]"
                             >
                                 <th scope="row" class="px-3 py-3 text-left font-semibold lg:px-5">{{ requete.utilisateur }}</th>
                                 <td class="px-3 py-3 text-sm text-muted-foreground lg:px-5">{{ dateHeure(requete.date) }}</td>
@@ -361,7 +360,7 @@ onMounted(async () => {
             </template>
 
             <!-- Aucun résultat -->
-            <div v-else class="flex flex-col items-center gap-3 rounded-3xl bg-white px-4 py-10 text-center">
+            <div v-else class="flex flex-col items-center gap-3 rounded-2xl bg-white px-4 py-10 text-center">
                 <span aria-hidden="true" class="flex size-14 items-center justify-center rounded-2xl bg-ciel-pale">
                     <SearchX class="size-7 text-marine" />
                 </span>

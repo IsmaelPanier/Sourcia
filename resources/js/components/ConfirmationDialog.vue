@@ -41,7 +41,7 @@ const emit = defineEmits<{
     <AlertDialogRoot v-model:open="open">
         <AlertDialogPortal>
             <AlertDialogOverlay
-                class="fixed inset-0 z-50 bg-[#26386a]/55 backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none!"
+                class="fixed inset-0 z-50 bg-[#26386a]/55 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none!"
             />
             <!--
                 Téléphone : panneau qui monte du bas de l'écran.
@@ -74,7 +74,7 @@ const emit = defineEmits<{
 
                 <div class="grid grid-cols-2 gap-3">
                     <AlertDialogCancel
-                        class="h-12 cursor-pointer rounded-xl bg-background px-3 text-[15px] font-semibold text-marine transition-colors hover:bg-ciel-pale"
+                        class="h-12 cursor-pointer rounded-xl border border-input bg-white px-3 text-[15px] font-semibold text-marine transition-colors hover:bg-ciel-pale"
                     >
                         Annuler
                     </AlertDialogCancel>
@@ -82,7 +82,7 @@ const emit = defineEmits<{
                         class="h-12 cursor-pointer rounded-xl px-3 text-[15px] font-semibold text-white transition"
                         :class="
                             ton === 'danger'
-                                ? 'bg-statut-erreur-texte shadow-[0_8px_18px_rgba(159,29,45,0.28)] hover:bg-[#7f1724]'
+                                ? 'bg-statut-erreur-texte hover:bg-[#7f1724]'
                                 : 'bg-marine hover:bg-marine-fonce'
                         "
                         @click="emit('confirme')"

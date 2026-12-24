@@ -114,14 +114,14 @@ function deposer() {
     <DialogRoot v-model:open="open">
         <DialogPortal>
             <DialogOverlay
-                class="fixed inset-0 z-50 bg-[#26386a]/55 backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
+                class="fixed inset-0 z-50 bg-[#26386a]/55 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none!"
             />
             <!--
                 Téléphone : panneau qui monte du bas de l'écran.
                 À partir de 640 px : fenêtre centrée.
             -->
             <DialogContent
-                class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92svh] flex-col gap-5 overflow-y-auto rounded-t-3xl bg-white px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(31,41,55,0.25)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-10 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100svh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-[580px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:gap-[22px] sm:rounded-3xl sm:p-8 sm:shadow-[0_24px_60px_rgba(31,41,55,0.35)]"
+                class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92svh] flex-col gap-5 overflow-y-auto rounded-t-3xl bg-white px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(31,41,55,0.25)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-10 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100svh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-[580px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:gap-[22px] sm:rounded-3xl sm:p-8 sm:shadow-[0_24px_60px_rgba(31,41,55,0.35)] motion-reduce:animate-none!"
             >
                 <!-- Poignée du panneau : téléphone seulement -->
                 <span aria-hidden="true" class="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-[#c9d3e6] sm:hidden"></span>
@@ -145,7 +145,7 @@ function deposer() {
                         </div>
                         <DialogClose
                             aria-label="Fermer"
-                            class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-white"
+                            class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted"
                         >
                             <X class="size-5" :stroke-width="2.2" />
                         </DialogClose>
@@ -153,14 +153,14 @@ function deposer() {
 
                     <!-- Zone de dépôt -->
                     <label
-                        class="group flex cursor-pointer flex-col items-center gap-2.5 rounded-[18px] border-2 border-dashed bg-[linear-gradient(135deg,#eef3fd_0%,#f7fae4_100%)] px-5 py-6 text-center transition-colors sm:py-8"
-                        :class="enSurvol ? 'border-marine' : 'border-ciel'"
+                        class="group flex cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-marine flex-col items-center gap-2.5 rounded-[18px] border-2 border-dashed bg-background px-5 py-6 text-center transition-colors sm:py-8"
+                        :class="enSurvol ? 'border-marine' : 'border-input'"
                         @dragover.prevent="enSurvol = true"
                         @dragleave="enSurvol = false"
                         @drop.prevent="surDepot"
                     >
                         <span
-                            class="flex size-14 items-center justify-center rounded-2xl bg-white transition-transform group-hover:-translate-y-1 border border-border"
+                            class="flex size-14 items-center justify-center rounded-2xl bg-white border border-border"
                             :class="{ 'scale-110': enSurvol }"
                         >
                             <Upload class="size-7 text-marine" aria-hidden="true" />
@@ -195,7 +195,7 @@ function deposer() {
                         <button
                             type="button"
                             :aria-label="`Retirer ${fichier.name}`"
-                            class="flex size-11 cursor-pointer items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-white"
+                            class="flex size-11 cursor-pointer items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-muted"
                             @click="fichier = null"
                         >
                             <X class="size-[18px]" :stroke-width="2.2" />
@@ -212,7 +212,7 @@ function deposer() {
                             v-model="titre"
                             type="text"
                             required
-                            class="h-12 rounded-xl border-[1.5px] border-input bg-white px-3.5 text-[15px] transition-colors focus:border-ciel"
+                            class="h-12 rounded-xl border-[1.5px] border-input bg-white px-3.5 text-[15px] transition-colors focus:border-marine"
                         />
                     </label>
 
@@ -224,7 +224,7 @@ function deposer() {
                             v-model="description"
                             rows="3"
                             placeholder="Ex. : notes de frais et justificatifs"
-                            class="resize-y rounded-xl border-[1.5px] border-input bg-white px-3.5 py-3 text-[15px] transition-colors focus:border-ciel"
+                            class="resize-y rounded-xl border-[1.5px] border-input bg-white px-3.5 py-3 text-[15px] transition-colors focus:border-marine"
                         ></textarea>
                     </label>
 
@@ -232,7 +232,7 @@ function deposer() {
                     <div class="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
                         <DialogClose
                             type="button"
-                            class="h-12 cursor-pointer rounded-xl bg-background px-5 text-[15px] font-semibold text-marine transition-colors hover:bg-ciel-pale sm:h-[46px]"
+                            class="h-12 cursor-pointer rounded-xl border border-input bg-white px-5 text-[15px] font-semibold text-marine transition-colors hover:bg-ciel-pale sm:h-[46px]"
                         >
                             Annuler
                         </DialogClose>
