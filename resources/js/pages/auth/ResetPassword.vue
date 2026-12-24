@@ -46,8 +46,10 @@ const inputEmail = ref(props.email);
                     v-model="inputEmail"
                     class="mt-1 block w-full bg-muted"
                     readonly
+                    :aria-invalid="errors.email ? true : undefined"
+                    :aria-describedby="errors.email ? 'email-erreur' : undefined"
                 />
-                <InputError :message="errors.email" class="mt-2" />
+                <InputError id="email-erreur" :message="errors.email" class="mt-2" />
             </div>
 
             <div class="grid gap-2">
@@ -60,8 +62,10 @@ const inputEmail = ref(props.email);
                     autofocus
                     placeholder="Choisissez un mot de passe"
                     :passwordrules="passwordRules"
+                    :aria-invalid="errors.password ? true : undefined"
+                    :aria-describedby="errors.password ? 'password-erreur' : undefined"
                 />
-                <InputError :message="errors.password" />
+                <InputError id="password-erreur" :message="errors.password" />
             </div>
 
             <div class="grid gap-2">
@@ -73,13 +77,15 @@ const inputEmail = ref(props.email);
                     class="mt-1 block w-full"
                     placeholder="Retapez le mot de passe"
                     :passwordrules="passwordRules"
+                    :aria-invalid="errors.password_confirmation ? true : undefined"
+                    :aria-describedby="errors.password_confirmation ? 'password_confirmation-erreur' : undefined"
                 />
-                <InputError :message="errors.password_confirmation" />
+                <InputError id="password_confirmation-erreur" :message="errors.password_confirmation" />
             </div>
 
             <Button
                 type="submit"
-                class="mt-4 h-11 w-full text-[15px]"
+                class="mt-4 h-12 w-full text-base"
                 :disabled="processing"
                 data-test="reset-password-button"
             >

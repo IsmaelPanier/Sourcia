@@ -12,16 +12,18 @@ withDefaults(defineProps<Props>(), {
 
 <template>
     <header :class="variant === 'small' ? '' : 'mb-8 space-y-0.5'">
-        <h2
+        <!-- « default » : titre de la page. « small » : titre d'une partie. -->
+        <component
+            :is="variant === 'small' ? 'h2' : 'h1'"
             :class="
                 variant === 'small'
-                    ? 'mb-0.5 text-base font-medium'
-                    : 'text-xl font-semibold tracking-tight'
+                    ? 'mb-0.5 text-lg font-semibold'
+                    : 'text-[clamp(24px,4vw,32px)] leading-tight font-semibold'
             "
         >
             {{ title }}
-        </h2>
-        <p v-if="description" class="text-sm text-muted-foreground">
+        </component>
+        <p v-if="description" class="text-[15px] text-muted-foreground">
             {{ description }}
         </p>
     </header>

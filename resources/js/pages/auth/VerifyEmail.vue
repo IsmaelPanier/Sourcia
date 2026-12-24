@@ -25,7 +25,7 @@ defineProps<{
     <div
         v-if="status === 'verification-link-sent'"
         role="status"
-        class="rounded-xl bg-statut-ok px-4 py-3 text-center text-sm font-medium text-statut-ok-texte"
+        class="rounded-xl bg-emerald-100 px-4 py-3 text-center text-sm font-medium text-emerald-800"
     >
         Un nouveau lien de validation vient d'être envoyé à votre adresse email.
     </div>
@@ -35,7 +35,7 @@ defineProps<{
         class="space-y-6 text-center"
         v-slot="{ processing }"
     >
-        <Button :disabled="processing" variant="secondary" class="h-11 w-full text-[15px]">
+        <Button :disabled="processing" variant="secondary" class="h-12 w-full text-base">
             <Spinner v-if="processing" />
             Renvoyer l'email
         </Button>

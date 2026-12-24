@@ -1,50 +1,76 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import { Download, MessageCircle } from '@lucide/vue';
-import { ref } from 'vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { CircleCheck } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
-import Apparition from '@/components/Apparition.vue';
+import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+import Fenetre from '@/components/Fenetre.vue';
+import GraphiqueBarres from '@/components/GraphiqueBarres.vue';
 import GrilleOffres from '@/components/GrilleOffres.vue';
+import HistoriqueAchats from '@/components/HistoriqueAchats.vue';
+import JaugeCredits from '@/components/JaugeCredits.vue';
 import PaiementDialog from '@/components/PaiementDialog.vue';
 import type { OffreChoisie } from '@/components/PaiementDialog.vue';
-import { euros, offres } from '@/lib/offres';
+import { useCompte } from '@/lib/compteDemo';
+import { ajouterJours, aujourdhui, ecartEnJours, jourComplet, jourEtMois, moisSuivant } from '@/lib/dates';
+import { offres } from '@/lib/offres';
 import type { Offre, TypeOffre } from '@/lib/offres';
+import { accord } from '@/lib/texte';
+import { chat } from '@/routes';
 
-type Achat = {
-    id: number;
-    date: string;
-    offre: string;
-    montant: number;
-};
+/*
+ * Le solde d'abord. Une personne abonnée voit ensuite son utilisation,
+ * puis tout le monde peut ajouter des crédits et retrouver ses factures.
+ */
+const compte = useCompte();
+const abonnement = computed(() => compte.value.abonnement);
+const formule = computed(() => offres.find((offre) => offre.code === abonnement.value?.code));
 
-// Petites étiquettes sous les offres
-const mentions = ['1 crédit = 1 question', 'Paiement simulé', 'Sans engagement'];
+const enQuestions = (nombre: number) => `${nombre} ${accord(nombre, 'question', 'questions')}`;
 
-// Données de démo, à remplacer par celles envoyées par le contrôleur.
-const creditsRestants = ref(12);
-const creditsGratuits = 3;
-const achats = ref<Achat[]>([
-    { id: 2, date: '10 déc. 2026', offre: 'Pack Pro', montant: 14.99 },
-    { id: 1, date: '2 nov. 2026', offre: 'Pack Découverte', montant: 4.99 },
-]);
+const points = computed(() =>
+    compte.value.utilisation.map(({ jour, questions }) => ({
+        repere: String(Number(jour.slice(-2))),
+        libelle: jourComplet(jour),
+        valeur: questions,
+    })),
+);
+const questionsPosees = computed(() => compte.value.utilisation.reduce((total, jour) => total + jour.questions, 0));
 
-const typeOffre = ref<TypeOffre>('pack');
+// À ce rythme, les crédits tiennent-ils jusqu'au renouvellement ?
+// Pas d'estimation sur moins de 3 jours : elle ne voudrait rien dire.
+const estimation = computed(() => {
+    const { utilisation, creditsRestants } = compte.value;
+    const dernierJour = utilisation.at(-1)?.jour;
+
+    if (!abonnement.value || !dernierJour || creditsRestants === 0 || utilisation.length < 3 || questionsPosees.value === 0) {
+        return null;
+    }
+
+    const parJour = questionsPosees.value / utilisation.length;
+    const joursPossibles = Math.floor(creditsRestants / parJour);
+
+    return {
+        suffisant: joursPossibles >= ecartEnJours(dernierJour, abonnement.value.renouvellement),
+        epuisement: ajouterJours(dernierJour, joursPossibles),
+    };
+});
 
 // Achat
+const typeOffre = ref<TypeOffre>('pack');
+const merciOuvert = ref(false);
+const titrePage = ref<HTMLElement | null>(null);
 const paiementOuvert = ref(false);
 const offreChoisie = ref<OffreChoisie | null>(null);
+const codeChoisi = ref<Offre['code']>('pro');
 
 function choisir(offre: Offre, type: TypeOffre) {
-    offreChoisie.value = {
-        nom: offre.nom,
-        prix: offre.prix[type],
-        credits: offre.credits,
-        type,
-    };
+    codeChoisi.value = offre.code;
+    offreChoisie.value = { nom: offre.nom, prix: offre.prix[type], credits: offre.credits, type };
     paiementOuvert.value = true;
 }
 
-// En démo : l'achat apparaît dans l'historique et le solde augmente.
+// En démo : le solde, l'abonnement et la liste des paiements changent tout de suite.
 function surPaye() {
     const offre = offreChoisie.value;
 
@@ -52,150 +78,133 @@ function surPaye() {
         return;
     }
 
+    const jour = aujourdhui();
     const libelle = `${offre.type === 'pack' ? 'Pack' : 'Abonnement'} ${offre.nom}`;
 
-    achats.value.unshift({
-        id: Date.now(),
-        date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }),
-        offre: libelle,
-        montant: offre.prix,
-    });
-    creditsRestants.value += offre.credits;
+    compte.value.achats.unshift({ id: Date.now(), date: jour, offre: libelle, montant: offre.prix });
+    compte.value.creditsRestants += offre.credits;
+    // La barre repart pleine à chaque recharge
+    compte.value.creditsTotal = compte.value.creditsRestants;
 
-    toast.success(`${libelle} acheté : ${offre.credits} crédits ajoutés.`);
+    if (offre.type === 'abonnement') {
+        compte.value.abonnement = {
+            code: codeChoisi.value,
+            depuis: jour,
+            renouvellement: moisSuivant(jour),
+            resilie: false,
+        };
+        compte.value.utilisation = [{ jour, questions: 0 }];
+        compte.value.partSourcee = null;
+    }
+
+    merciOuvert.value = true;
+}
+
+// Fin de l'achat : on revient en haut, sur le nouveau solde
+function focusTitre(evenement: Event) {
+    evenement.preventDefault();
+    titrePage.value?.focus();
+}
+
+// Résiliation
+const resiliationOuverte = ref(false);
+
+function resilier() {
+    if (abonnement.value) {
+        abonnement.value.resilie = true;
+        toast.success('Votre abonnement est résilié.');
+    }
+}
+
+function reprendre() {
+    if (abonnement.value) {
+        abonnement.value.resilie = false;
+        toast.success('Votre abonnement continue.');
+    }
 }
 </script>
 
 <template>
     <Head title="Crédits" />
 
-    <div class="relative flex flex-1 flex-col gap-5 px-[clamp(16px,3.5vw,48px)] pt-4 pb-10 sm:gap-8 sm:pt-8 sm:pb-12">
-        <!-- Solde : pleine largeur sur téléphone, en haut à droite sur grand écran -->
-        <Apparition class="flex sm:justify-end lg:absolute lg:top-6 lg:right-[clamp(20px,3.5vw,48px)]">
-            <span
-                class="flex min-h-12 w-full items-center gap-3 rounded-2xl bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_60%,#26386a_100%)] px-4 py-2.5 text-sm text-[#dce4f6] shadow-[0_10px_24px_rgba(54,76,132,0.25)] sm:w-auto sm:rounded-full sm:px-[18px]"
-            >
-                <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/12">
-                    <MessageCircle class="size-[18px] text-anis" />
-                </span>
-                <span>
-                    Il vous reste <strong class="text-base text-anis">{{ creditsRestants }} crédits</strong>,
-                    dont {{ creditsGratuits }} gratuits
-                </span>
-            </span>
-        </Apparition>
+    <div class="page">
+        <h1 ref="titrePage" tabindex="-1" class="titre-page">Crédits</h1>
 
-        <!-- Titre -->
-        <Apparition :delai="60" as="header" class="flex flex-col items-center gap-3 text-center lg:pt-10">
-            <h1 class="text-[clamp(26px,4vw,46px)] leading-tight font-bold text-balance">Choisissez votre formule</h1>
-            <p class="hidden max-w-[680px] text-lg text-muted-foreground sm:block">
-                Posez toutes vos questions à vos documents. Rechargez quand vous voulez, ou abonnez-vous.
-            </p>
-        </Apparition>
+        <section aria-label="Solde et abonnement" class="mt-6">
+            <JaugeCredits :restants="compte.creditsRestants" :total="compte.creditsTotal" />
+            <p class="mt-3 text-slate-600">1 crédit = 1 question</p>
 
-        <!-- Offres : grille partagée avec l'accueil -->
-        <GrilleOffres v-model:type="typeOffre" :offres="offres" @choisir="choisir" />
-
-        <ul class="flex flex-wrap justify-center gap-2 md:-mt-3" aria-label="Conditions">
-            <li
-                v-for="mention in mentions"
-                :key="mention"
-                class="rounded-full bg-white/70 px-3 py-1 text-[13px] text-muted-foreground"
-            >
-                {{ mention }}
-            </li>
-        </ul>
-
-        <!-- Historique des achats -->
-        <Apparition as="section" aria-labelledby="achats-titre" class="flex flex-col gap-4">
-            <h2 id="achats-titre" class="text-xl font-semibold sm:text-[22px]">Historique des achats</h2>
-
-            <!-- Téléphone : une carte par achat -->
-            <ul class="flex flex-col gap-3 md:hidden">
-                <li
-                    v-for="achat in achats"
-                    :key="achat.id"
-                    class="flex flex-col gap-3 rounded-[18px] bg-white p-4 shadow-[0_8px_22px_rgba(54,76,132,0.07)] animate-in fade-in slide-in-from-top-2 duration-300 motion-reduce:animate-none"
-                >
-                    <div class="flex items-start justify-between gap-3">
-                        <span class="text-base font-semibold">{{ achat.offre }}</span>
-                        <span class="text-base font-semibold">{{ euros(achat.montant) }}</span>
-                    </div>
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="text-sm text-muted-foreground">{{ achat.date }}</span>
-                        <span class="inline-flex items-center gap-2 rounded-full bg-statut-ok px-3 py-1 text-[13px] font-semibold text-statut-ok-texte">
-                            <span class="size-2 rounded-full bg-[#2e8b4a]" aria-hidden="true"></span>
-                            Payé
-                        </span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <a
-                            v-for="format in ['PDF', 'XML']"
-                            :key="format"
-                            href="#"
-                            :aria-label="`Télécharger la facture ${format} — ${achat.offre}`"
-                            class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] bg-background text-sm font-semibold text-marine transition-colors hover:bg-ciel-pale"
-                        >
-                            <Download class="size-4" aria-hidden="true" />
-                            Facture {{ format }}
-                        </a>
-                    </div>
-                </li>
-            </ul>
-
-            <!-- À partir de 768 px : tableau -->
-            <div class="hidden overflow-x-auto rounded-[20px] bg-white shadow-[0_10px_30px_rgba(54,76,132,0.08)] md:block">
-                <table class="w-full min-w-[720px] border-separate border-spacing-0 text-[15px]">
-                    <thead>
-                        <tr class="bg-[#f7f9fd] text-left text-[13px] font-semibold text-muted-foreground">
-                            <th scope="col" class="w-[16%] border-b border-[#eef0f5] px-5 py-3.5 font-semibold">Date</th>
-                            <th scope="col" class="w-[26%] border-b border-[#eef0f5] px-5 py-3.5 font-semibold">Offre</th>
-                            <th scope="col" class="w-[14%] border-b border-[#eef0f5] px-5 py-3.5 font-semibold">Montant</th>
-                            <th scope="col" class="w-[16%] border-b border-[#eef0f5] px-5 py-3.5 font-semibold">État</th>
-                            <th scope="col" class="w-[28%] border-b border-[#eef0f5] px-5 py-3.5 text-right font-semibold">Factures</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr
-                            v-for="(achat, index) in achats"
-                            :key="achat.id"
-                            class="transition-colors hover:bg-[#f7f9fe] animate-in fade-in duration-300 motion-reduce:animate-none"
-                        >
-                            <td class="px-5 py-3.5 text-muted-foreground" :class="{ 'border-b border-[#eef0f5]': index < achats.length - 1 }">
-                                {{ achat.date }}
-                            </td>
-                            <th scope="row" class="px-5 py-3.5 text-left font-semibold" :class="{ 'border-b border-[#eef0f5]': index < achats.length - 1 }">
-                                {{ achat.offre }}
-                            </th>
-                            <td class="px-5 py-3.5" :class="{ 'border-b border-[#eef0f5]': index < achats.length - 1 }">
-                                {{ euros(achat.montant) }}
-                            </td>
-                            <td class="px-5 py-3.5" :class="{ 'border-b border-[#eef0f5]': index < achats.length - 1 }">
-                                <span class="inline-flex items-center gap-2 rounded-full bg-statut-ok px-3 py-1.5 text-sm font-semibold text-statut-ok-texte">
-                                    <span class="size-2 rounded-full bg-[#2e8b4a]" aria-hidden="true"></span>
-                                    Payé
-                                </span>
-                            </td>
-                            <td class="px-5 py-3.5" :class="{ 'border-b border-[#eef0f5]': index < achats.length - 1 }">
-                                <div class="flex justify-end gap-2">
-                                    <a
-                                        v-for="format in ['PDF', 'XML']"
-                                        :key="format"
-                                        href="#"
-                                        :aria-label="`Télécharger la facture ${format} — ${achat.offre}`"
-                                        class="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] bg-background px-3 text-sm font-semibold text-marine transition-colors hover:bg-ciel-pale"
-                                    >
-                                        <Download class="size-4" aria-hidden="true" />
-                                        {{ format }}
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div v-if="abonnement && formule" class="mt-3 flex flex-wrap items-center justify-between gap-x-6">
+                <template v-if="abonnement.resilie">
+                    <p>Abonnement résilié, crédits utilisables jusqu’au {{ jourEtMois(abonnement.renouvellement) }}</p>
+                    <button type="button" class="lien-action" @click="reprendre">Reprendre l’abonnement</button>
+                </template>
+                <template v-else>
+                    <p>
+                        Abonnement <strong class="font-semibold">{{ formule.nom }}</strong>, renouvelé le
+                        {{ jourEtMois(abonnement.renouvellement) }}
+                    </p>
+                    <button type="button" class="lien-action" @click="resiliationOuverte = true">
+                        Résilier<span class="sr-only"> l’abonnement</span>
+                    </button>
+                </template>
             </div>
-        </Apparition>
+        </section>
+
+        <!-- Utilisation : seulement avec un abonnement -->
+        <section v-if="abonnement" aria-labelledby="utilisation-titre" class="mt-12">
+            <h2 id="utilisation-titre" class="titre-section">Votre utilisation</h2>
+            <template v-if="questionsPosees > 0">
+                <p class="mt-1 text-slate-600">
+                    {{ enQuestions(questionsPosees) }} depuis le {{ jourEtMois(abonnement.depuis) }}.
+                    <template v-if="estimation?.suffisant">À ce rythme, vos crédits suffiront jusqu’au {{ jourEtMois(abonnement.renouvellement) }}.</template>
+                    <template v-else-if="estimation">
+                        À ce rythme, vous n’aurez plus de crédits vers le {{ jourEtMois(estimation.epuisement) }}.
+                    </template>
+                </p>
+                <GraphiqueBarres :points="points" :format="enQuestions" :colonnes="['Jour', 'Questions']" />
+            </template>
+            <p v-else class="mt-1 text-slate-600">Posez une première question&nbsp;: votre utilisation s’affichera ici, jour après jour.</p>
+        </section>
+
+        <section id="offres" aria-labelledby="offres-titre" class="mt-12 scroll-mt-24">
+            <h2 id="offres-titre" class="titre-section">Ajouter des crédits</h2>
+            <GrilleOffres
+                v-model:type="typeOffre"
+                :offres="offres"
+                :actuelle="abonnement && !abonnement.resilie ? abonnement.code : undefined"
+                class="mt-4"
+                @choisir="choisir"
+            />
+        </section>
+
+        <HistoriqueAchats :achats="compte.achats" class="mt-14" />
     </div>
 
     <PaiementDialog v-model:open="paiementOuvert" :offre="offreChoisie" @paye="surPaye" />
+
+    <Fenetre
+        v-model:open="merciOuvert"
+        :titre="`${offreChoisie?.credits} crédits ajoutés`"
+        :description="`Il vous reste ${compte.creditsRestants} crédits. La facture est dans vos paiements.`"
+        @fermeture="focusTitre"
+    >
+        <CircleCheck class="absolute top-5 right-5 size-7 text-emerald-700 sm:top-6 sm:right-6" aria-hidden="true" />
+        <div class="mt-6 flex gap-3">
+            <button type="button" class="btn btn-texte" @click="merciOuvert = false">Fermer</button>
+            <Link :href="`${chat().url}?nouvelle=1`" class="btn btn-action flex-1">Poser une question</Link>
+        </div>
+    </Fenetre>
+
+    <ConfirmationDialog
+        v-if="abonnement && formule"
+        v-model:open="resiliationOuverte"
+        :titre="`Résilier l’abonnement ${formule.nom}\u00a0?`"
+        action="Résilier"
+        annuler="Garder mon abonnement"
+        @confirme="resilier"
+    >
+        Vos crédits restent utilisables jusqu’au {{ jourEtMois(abonnement.renouvellement) }}. Ensuite, ils ne seront plus renouvelés et
+        vous ne paierez plus rien.
+    </ConfirmationDialog>
 </template>

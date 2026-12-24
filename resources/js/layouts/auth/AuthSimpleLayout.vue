@@ -1,93 +1,52 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Check, FileText } from '@lucide/vue';
+import BulleSourcia from '@/components/BulleSourcia.vue';
+import LienEvitement from '@/components/LienEvitement.vue';
+import LogoSourcia from '@/components/LogoSourcia.vue';
+import Surligne from '@/components/Surligne.vue';
 import { home } from '@/routes';
 
 defineProps<{
     title?: string;
     description?: string;
 }>();
-
-// Fond du côté formulaire : le même que dans l'application.
-const fond = [
-    'radial-gradient(ellipse 60% 45% at 50% 0%, rgba(149,177,238,0.5) 0%, rgba(149,177,238,0) 70%)',
-    'radial-gradient(ellipse 45% 40% at 100% 100%, rgba(231,241,168,0.55) 0%, rgba(231,241,168,0) 70%)',
-    '#eef2fa',
-].join(', ');
 </script>
 
 <template>
-    <div class="flex min-h-svh">
-        <!-- Partie visuelle : plus étroite, contenu centré, masquée sur petit écran -->
-        <aside
-            class="relative hidden w-[44%] max-w-[720px] shrink-0 flex-col items-center justify-center gap-10 overflow-hidden bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_55%,#26386a_100%)] p-12 text-center text-white lg:flex"
-        >
-            <!-- Halos décoratifs -->
-            <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-ciel/30 blur-3xl"></div>
-            <div aria-hidden="true" class="pointer-events-none absolute -bottom-32 -left-20 size-[28rem] rounded-full bg-anis/25 blur-3xl"></div>
+    <div class="flex min-h-svh flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <LienEvitement />
 
-            <Link :href="home()" aria-label="Sourcia, accueil" class="relative flex items-center gap-3">
-                <span
-                    aria-hidden="true"
-                    class="flex size-12 items-center justify-center rounded-[14px] bg-white/15 text-[26px] font-bold text-anis ring-1 ring-white/25"
-                >
-                    S
-                </span>
-                <span class="text-xl font-semibold">Sourcia</span>
+        <!-- Rappel du produit : grand écran seulement -->
+        <aside class="relative hidden flex-col justify-between overflow-hidden border-r border-slate-200 bg-slate-50 p-12 lg:flex xl:p-16">
+            <div class="halo" aria-hidden="true"></div>
+            <Link :href="home()" aria-label="Sourcia, accueil" class="relative inline-flex min-h-11 items-center self-start">
+                <LogoSourcia />
             </Link>
-
-            <h2 class="relative max-w-[440px] text-[clamp(26px,2.4vw,34px)] leading-tight font-semibold">
-                Interrogez vos documents, obtenez des réponses <span class="text-anis">sourcées</span>.
-            </h2>
-
-            <!-- Aperçu du Chat -->
-            <div
-                aria-hidden="true"
-                class="relative flex w-full max-w-[440px] flex-col gap-3 rounded-3xl bg-white/10 p-5 text-left ring-1 ring-white/20 backdrop-blur-sm"
-            >
-                <div class="max-w-[85%] self-end rounded-[16px_16px_4px_16px] bg-white px-4 py-2.5 text-[15px] text-marine-fonce">
-                    Quel est le délai pour envoyer mon justificatif&nbsp;?
-                </div>
-                <div class="flex items-start gap-2.5">
-                    <span class="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-anis text-base font-bold text-marine-fonce">S</span>
-                    <div class="flex flex-col gap-2.5 rounded-[4px_16px_16px_16px] bg-creme px-4 py-3 text-[15px] text-foreground">
-                        <p>Le justificatif doit être envoyé <strong>dans les 30 jours</strong> suivant la dépense.</p>
-                        <span class="inline-flex items-center gap-1.5 self-start rounded-full bg-anis px-2.5 py-1 text-[13px] font-bold text-marine-fonce">
-                            <Check class="size-3.5" :stroke-width="2.4" />
-                            1 source
-                        </span>
-                        <span class="flex items-center gap-2 text-[13px] text-muted-foreground">
-                            <FileText class="size-4 text-marine" />
-                            Procédure de remboursement · passage 1
-                        </span>
-                    </div>
-                </div>
+            <p class="relative max-w-lg text-[clamp(2rem,3.2vw,3.25rem)] leading-[1.1] font-semibold tracking-tight text-balance">
+                Interrogez vos documents, obtenez des réponses <Surligne :delai="500">sourcées</Surligne>
+            </p>
+            <div aria-hidden="true" class="relative max-w-lg space-y-4 [&_.bg-slate-100]:bg-white">
+                <p class="ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-md bg-indigo-600 px-5 py-3 text-[17px] text-white">
+                    Quel est le délai pour envoyer une note de frais&nbsp;?
+                </p>
+                <BulleSourcia>
+                    Vous avez <strong class="font-semibold">30 jours</strong> après la dépense.
+                    <span class="mt-1 block text-[15px] font-semibold text-indigo-700">Procédure de notes de frais, page 2</span>
+                </BulleSourcia>
             </div>
         </aside>
 
         <!-- Formulaire -->
-        <main
-            class="flex flex-1 flex-col items-center justify-center p-6 md:p-10"
-            :style="{ background: fond }"
-        >
-            <div class="flex w-full max-w-[400px] flex-col gap-8">
-                <div class="flex flex-col gap-5">
-                    <!-- Logo visible seulement quand la partie visuelle est masquée -->
-                    <Link :href="home()" aria-label="Sourcia, accueil" class="flex items-center gap-3 self-start lg:hidden">
-                        <span
-                            aria-hidden="true"
-                            class="flex size-11 items-center justify-center rounded-[13px] bg-marine text-2xl font-bold text-anis"
-                        >
-                            S
-                        </span>
-                        <span class="text-xl font-semibold text-marine">Sourcia</span>
-                    </Link>
-                    <div class="space-y-2">
-                        <h1 class="text-[30px] font-semibold">{{ title }}</h1>
-                        <p class="text-[15px] text-muted-foreground">{{ description }}</p>
-                    </div>
+        <main id="contenu" tabindex="-1" class="flex min-w-0 flex-1 flex-col px-4 pt-6 pb-12 min-[375px]:px-6 lg:justify-center lg:p-10">
+            <Link :href="home()" aria-label="Sourcia, accueil" class="inline-flex min-h-11 items-center self-start lg:hidden">
+                <LogoSourcia />
+            </Link>
+            <div class="mx-auto mt-10 w-full max-w-[400px] sm:mt-20 lg:mt-0">
+                <h1 class="titre-page">{{ title }}</h1>
+                <p class="mt-2 mb-8 text-slate-600">{{ description }}</p>
+                <div class="flex flex-col gap-8">
+                    <slot />
                 </div>
-                <slot />
             </div>
         </main>
     </div>

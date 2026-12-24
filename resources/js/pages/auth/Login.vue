@@ -36,7 +36,7 @@ defineProps<{
     <div
         v-if="status"
         role="status"
-        class="rounded-xl bg-statut-ok px-4 py-3 text-center text-sm font-medium text-statut-ok-texte"
+        class="rounded-xl bg-emerald-100 px-4 py-3 text-center text-sm font-medium text-emerald-800"
     >
         {{ status }}
     </div>
@@ -62,21 +62,21 @@ defineProps<{
                     name="email"
                     required
                     v-focus
-                    :tabindex="1"
                     autocomplete="email"
                     placeholder="vous@exemple.fr"
+                    :aria-invalid="errors.email ? true : undefined"
+                    :aria-describedby="errors.email ? 'email-erreur' : undefined"
                 />
-                <InputError :message="errors.email" />
+                <InputError id="email-erreur" :message="errors.email" />
             </div>
 
             <div class="grid gap-2">
-                <div class="flex items-center justify-between">
+                <div class="-my-2 flex flex-wrap items-center justify-between gap-x-3">
                     <Label for="password">Mot de passe</Label>
                     <TextLink
                         v-if="canResetPassword"
                         :href="request()"
                         class="text-sm"
-                        :tabindex="5"
                     >
                         Mot de passe oublié ?
                     </TextLink>
@@ -85,24 +85,24 @@ defineProps<{
                     id="password"
                     name="password"
                     required
-                    :tabindex="2"
                     autocomplete="current-password"
                     placeholder="Votre mot de passe"
+                    :aria-invalid="errors.password ? true : undefined"
+                    :aria-describedby="errors.password ? 'password-erreur' : undefined"
                 />
-                <InputError :message="errors.password" />
+                <InputError id="password-erreur" :message="errors.password" />
             </div>
 
             <div class="flex items-center justify-between">
-                <Label for="remember" class="flex items-center space-x-3">
-                    <Checkbox id="remember" name="remember" :tabindex="3" />
+                <Label for="remember" class="flex min-h-11 cursor-pointer items-center space-x-3">
+                    <Checkbox id="remember" name="remember" />
                     <span>Se souvenir de moi</span>
                 </Label>
             </div>
 
             <Button
                 type="submit"
-                class="mt-4 h-11 w-full text-[15px]"
-                :tabindex="4"
+                class="mt-4 h-12 w-full text-base"
                 :disabled="processing"
                 data-test="login-button"
             >
@@ -114,7 +114,7 @@ defineProps<{
         <!-- @chisel-registration -->
         <div class="text-center text-sm text-muted-foreground">
             Pas encore de compte ?
-            <TextLink :href="register()" :tabindex="5">Créer un compte</TextLink>
+            <TextLink :href="register()">Créer un compte</TextLink>
         </div>
         <!-- @end-chisel-registration -->
     </Form>

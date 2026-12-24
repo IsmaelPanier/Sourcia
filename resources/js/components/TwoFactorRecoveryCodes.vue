@@ -42,7 +42,7 @@ onMounted(async () => {
     <Card class="w-full">
         <CardHeader>
             <CardTitle class="flex gap-3">
-                <LockKeyhole class="size-4 text-marine" />Codes de secours
+                <LockKeyhole class="size-4 text-indigo-700" />Codes de secours
             </CardTitle>
             <CardDescription>
                 Ils vous permettent de retrouver l'accès à votre compte si vous perdez votre téléphone.

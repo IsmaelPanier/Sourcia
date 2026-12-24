@@ -34,8 +34,6 @@ const user = computed(() => page.props.auth.user);
 <template>
     <Head title="Profil" />
 
-    <h1 class="sr-only">Paramètres du profil</h1>
-
     <div class="flex flex-col space-y-6">
         <Heading
             variant="small"
@@ -59,8 +57,10 @@ const user = computed(() => page.props.auth.user);
                     required
                     autocomplete="name"
                     placeholder="Prénom Nom"
+                    :aria-invalid="errors.name ? true : undefined"
+                    :aria-describedby="errors.name ? 'name-erreur' : undefined"
                 />
-                <InputError class="mt-2" :message="errors.name" />
+                <InputError id="name-erreur" class="mt-2" :message="errors.name" />
             </div>
 
             <div class="grid gap-2">
@@ -74,8 +74,10 @@ const user = computed(() => page.props.auth.user);
                     required
                     autocomplete="username"
                     placeholder="vous@exemple.fr"
+                    :aria-invalid="errors.email ? true : undefined"
+                    :aria-describedby="errors.email ? 'email-erreur' : undefined"
                 />
-                <InputError class="mt-2" :message="errors.email" />
+                <InputError id="email-erreur" class="mt-2" :message="errors.email" />
             </div>
 
             <!-- @chisel-email-verification -->
@@ -85,7 +87,7 @@ const user = computed(() => page.props.auth.user);
                     <Link
                         :href="send()"
                         as="button"
-                        class="text-marine underline underline-offset-4 transition-colors hover:text-marine-fonce"
+                        class="text-indigo-700 underline underline-offset-4 transition-colors hover:text-indigo-900"
                     >
                         Renvoyer l'email de vérification
                     </Link>
@@ -93,7 +95,7 @@ const user = computed(() => page.props.auth.user);
 
                 <div
                     v-if="page.props.status === 'verification-link-sent'"
-                    class="mt-2 rounded-xl bg-statut-ok px-3.5 py-2.5 text-sm font-medium text-statut-ok-texte"
+                    class="mt-2 rounded-xl bg-emerald-100 px-3.5 py-2.5 text-sm font-medium text-emerald-800"
                 >
                     Un nouveau lien de vérification vient d'être envoyé à votre adresse email.
                 </div>

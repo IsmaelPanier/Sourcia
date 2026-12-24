@@ -28,8 +28,8 @@ const passwordInput = useTemplateRef('passwordInput');
             title="Supprimer le compte"
             description="Supprimez votre compte et toutes ses données"
         />
-        <div class="space-y-4 rounded-2xl border border-[#f6c9cf] bg-statut-erreur p-4">
-            <div class="relative space-y-0.5 text-statut-erreur-texte">
+        <div class="space-y-4 rounded-2xl border border-red-200 bg-red-100 p-4">
+            <div class="relative space-y-0.5 text-red-800">
                 <p class="font-semibold">Attention</p>
                 <p class="text-sm">
                     Cette action est définitive : elle ne peut pas être annulée.
@@ -73,8 +73,10 @@ const passwordInput = useTemplateRef('passwordInput');
                                 name="password"
                                 ref="passwordInput"
                                 placeholder="Mot de passe"
+                                :aria-invalid="errors.password ? true : undefined"
+                                :aria-describedby="errors.password ? 'password-erreur' : undefined"
                             />
-                            <InputError :message="errors.password" />
+                            <InputError id="password-erreur" :message="errors.password" />
                         </div>
 
                         <DialogFooter class="gap-2">

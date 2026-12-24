@@ -27,7 +27,7 @@ defineProps<{
     <div
         v-if="status"
         role="status"
-        class="rounded-xl bg-statut-ok px-4 py-3 text-center text-sm font-medium text-statut-ok-texte"
+        class="rounded-xl bg-emerald-100 px-4 py-3 text-center text-sm font-medium text-emerald-800"
     >
         {{ status }}
     </div>
@@ -43,13 +43,15 @@ defineProps<{
                     autocomplete="off"
                     v-focus
                     placeholder="vous@exemple.fr"
+                    :aria-invalid="errors.email ? true : undefined"
+                    :aria-describedby="errors.email ? 'email-erreur' : undefined"
                 />
-                <InputError :message="errors.email" />
+                <InputError id="email-erreur" :message="errors.email" />
             </div>
 
             <div class="my-6 flex items-center justify-start">
                 <Button
-                    class="h-11 w-full text-[15px]"
+                    class="h-12 w-full text-base"
                     :disabled="processing"
                     data-test="email-password-reset-link-button"
                 >

@@ -48,7 +48,7 @@ const messageErreur = computed(() =>
             <Button
                 type="button"
                 variant="outline"
-                class="h-11 w-full bg-white text-[15px]"
+                class="h-12 w-full bg-white text-base"
                 @click="verify"
                 :disabled="isLoading"
             >

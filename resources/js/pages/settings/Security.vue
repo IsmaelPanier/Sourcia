@@ -39,8 +39,6 @@ defineOptions({
 <template>
     <Head title="Sécurité" />
 
-    <h1 class="sr-only">Paramètres de sécurité</h1>
-
     <div class="space-y-6">
         <Heading
             variant="small"
@@ -71,8 +69,10 @@ defineOptions({
                     class="mt-1 block w-full"
                     autocomplete="current-password"
                     placeholder="Votre mot de passe actuel"
+                    :aria-invalid="errors.current_password ? true : undefined"
+                    :aria-describedby="errors.current_password ? 'current_password-erreur' : undefined"
                 />
-                <InputError :message="errors.current_password" />
+                <InputError id="current_password-erreur" :message="errors.current_password" />
             </div>
 
             <div class="grid gap-2">
@@ -84,8 +84,10 @@ defineOptions({
                     autocomplete="new-password"
                     placeholder="Choisissez un nouveau mot de passe"
                     :passwordrules="props.passwordRules"
+                    :aria-invalid="errors.password ? true : undefined"
+                    :aria-describedby="errors.password ? 'password-erreur' : undefined"
                 />
-                <InputError :message="errors.password" />
+                <InputError id="password-erreur" :message="errors.password" />
             </div>
 
             <div class="grid gap-2">
@@ -97,8 +99,10 @@ defineOptions({
                     autocomplete="new-password"
                     placeholder="Retapez le nouveau mot de passe"
                     :passwordrules="props.passwordRules"
+                    :aria-invalid="errors.password_confirmation ? true : undefined"
+                    :aria-describedby="errors.password_confirmation ? 'password_confirmation-erreur' : undefined"
                 />
-                <InputError :message="errors.password_confirmation" />
+                <InputError id="password_confirmation-erreur" :message="errors.password_confirmation" />
             </div>
 
             <div class="flex items-center gap-4">

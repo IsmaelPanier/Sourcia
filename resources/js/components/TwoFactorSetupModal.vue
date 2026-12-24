@@ -117,7 +117,7 @@ watch(
                     class="mb-3 w-auto rounded-full border border-border bg-card p-0.5 shadow-sm"
                 >
                     <div
-                        class="relative overflow-hidden rounded-full border border-border bg-ciel-pale p-2.5"
+                        class="relative overflow-hidden rounded-full border border-border bg-indigo-50 p-2.5"
                     >
                         <div
                             class="absolute inset-0 grid grid-cols-5 opacity-50"
@@ -138,7 +138,7 @@ watch(
                             />
                         </div>
                         <ScanLine
-                            class="relative z-20 size-6 text-marine"
+                            class="relative z-20 size-6 text-indigo-700"
                         />
                     </div>
                 </div>
@@ -229,7 +229,7 @@ watch(
                                     >
                                         <Check
                                             v-if="copied"
-                                            class="w-4 text-statut-ok-texte"
+                                            class="w-4 text-emerald-800"
                                         />
                                         <Copy v-else class="w-4" />
                                     </button>

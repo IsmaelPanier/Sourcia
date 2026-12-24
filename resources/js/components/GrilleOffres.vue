@@ -1,209 +1,174 @@
 <script setup lang="ts">
 import { Building2, Check, Rocket, Sprout } from '@lucide/vue';
 import type { Component } from 'vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import Apparition from '@/components/Apparition.vue';
 import { avantagesOffres, euros } from '@/lib/offres';
 import type { Offre, TypeOffre } from '@/lib/offres';
 
 /*
- * Grille des offres, partagée par l'accueil et la page Crédits.
- * Téléphone : lignes à sélectionner et un seul bouton.
- * À partir de 768 px : trois cartes côte à côte.
+ * Offres, partagées par l'accueil et la page Crédits.
+ * Place suffisante : trois cartes côte à côte.
+ * Sinon : une ligne par offre et un seul bouton, pour ne pas empiler trois cartes sur un téléphone.
  */
 const props = defineProps<{
     offres: Offre[];
+    // Formule déjà souscrite : elle ne peut pas être choisie une deuxième fois
+    actuelle?: Offre['code'];
 }>();
 
-// Type d'offre affiché : packs ou abonnement
 const type = defineModel<TypeOffre>('type', { default: 'pack' });
 
 const emit = defineEmits<{
     choisir: [offre: Offre, type: TypeOffre];
 }>();
 
-// Icône et couleur de chaque offre
-const styles: Record<Offre['code'], { icone: Component; pastille: string }> = {
-    decouverte: { icone: Sprout, pastille: 'bg-ciel-pale text-marine' },
-    pro: { icone: Rocket, pastille: 'border border-anis-bord bg-anis text-marine-fonce' },
-    entreprise: { icone: Building2, pastille: 'border border-[#efe3bf] bg-[#fbf3dc] text-[#8a6a1f]' },
-};
+const icones: Record<Offre['code'], Component> = { decouverte: Sprout, pro: Rocket, entreprise: Building2 };
 
-const libelleBouton = computed(() => (type.value === 'pack' ? 'Choisir' : "S'abonner à"));
+const estActuelle = (offre: Offre) => type.value === 'abonnement' && offre.code === props.actuelle;
+const parMois = computed(() => (type.value === 'abonnement' ? ' par mois' : ''));
+const badge = (offre: Offre) => (estActuelle(offre) ? 'Votre offre' : offre.recommandee ? 'Recommandé' : '');
+const libelle = (offre: Offre) => (type.value === 'pack' ? `Choisir ${offre.nom}` : `S’abonner à ${offre.nom}`);
 
-// Téléphone : offre sélectionnée (la recommandée par défaut)
-const selection = ref(Math.max(0, props.offres.findIndex((o) => o.recommandee)));
-const offreSelectionnee = computed(() => props.offres[selection.value]);
+// Lignes : l'offre conseillée est choisie au départ, jamais l'offre en cours
+const parDefaut = () =>
+    props.offres.find((offre) => offre.recommandee && !estActuelle(offre)) ??
+    props.offres.findLast((offre) => !estActuelle(offre)) ??
+    props.offres[0];
 
-function choisir(offre: Offre) {
-    emit('choisir', offre, type.value);
-}
+const code = ref(parDefaut().code);
+const choisie = computed(() => props.offres.find((offre) => offre.code === code.value) ?? parDefaut());
+
+watch([type, () => props.actuelle], () => {
+    code.value = parDefaut().code;
+});
 </script>
 
 <template>
-    <div class="flex flex-col gap-5 sm:gap-8">
-        <!-- Packs ou abonnement -->
-        <div class="flex justify-center">
-            <div
-                role="group"
-                aria-label="Type d'offre"
-                class="grid w-full grid-cols-2 rounded-full bg-white/85 p-[5px] shadow-[0_4px_14px_rgba(54,76,132,0.08)] sm:flex sm:w-auto"
+    <div class="@container">
+        <div role="group" aria-label="Type d’offre" class="relative mx-auto grid max-w-lg grid-cols-2 rounded-full bg-slate-100 p-1">
+            <!-- La pastille glisse d'un choix à l'autre -->
+            <span
+                aria-hidden="true"
+                class="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-indigo-950 transition-transform duration-300 ease-out motion-reduce:transition-none"
+                :class="{ 'translate-x-full': type === 'abonnement' }"
+            ></span>
+            <button
+                v-for="choix in (['pack', 'abonnement'] as const)"
+                :key="choix"
+                type="button"
+                :aria-pressed="type === choix"
+                class="relative flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-full px-1 font-semibold max-sm:text-[15px] sm:gap-2 transition-colors duration-300 aria-pressed:text-white motion-reduce:transition-none"
+                @click="type = choix"
             >
-                <button
-                    v-for="t in (['pack', 'abonnement'] as const)"
-                    :key="t"
-                    type="button"
-                    :aria-pressed="type === t"
-                    class="flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors sm:px-[22px] sm:text-[15px]"
-                    :class="type === t ? 'bg-marine text-white shadow-[0_6px_14px_rgba(54,76,132,0.25)]' : 'text-marine hover:bg-ciel-pale'"
-                    @click="type = t"
-                >
-                    {{ t === 'pack' ? 'Packs de crédits' : 'Abonnement mensuel' }}
-                    <span
-                        v-if="t === 'abonnement'"
-                        class="rounded-full border border-anis-bord bg-anis px-1.5 py-0.5 text-[11px] font-bold text-marine-fonce"
-                    >
-                        −20&nbsp;%
-                    </span>
-                </button>
-            </div>
+                {{ choix === 'pack' ? 'Packs' : 'Abonnement' }}
+                <span
+                    v-if="choix === 'abonnement'"
+                    class="rounded-full bg-marqueur px-1.5 py-0.5 text-xs whitespace-nowrap sm:px-2 sm:text-[13px] text-indigo-950"
+                >−20&nbsp;%</span>
+            </button>
         </div>
 
-        <!-- ===== Téléphone : offres en lignes à sélectionner, un seul bouton ===== -->
-        <Apparition :delai="80" as="section" aria-label="Offres" class="flex flex-col gap-4 md:hidden">
-            <div role="radiogroup" aria-label="Choisir une offre" class="flex flex-col gap-3">
-                <button
-                    v-for="(offre, index) in offres"
-                    :key="offre.code"
-                    type="button"
-                    role="radio"
-                    :aria-checked="selection === index"
-                    class="relative flex cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] px-3.5 py-3 text-left transition"
-                    :class="
-                        selection === index
-                            ? 'border-marine bg-[#f3f6fd] shadow-[0_8px_20px_rgba(54,76,132,0.14)]'
-                            : 'border-[#e3e8f2] bg-white hover:border-ciel'
-                    "
-                    @click="selection = index"
-                >
-                    <span
-                        v-if="offre.recommandee"
-                        class="absolute -top-2.5 right-4 rounded-full border border-anis-bord bg-anis px-2 py-0.5 text-[11px] font-bold text-marine-fonce"
-                    >
-                        Recommandé
-                    </span>
-
-                    <!-- Rond de sélection -->
-                    <span
-                        aria-hidden="true"
-                        class="size-5 shrink-0 rounded-full border-marine transition-all duration-200"
-                        :class="selection === index ? 'border-[6px]' : 'border-2 border-[#c9d3e6]'"
-                    ></span>
-
-                    <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-xl" :class="styles[offre.code].pastille">
-                        <component :is="styles[offre.code].icone" class="size-5" />
-                    </span>
-
-                    <span class="flex min-w-0 flex-1 flex-col">
-                        <span class="text-base font-semibold">{{ offre.nom }}</span>
-                        <span class="text-[13px] text-muted-foreground">
-                            {{ offre.credits }} crédits{{ type === 'abonnement' ? ' par mois' : '' }}
-                        </span>
-                    </span>
-
-                    <span :key="type" class="flex flex-col items-end animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-                        <span class="text-base font-bold">{{ euros(offre.prix[type]) }}</span>
-                        <span v-if="type === 'abonnement'" class="text-xs text-muted-foreground">/ mois</span>
-                    </span>
-                </button>
-            </div>
-
-            <!-- Inclus dans toutes les offres -->
-            <ul class="flex flex-col gap-1.5 px-1" aria-label="Inclus dans toutes les offres">
-                <li v-for="avantage in avantagesOffres" :key="avantage" class="flex items-center gap-2 text-sm">
-                    <Check class="size-4 shrink-0 text-marine" :stroke-width="2.6" aria-hidden="true" />
-                    {{ avantage }}
-                </li>
-            </ul>
-
-            <!-- Un seul bouton, qui reprend l'offre et le prix choisis -->
-            <button
-                type="button"
-                class="flex h-[54px] cursor-pointer items-center justify-center rounded-2xl bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_60%,#26386a_100%)] px-4 text-base font-semibold text-white shadow-[0_12px_26px_rgba(54,76,132,0.32)] transition active:scale-[0.99]"
-                @click="choisir(offreSelectionnee)"
-            >
-                <span :key="`${selection}-${type}`" class="animate-in fade-in duration-200 motion-reduce:animate-none">
-                    {{ libelleBouton }} {{ offreSelectionnee.nom }}
-                    <span class="text-anis">· {{ euros(offreSelectionnee.prix[type]) }}{{ type === 'abonnement' ? ' / mois' : '' }}</span>
-                </span>
-            </button>
-        </Apparition>
-
-        <!-- ===== À partir de 768 px : les trois cartes côte à côte ===== -->
-        <section aria-label="Offres" class="hidden flex-wrap items-stretch justify-center gap-6 pt-3.5 md:flex">
-            <Apparition
-                v-for="(offre, index) in offres"
-                :key="offre.code"
-                as="article"
-                :delai="80 + index * 100"
-                class="flex flex-[1_1_290px] flex-col gap-4"
-                :class="
-                    offre.recommandee
-                        ? 'max-w-[360px] -translate-y-3.5 rounded-[28px] bg-[linear-gradient(160deg,#4a64a8_0%,#364c84_55%,#2a3c6b_100%)] p-7 text-white shadow-[0_30px_60px_rgba(54,76,132,0.35)]'
-                        : 'max-w-[340px] rounded-[26px] border border-white/95 bg-white/80 px-[26px] py-6 shadow-[0_18px_40px_rgba(54,76,132,0.12)] backdrop-blur-[14px] hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(54,76,132,0.16)]'
-                "
-            >
-                <div class="flex items-center justify-between gap-3">
-                    <span
-                        aria-hidden="true"
-                        class="flex size-11 items-center justify-center rounded-[13px]"
-                        :class="offre.recommandee ? 'bg-white/12 text-anis' : styles[offre.code].pastille"
-                    >
-                        <component :is="styles[offre.code].icone" class="size-[22px]" />
-                    </span>
-                    <span
-                        v-if="offre.recommandee"
-                        class="rounded-full border border-anis-bord bg-anis px-3 py-1.5 text-[13px] font-bold text-marine-fonce"
-                    >
-                        Recommandé
-                    </span>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                    <h3 class="font-semibold" :class="offre.recommandee ? 'text-[22px]' : 'text-[21px]'">{{ offre.nom }}</h3>
-                    <p class="text-[15px]" :class="offre.recommandee ? 'text-[#dce4f6]' : 'text-muted-foreground'">
-                        {{ offre.description }}
-                    </p>
-                </div>
-                <!-- Le prix change avec une petite animation quand on bascule entre pack et abonnement -->
-                <p :key="type" class="flex items-baseline gap-1.5 animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-                    <span class="font-bold" :class="offre.recommandee ? 'text-[44px]' : 'text-[40px]'">
-                        {{ euros(offre.prix[type]) }}
-                    </span>
-                    <span v-if="type === 'abonnement'" class="text-[15px] opacity-80">/ mois</span>
-                </p>
-                <ul class="flex flex-col gap-3">
-                    <li class="flex gap-2.5 text-[15px] font-semibold">
-                        <Check class="size-[18px] shrink-0" :class="offre.recommandee ? 'text-anis' : 'text-marine'" :stroke-width="2.4" aria-hidden="true" />
-                        {{ offre.credits }} crédits{{ type === 'abonnement' ? ' par mois' : '' }}
-                    </li>
-                    <li v-for="avantage in avantagesOffres" :key="avantage" class="flex items-start gap-2.5 text-[15px]">
-                        <Check class="size-[18px] shrink-0" :class="offre.recommandee ? 'text-anis' : 'text-marine'" :stroke-width="2.4" aria-hidden="true" />
-                        {{ avantage }}
-                    </li>
-                </ul>
-                <button
-                    type="button"
-                    class="mt-auto flex cursor-pointer items-center justify-center rounded-[14px] transition hover:-translate-y-0.5"
+        <!-- Trois cartes -->
+        <ul class="mt-9 hidden grid-cols-3 items-stretch gap-4 @2xl:grid @4xl:gap-6">
+            <Apparition v-for="(offre, index) in offres" :key="offre.code" as="li" :delai="index * 110" class="flex">
+                <article
+                    :aria-labelledby="`offre-${offre.code}`"
+                    class="relative flex w-full flex-col rounded-2xl p-5 transition duration-300 ease-out hover:-translate-y-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 @4xl:p-7"
                     :class="
                         offre.recommandee
-                            ? 'h-[52px] border border-anis-bord bg-anis text-base font-bold text-marine-fonce shadow-[0_10px_22px_rgba(0,0,0,0.18)] hover:bg-[#dbe890]'
-                            : 'h-[50px] bg-marine text-[15px] font-semibold text-white hover:bg-marine-fonce'
+                            ? 'fond-sombre bg-indigo-950 text-white shadow-[0_24px_50px_rgb(15_23_42/.3)]'
+                            : 'border border-slate-200 bg-white hover:shadow-[0_24px_50px_rgb(15_23_42/.12)]'
                     "
-                    @click="choisir(offre)"
                 >
-                    {{ libelleBouton }} {{ offre.nom }}
-                </button>
+                    <span
+                        v-if="badge(offre)"
+                        class="absolute -top-3.5 left-5 -rotate-2 rounded-md bg-marqueur px-2.5 py-1 text-sm font-semibold text-indigo-950 @4xl:left-7"
+                    >
+                        {{ badge(offre) }}
+                    </span>
+                    <component
+                        :is="icones[offre.code]"
+                        class="size-7"
+                        :class="offre.recommandee ? 'text-marqueur' : 'text-indigo-700'"
+                        aria-hidden="true"
+                    />
+                    <h3 :id="`offre-${offre.code}`" class="mt-4 text-xl font-semibold tracking-tight">{{ offre.nom }}</h3>
+                    <p class="mt-1 text-[15px]" :class="offre.recommandee ? 'text-indigo-200' : 'text-slate-600'">{{ offre.description }}</p>
+                    <p class="mt-5">
+                        <span :key="type" class="prix block text-3xl font-semibold tracking-tight whitespace-nowrap tabular-nums @4xl:text-[2.75rem] @4xl:leading-none">{{ euros(offre.prix[type]) }}</span>
+                        <span class="mt-1 block text-[15px]" :class="offre.recommandee ? 'text-indigo-200' : 'text-slate-600'">
+                            {{ type === 'abonnement' ? 'par mois' : 'une seule fois' }}
+                        </span>
+                    </p>
+                    <ul class="mt-5 mb-7 space-y-2.5 text-[15px]">
+                        <li
+                            v-for="(avantage, rang) in [`${offre.credits} crédits${parMois}`, ...avantagesOffres]"
+                            :key="rang"
+                            class="flex items-start gap-2.5"
+                            :class="{ 'font-semibold': rang === 0 }"
+                        >
+                            <Check class="mt-0.5 size-[18px] shrink-0" :class="offre.recommandee ? 'text-marqueur' : 'text-indigo-700'" aria-hidden="true" />
+                            {{ avantage }}
+                        </li>
+                    </ul>
+                    <button
+                        type="button"
+                        :disabled="estActuelle(offre)"
+                        class="btn mt-auto w-full px-3 text-[15px] leading-tight"
+                        :class="offre.recommandee ? 'bg-marqueur text-indigo-950 hover:brightness-105 disabled:bg-white/15 disabled:text-white disabled:opacity-100 disabled:hover:brightness-100' : 'btn-contour'"
+                        @click="emit('choisir', offre, type)"
+                    >
+                        {{ estActuelle(offre) ? 'Votre offre actuelle' : libelle(offre) }}
+                    </button>
+                </article>
             </Apparition>
-        </section>
+        </ul>
+
+        <!-- Lignes et bouton unique -->
+        <div class="mt-4 @2xl:hidden">
+            <fieldset>
+                <legend class="sr-only">Choisir une offre</legend>
+                <label
+                    v-for="offre in offres"
+                    :key="offre.code"
+                    class="flex min-h-18 items-center gap-4 border-b border-slate-200 py-3 text-left"
+                    :class="{ 'cursor-pointer': !estActuelle(offre) }"
+                >
+                    <input v-model="code" type="radio" name="offre" :value="offre.code" :disabled="estActuelle(offre)" class="size-5 shrink-0 accent-indigo-600" />
+                    <span class="min-w-0 flex-1">
+                        <span class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[17px] font-semibold">
+                            {{ offre.nom }}
+                            <span v-if="badge(offre)" class="-rotate-2 rounded-md bg-marqueur px-2 py-0.5 text-[13px] text-indigo-950">{{ badge(offre) }}</span>
+                        </span>
+                        <span class="text-slate-600">{{ offre.credits }} crédits{{ parMois }}</span>
+                    </span>
+                    <span :key="type" class="prix text-lg font-semibold tabular-nums">{{ euros(offre.prix[type]) }}</span>
+                </label>
+            </fieldset>
+            <button type="button" class="btn btn-action mt-5 min-h-13 w-full text-[17px]" @click="emit('choisir', choisie, type)">
+                {{ type === 'pack' ? 'Choisir' : 'Prendre' }} {{ choisie.nom }}, {{ euros(choisie.prix[type]) }}{{ parMois }}
+            </button>
+        </div>
     </div>
 </template>
+
+<style scoped>
+/* Le prix change en douceur entre pack et abonnement */
+.prix {
+    animation: prix 300ms ease-out;
+}
+
+@keyframes prix {
+    from {
+        opacity: 0;
+        transform: translateY(0.6rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prix {
+        animation: none;
+    }
+}
+</style>

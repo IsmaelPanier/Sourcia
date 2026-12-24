@@ -1,464 +1,313 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import {
-    ChevronDown,
-    FileText,
-    FolderSearch,
-    Pencil,
-    Search,
-    Trash2,
-    Upload,
-} from '@lucide/vue';
-import { computed, onMounted, ref } from 'vue';
+import { useEventListener } from '@vueuse/core';
+import { CircleAlert, CircleCheck, FileUp, LoaderCircle, Pencil, Trash2, Upload } from '@lucide/vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { toast } from 'vue-sonner';
-import Apparition from '@/components/Apparition.vue';
+import ChampRecherche from '@/components/ChampRecherche.vue';
+import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
 import DepotDialog from '@/components/DepotDialog.vue';
+import MenuOptions from '@/components/MenuOptions.vue';
 import ModifierDocumentDialog from '@/components/ModifierDocumentDialog.vue';
-import SupprimerDocumentDialog from '@/components/SupprimerDocumentDialog.vue';
+import TitreGroupe from '@/components/TitreGroupe.vue';
+import TuileFormat from '@/components/TuileFormat.vue';
+import { aujourdhui, jourCourt } from '@/lib/dates';
+import { analyserDocument, documentsDemo, trouverDocument } from '@/lib/documentsDemo';
+import type { DocumentDemo, FormatDocument } from '@/lib/documentsDemo';
+import { accord, normaliser } from '@/lib/texte';
 
-type Etat = 'pret' | 'analyse' | 'erreur';
-type Format = 'PDF' | 'DOCX' | 'TXT';
+// Du plus urgent au moins urgent
+const groupes = [
+    { etat: 'erreur', titre: 'À vérifier', icone: CircleAlert, ton: 'text-red-700' },
+    { etat: 'analyse', titre: 'En cours d’analyse', icone: LoaderCircle, ton: 'text-amber-700' },
+    { etat: 'pret', titre: 'Prêts à être interrogés', icone: CircleCheck, ton: 'text-emerald-700' },
+] as const;
 
-type DocumentDemo = {
-    id: number;
-    titre: string;
-    description: string;
-    format: Format;
-    ajouteLe: string;
-    mois: string;
-    etat: Etat;
-    erreur?: string;
-};
+const total = computed(() => documentsDemo.length);
+const resume = computed(() => {
+    const erreurs = documentsDemo.filter((d) => d.etat === 'erreur').length;
 
-// Données de démo, à remplacer par celles envoyées par le contrôleur.
-const documents = ref<DocumentDemo[]>([
-    { id: 1, titre: 'Procédure de remboursement', description: 'Notes de frais et justificatifs', format: 'TXT', ajouteLe: '16 déc. 2026', mois: '2026-12', etat: 'pret' },
-    { id: 2, titre: 'Modèle de contrat de travail', description: 'Contrat type CDI', format: 'PDF', ajouteLe: '15 déc. 2026', mois: '2026-12', etat: 'pret' },
-    { id: 3, titre: 'Règlement intérieur', description: 'Version en vigueur', format: 'DOCX', ajouteLe: '12 déc. 2026', mois: '2026-12', etat: 'analyse' },
-    { id: 4, titre: 'Facture fournisseur', description: '', format: 'PDF', ajouteLe: '28 nov. 2026', mois: '2026-11', etat: 'erreur', erreur: 'Aucun texte trouvé : ce PDF est peut-être scanné.' },
-]);
+    if (total.value === 0) {
+        return 'Sourcia répond uniquement à partir des documents que vous déposez.';
+    }
 
-// « pastille » : libellé au pluriel, pour les filtres d'état
-const etats: Record<Etat, { libelle: string; pastille: string; badge: string; point: string }> = {
-    pret: { libelle: 'Prêt', pastille: 'Prêts', badge: 'bg-statut-ok text-statut-ok-texte', point: 'bg-[#2e8b4a]' },
-    analyse: { libelle: "En cours d'analyse", pastille: 'En analyse', badge: 'bg-statut-info text-statut-info-texte', point: 'bg-marine' },
-    erreur: { libelle: 'Erreur', pastille: 'Erreurs', badge: 'bg-statut-erreur text-statut-erreur-texte', point: 'bg-[#c02a3a]' },
-};
+    return `${total.value} ${accord(total.value, 'document', 'documents')}${erreurs > 0 ? `, dont ${erreurs} à vérifier` : ''}`;
+});
 
-// Une couleur par format, sur l'icône du document
-const formats: Record<Format, string> = {
-    PDF: 'bg-ciel-pale text-marine',
-    DOCX: 'border border-anis-bord bg-anis text-marine-fonce',
-    TXT: 'border border-[#efe3bf] bg-[#fbf3dc] text-[#8a6a1f]',
-};
-
-// Recherche et filtres
+// Recherche
 const recherche = ref('');
-const filtreEtat = ref<'' | Etat>('');
-const filtreFormat = ref('');
-const filtreDate = ref('');
-
-const compte = (etat: Etat) => documents.value.filter((d) => d.etat === etat).length;
-
-const pastillesEtat = computed(() => [
-    { valeur: '' as const, libelle: 'Tous', nombre: documents.value.length, point: '' },
-    ...(Object.keys(etats) as Etat[]).map((e) => ({
-        valeur: e,
-        libelle: etats[e].pastille,
-        nombre: compte(e),
-        point: etats[e].point,
-    })),
-]);
-
-const moisDisponibles = computed(() => [...new Set(documents.value.map((d) => d.mois))]);
-const nomMois = (mois: string) =>
-    new Date(`${mois}-01`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-
-const documentsFiltres = computed(() =>
-    documents.value.filter(
-        (d) =>
-            d.titre.toLowerCase().includes(recherche.value.trim().toLowerCase()) &&
-            (filtreEtat.value === '' || d.etat === filtreEtat.value) &&
-            (filtreFormat.value === '' || d.format === filtreFormat.value) &&
-            (filtreDate.value === '' || d.mois === filtreDate.value),
-    ),
+const resultats = computed(() =>
+    documentsDemo.filter((d) => normaliser(`${d.titre} ${d.description}`).includes(normaliser(recherche.value))),
 );
 
-const filtres = computed(() => [
-    {
-        nom: 'Format',
-        modele: filtreFormat,
-        options: [
-            { valeur: '', libelle: 'Tous' },
-            { valeur: 'PDF', libelle: 'PDF' },
-            { valeur: 'DOCX', libelle: 'DOCX' },
-            { valeur: 'TXT', libelle: 'TXT' },
-        ],
-    },
-    {
-        nom: 'Date',
-        modele: filtreDate,
-        options: [
-            { valeur: '', libelle: 'Toutes' },
-            ...moisDisponibles.value.map((m) => ({ valeur: m, libelle: nomMois(m) })),
-        ],
-    },
-]);
+// Une longue liste de documents prêts est coupée : on en montre 6, puis le reste à la demande
+const APERCU = 6;
+const toutVoir = ref(false);
+const liste = ref<HTMLElement | null>(null);
 
-function effacerFiltres() {
-    recherche.value = '';
-    filtreEtat.value = '';
-    filtreFormat.value = '';
-    filtreDate.value = '';
+const groupesAffiches = computed(() =>
+    groupes
+        .map((groupe) => {
+            const documents = resultats.value.filter((d) => d.etat === groupe.etat);
+            const couper = groupe.etat === 'pret' && !toutVoir.value && recherche.value.trim() === '' && documents.length > APERCU + 1;
+
+            return { ...groupe, nombre: documents.length, documents: couper ? documents.slice(0, APERCU) : documents };
+        })
+        .filter((groupe) => groupe.nombre > 0),
+);
+
+async function afficherTout() {
+    const premiereLigne = groupesAffiches.value.at(-1)?.documents.at(-1)?.id;
+    toutVoir.value = true;
+    await nextTick();
+    // Le bouton a disparu : le focus passe à la première ligne ajoutée
+    liste.value?.querySelector<HTMLElement>(`[data-id="${premiereLigne}"] + li button`)?.focus({ preventScroll: true });
 }
 
-// Fenêtre de dépôt
+const titrePage = ref<HTMLElement | null>(null);
+const focusTitre = () => titrePage.value?.focus({ preventScroll: true });
+
+function effacerRecherche() {
+    recherche.value = '';
+    focusTitre();
+}
+
+function reessayer(document: DocumentDemo) {
+    analyserDocument(document);
+    toast.info('Nouvelle analyse en cours.');
+    // Le bouton disparaît avec sa ligne
+    focusTitre();
+}
+
+// Fenêtre de dépôt, avec le fichier s'il a été glissé sur la page
 const depotOuvert = ref(false);
 const fichierDepose = ref<File | null>(null);
-const survolZone = ref(false);
 
 function ouvrirDepot(fichier: File | null = null) {
     fichierDepose.value = fichier;
     depotOuvert.value = true;
 }
 
-function deposerSurZone(e: DragEvent) {
-    survolZone.value = false;
-    ouvrirDepot(e.dataTransfer?.files[0] ?? null);
+// En démo : le document arrive en haut de la liste, puis son analyse se termine.
+function surDepose({ fichier, titre }: { fichier: File; titre: string }) {
+    documentsDemo.unshift({
+        id: Date.now(),
+        titre,
+        description: '',
+        format: (fichier.name.split('.').pop()?.toUpperCase() ?? 'TXT') as FormatDocument,
+        ajouteLe: aujourdhui(),
+        etat: 'analyse',
+    });
+    recherche.value = '';
+    toast.success('Document déposé. L’analyse a commencé.');
+    analyserDocument(documentsDemo[0]);
 }
 
-// Arrivée depuis le tableau de bord :
-// /documents?depot=1 ouvre le dépôt, /documents?recherche=contrat remplit la recherche
+// Glisser un fichier n'importe où sur la page
+const survol = ref(false);
+let profondeur = 0;
+const contientFichier = (e: DragEvent) => e.dataTransfer?.types.includes('Files') ?? false;
+
+useEventListener('dragenter', (e: DragEvent) => {
+    if (contientFichier(e)) {
+        profondeur++;
+        survol.value = !depotOuvert.value;
+    }
+});
+useEventListener('dragleave', (e: DragEvent) => {
+    if (contientFichier(e) && --profondeur <= 0) {
+        profondeur = 0;
+        survol.value = false;
+    }
+});
+useEventListener('dragover', (e: DragEvent) => contientFichier(e) && e.preventDefault());
+useEventListener('drop', (e: DragEvent) => {
+    if (!contientFichier(e)) {
+        return;
+    }
+
+    e.preventDefault();
+    profondeur = 0;
+    survol.value = false;
+
+    if (!depotOuvert.value) {
+        ouvrirDepot(e.dataTransfer?.files[0] ?? null);
+    }
+});
+
+// Modifier et supprimer
+const choisi = ref<DocumentDemo | null>(null);
+const modificationOuverte = ref(false);
+const suppressionOuverte = ref(false);
+
+const options = (document: DocumentDemo) => [
+    {
+        texte: 'Modifier',
+        icone: Pencil,
+        action: () => {
+            choisi.value = document;
+            modificationOuverte.value = true;
+        },
+    },
+    {
+        texte: 'Supprimer',
+        icone: Trash2,
+        danger: true,
+        action: () => {
+            choisi.value = document;
+            suppressionOuverte.value = true;
+        },
+    },
+];
+
+// En démo : la liste change seulement jusqu'au rechargement de la page.
+function surModifie({ id, titre, description }: { id: number; titre: string; description: string }) {
+    const document = trouverDocument(id);
+
+    if (document) {
+        Object.assign(document, { titre, description });
+        toast.success('Modifications enregistrées.');
+    }
+}
+
+function supprimer() {
+    const index = documentsDemo.findIndex((d) => d.id === choisi.value?.id);
+
+    if (index >= 0) {
+        documentsDemo.splice(index, 1);
+        toast.success('Document supprimé.');
+    }
+}
+
+// La ligne a disparu avec son bouton : le focus revient au titre de la page
+function replacerFocus(evenement: Event) {
+    if (choisi.value && !trouverDocument(choisi.value.id)) {
+        evenement.preventDefault();
+        focusTitre();
+    }
+}
+
+// Arrivée depuis une autre page : /documents?depot=1 ouvre le dépôt, /documents?recherche=contrat remplit la recherche
 onMounted(() => {
     const parametres = new URLSearchParams(window.location.search);
-
     recherche.value = parametres.get('recherche') ?? '';
 
     if (parametres.get('depot') === '1') {
         ouvrirDepot();
     }
 });
-
-// En démo : le document apparaît en haut de la liste, « En cours d'analyse ».
-function surDepose(donnees: { fichier: File; titre: string; description: string }) {
-    const maintenant = new Date();
-
-    documents.value.unshift({
-        id: Date.now(),
-        titre: donnees.titre,
-        description: donnees.description,
-        format: (donnees.fichier.name.split('.').pop()?.toUpperCase() ?? 'TXT') as Format,
-        ajouteLe: maintenant.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }),
-        mois: `${maintenant.getFullYear()}-${String(maintenant.getMonth() + 1).padStart(2, '0')}`,
-        etat: 'analyse',
-    });
-
-    toast.success(`« ${donnees.titre} » a été déposé. Analyse en cours.`);
-}
-
-// Modifier un document
-const modificationOuverte = ref(false);
-const documentAModifier = ref<DocumentDemo | null>(null);
-
-function ouvrirModification(doc: DocumentDemo) {
-    documentAModifier.value = doc;
-    modificationOuverte.value = true;
-}
-
-// En démo : le titre et la description changent dans la liste.
-function surModifie(donnees: { id: number; titre: string; description: string }) {
-    const doc = documents.value.find((d) => d.id === donnees.id);
-
-    if (!doc) {
-        return;
-    }
-
-    doc.titre = donnees.titre;
-    doc.description = donnees.description;
-    toast.success('Document modifié.');
-}
-
-// Supprimer un document
-const suppressionOuverte = ref(false);
-const documentASupprimer = ref<DocumentDemo | null>(null);
-
-function ouvrirSuppression(doc: DocumentDemo) {
-    documentASupprimer.value = doc;
-    suppressionOuverte.value = true;
-}
-
-// En démo : le document disparaît de la liste.
-function surSupprime(id: number) {
-    const doc = documents.value.find((d) => d.id === id);
-
-    documents.value = documents.value.filter((d) => d.id !== id);
-
-    if (doc) {
-        toast.success(`« ${doc.titre} » a été supprimé.`);
-    }
-}
 </script>
 
 <template>
-    <Head title="Mes documents" />
+    <Head title="Documents" />
 
-    <div class="flex flex-1 flex-col gap-5 px-[clamp(16px,3.5vw,48px)] pt-5 pb-8 sm:gap-6 sm:pt-7 sm:pb-10">
-        <!-- Titre et bouton de dépôt -->
-        <Apparition class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <h1 class="text-[clamp(26px,5vw,34px)] font-semibold">Mes documents</h1>
-                <span class="rounded-full bg-white px-3 py-1 text-[15px] font-semibold text-muted-foreground shadow-[0_2px_8px_rgba(54,76,132,0.06)]">
-                    {{ documents.length }}
-                </span>
+    <div class="page">
+        <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
+            <div>
+                <h1 ref="titrePage" tabindex="-1" class="titre-page">Documents</h1>
+                <p class="mt-2 text-[17px] text-slate-600">{{ resume }}</p>
             </div>
-            <button
-                type="button"
-                class="group flex h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-marine px-5 text-[15px] font-semibold text-white shadow-[0_8px_18px_rgba(54,76,132,0.28)] transition hover:-translate-y-0.5 hover:bg-marine-fonce sm:w-auto"
-                @click="ouvrirDepot()"
-            >
-                <Upload class="size-[18px] text-anis transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
+            <button v-if="total > 0" type="button" class="btn btn-action max-sm:w-full" @click="ouvrirDepot()">
+                <Upload class="size-5" aria-hidden="true" />
                 Déposer un document
             </button>
-        </Apparition>
+        </div>
 
-        <!-- Recherche -->
-        <Apparition :delai="60">
-            <label
-                class="flex h-[46px] w-full items-center gap-2.5 rounded-xl bg-white px-4 text-muted-foreground shadow-[0_4px_14px_rgba(54,76,132,0.06)] sm:max-w-[360px]"
-            >
-                <Search class="size-[18px]" aria-hidden="true" />
-                <span class="sr-only">Rechercher par titre</span>
-                <input
-                    v-model="recherche"
-                    type="search"
-                    placeholder="Rechercher par titre…"
-                    class="min-w-0 flex-1 bg-transparent text-[15px] text-foreground"
-                />
-            </label>
-        </Apparition>
-
-        <!-- Filtres : pastilles d'état cliquables, puis format et date. Défilent sur téléphone, sans barre visible. -->
-        <Apparition :delai="120" class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div
-                role="group"
-                aria-label="Filtrer par état"
-                class="sans-barre -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-            >
-                <button
-                    v-for="pastille in pastillesEtat"
-                    :key="pastille.valeur"
-                    type="button"
-                    :aria-pressed="filtreEtat === pastille.valeur"
-                    class="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-3.5 text-sm font-semibold transition"
-                    :class="
-                        filtreEtat === pastille.valeur
-                            ? 'border-marine bg-marine text-white shadow-[0_6px_14px_rgba(54,76,132,0.25)]'
-                            : 'border-[#d5ddec] bg-white text-foreground hover:border-ciel'
-                    "
-                    @click="filtreEtat = pastille.valeur"
-                >
-                    <span v-if="pastille.point" class="size-2 rounded-full" :class="pastille.point" aria-hidden="true"></span>
-                    {{ pastille.libelle }}
-                    <span
-                        class="rounded-full px-1.5 text-xs"
-                        :class="filtreEtat === pastille.valeur ? 'bg-white/20 text-white' : 'bg-ciel-pale text-marine'"
-                    >
-                        {{ pastille.nombre }}
-                    </span>
-                </button>
-            </div>
-
-            <div class="sans-barre -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-                <label
-                    v-for="filtre in filtres"
-                    :key="filtre.nom"
-                    class="relative flex h-10 shrink-0 items-center rounded-xl border-[1.5px] border-[#d5ddec] bg-white text-sm text-muted-foreground transition hover:border-ciel"
-                >
-                    <span class="pointer-events-none absolute left-3.5">{{ filtre.nom }}&nbsp;:</span>
-                    <select
-                        v-model="filtre.modele.value"
-                        class="h-full cursor-pointer appearance-none rounded-xl bg-transparent pr-9 font-semibold text-foreground"
-                        :style="{ paddingLeft: `${filtre.nom.length * 8 + 26}px` }"
-                    >
-                        <option v-for="option in filtre.options" :key="option.valeur" :value="option.valeur">
-                            {{ option.libelle }}
-                        </option>
-                    </select>
-                    <ChevronDown class="pointer-events-none absolute right-3.5 size-3.5" aria-hidden="true" />
-                </label>
-            </div>
-        </Apparition>
-
-        <!-- Liste -->
-        <Apparition
-            as="section"
-            :delai="180"
-            aria-label="Liste des documents"
-            class="flex flex-col gap-4 rounded-3xl bg-white px-3 pt-3 pb-4 shadow-[0_10px_30px_rgba(54,76,132,0.08)] sm:px-6 sm:pt-5 sm:pb-6"
+        <!-- Aucun document : une seule chose à faire -->
+        <button
+            v-if="total === 0"
+            type="button"
+            class="depot mt-10 flex w-full flex-col items-center rounded-2xl bg-white/85 px-6 py-14 text-center sm:py-20"
+            @click="ouvrirDepot()"
         >
-            <ul class="flex flex-col">
-                <!-- En-têtes de colonnes : grand écran seulement -->
-                <li
-                    aria-hidden="true"
-                    class="hidden items-center gap-x-6 border-b border-[#eef0f5] px-3 pt-1 pb-3 text-[13px] font-semibold text-muted-foreground lg:flex"
-                >
-                    <span class="flex-[1_1_320px]">Document</span>
-                    <span class="flex-[0_0_70px]">Format</span>
-                    <span class="flex-[0_0_120px]">Ajouté le</span>
-                    <span class="flex-[0_0_170px]">État</span>
-                    <span class="ml-auto w-[150px]"></span>
-                </li>
+            <span class="degrade-marque grid size-12 place-items-center rounded-xl text-white">
+                <FileUp class="size-6" aria-hidden="true" />
+            </span>
+            <span class="titre-section mt-5">Déposez votre premier document</span>
+            <span class="mt-2 text-slate-600">Une procédure ou un contrat, par exemple. PDF, DOCX ou TXT, 20&nbsp;Mo maximum.</span>
+        </button>
 
-                <!--
-                    Téléphone et tablette : carte (icône + titre + « PDF · date », puis état et boutons).
-                    Grand écran : ligne en colonnes.
-                -->
-                <li
-                    v-for="(doc, index) in documentsFiltres"
-                    :key="doc.id"
-                    class="ligne flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl px-3 py-4 transition-colors hover:bg-[#f7f9fe] lg:gap-x-6"
-                    :class="{ 'border-t border-[#eef0f5]': index > 0 }"
-                    :style="{ animationDelay: `${200 + index * 60}ms` }"
-                >
-                    <div class="flex min-w-0 flex-[1_1_100%] items-center gap-3.5 lg:flex-[1_1_320px]">
-                        <span
-                            class="flex size-11 shrink-0 items-center justify-center rounded-xl"
-                            :class="formats[doc.format]"
+        <template v-else>
+            <ChampRecherche v-model="recherche" libelle="Rechercher un document" class="mt-6" />
+            <p class="sr-only" role="status">
+                {{ recherche.trim() ? `${resultats.length} ${accord(resultats.length, 'document trouvé', 'documents trouvés')}` : '' }}
+            </p>
+
+            <div ref="liste" class="mt-10 space-y-10">
+                <section v-for="groupe in groupesAffiches" :key="groupe.etat">
+                    <TitreGroupe :titre="groupe.titre" :nombre="groupe.nombre" :icone="groupe.icone" :ton="groupe.ton" />
+                    <ul class="border-b border-slate-200">
+                        <li
+                            v-for="document in groupe.documents"
+                            :key="document.id"
+                            :data-id="document.id"
+                            class="flex items-center gap-4 border-t border-slate-200 py-3.5"
                         >
-                            <FileText class="size-[22px]" :stroke-width="1.8" aria-hidden="true" />
-                        </span>
-                        <div class="flex min-w-0 flex-col gap-[3px]">
-                            <span class="text-base font-semibold">{{ doc.titre }}</span>
-                            <span v-if="doc.erreur" class="text-sm text-statut-erreur-texte">{{ doc.erreur }}</span>
-                            <span v-else-if="doc.description" class="text-sm text-muted-foreground">{{ doc.description }}</span>
-                            <!-- Format et date sous le titre : téléphone et tablette -->
-                            <span class="text-[13px] text-muted-foreground lg:hidden">
-                                <span class="font-semibold tracking-[0.04em]">{{ doc.format }}</span> · {{ doc.ajouteLe }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <span class="hidden flex-[0_0_70px] text-[13px] font-semibold tracking-[0.04em] text-muted-foreground lg:block">
-                        {{ doc.format }}
-                    </span>
-                    <span class="hidden flex-[0_0_120px] text-sm text-muted-foreground lg:block">{{ doc.ajouteLe }}</span>
-
-                    <div class="pl-[58px] lg:flex-[0_0_170px] lg:pl-0">
-                        <span
-                            class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors"
-                            :class="etats[doc.etat].badge"
-                        >
-                            <span
-                                class="size-2 rounded-full"
-                                :class="[etats[doc.etat].point, { 'animate-pulse motion-reduce:animate-none': doc.etat === 'analyse' }]"
-                                aria-hidden="true"
-                            ></span>
-                            {{ etats[doc.etat].libelle }}
-                        </span>
-                    </div>
-
-                    <div class="ml-auto flex gap-1">
-                        <button
-                            type="button"
-                            :aria-label="`Modifier ${doc.titre}`"
-                            class="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold text-marine transition-colors hover:bg-ciel-pale"
-                            @click="ouvrirModification(doc)"
-                        >
-                            <Pencil class="size-4" aria-hidden="true" />
-                            <span class="hidden sm:inline">Modifier</span>
-                        </button>
-                        <button
-                            type="button"
-                            :aria-label="`Supprimer ${doc.titre}`"
-                            class="flex size-11 cursor-pointer items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-statut-erreur hover:text-statut-erreur-texte"
-                            @click="ouvrirSuppression(doc)"
-                        >
-                            <Trash2 class="size-[18px]" aria-hidden="true" />
-                        </button>
-                    </div>
-                </li>
-
-                <!-- Aucun résultat -->
-                <li v-if="documentsFiltres.length === 0" class="flex flex-col items-center gap-3 px-3 py-10 text-center">
-                    <span class="flex size-14 items-center justify-center rounded-2xl bg-ciel-pale">
-                        <FolderSearch class="size-7 text-marine" aria-hidden="true" />
-                    </span>
-                    <span class="text-base font-semibold">Aucun document ne correspond à votre recherche</span>
-                    <button
-                        type="button"
-                        class="h-10 cursor-pointer rounded-xl px-4 text-sm font-semibold text-marine transition-colors hover:bg-ciel-pale"
-                        @click="effacerFiltres"
-                    >
-                        Effacer les filtres
+                            <TuileFormat :format="document.format" />
+                            <div class="min-w-0 flex-1">
+                                <p class="font-semibold wrap-anywhere">{{ document.titre }}</p>
+                                <template v-if="document.etat === 'erreur'">
+                                    <p class="mt-0.5 text-[15px] text-red-800">{{ document.erreur }}</p>
+                                    <button
+                                        type="button"
+                                        class="lien-action sm:hidden"
+                                        :aria-label="`Réessayer l’analyse de ${document.titre}`"
+                                        @click="reessayer(document)"
+                                    >
+                                        Réessayer
+                                    </button>
+                                </template>
+                                <p v-else class="mt-0.5 text-[15px] text-slate-600 sm:truncate">
+                                    <span class="sm:hidden">Ajouté le {{ jourCourt(document.ajouteLe) }}</span>
+                                    <span class="max-sm:hidden">{{ document.description }}</span>
+                                </p>
+                            </div>
+                            <button
+                                v-if="document.etat === 'erreur'"
+                                type="button"
+                                class="lien-action shrink-0 max-sm:hidden"
+                                :aria-label="`Réessayer l’analyse de ${document.titre}`"
+                                @click="reessayer(document)"
+                            >
+                                Réessayer
+                            </button>
+                            <p v-else class="shrink-0 text-[15px] text-slate-600 tabular-nums max-sm:hidden">
+                                <span class="sr-only">Ajouté le </span>{{ jourCourt(document.ajouteLe) }}
+                            </p>
+                            <MenuOptions :nom="document.titre" :options="options(document)" />
+                        </li>
+                    </ul>
+                    <button v-if="groupe.nombre > groupe.documents.length" type="button" class="lien-action mt-2" @click="afficherTout">
+                        Afficher les {{ groupe.nombre - groupe.documents.length }} autres
                     </button>
-                </li>
-            </ul>
+                </section>
 
-            <!-- Zone de dépôt : ouvre la fenêtre, au clic ou en y glissant un fichier -->
-            <button
-                type="button"
-                class="group flex w-full cursor-pointer flex-wrap items-center justify-center gap-x-4 gap-y-3 rounded-[18px] border-[1.5px] border-dashed bg-[linear-gradient(135deg,#f5f8fe_0%,#fafce9_100%)] px-5 py-6 text-center transition-colors hover:border-ciel sm:py-[26px]"
-                :class="survolZone ? 'border-marine' : 'border-input'"
-                @click="ouvrirDepot()"
-                @dragover.prevent="survolZone = true"
-                @dragleave="survolZone = false"
-                @drop.prevent="deposerSurZone"
-            >
-                <span
-                    class="flex size-12 items-center justify-center rounded-[14px] bg-white shadow-[0_6px_16px_rgba(54,76,132,0.12)] transition-transform group-hover:-translate-y-1"
-                    :class="{ 'scale-110': survolZone }"
-                >
-                    <Upload class="size-6 text-marine" aria-hidden="true" />
-                </span>
-                <span class="flex flex-col gap-0.5 text-center sm:text-left">
-                    <span class="text-base font-semibold">
-                        <span class="sm:hidden">Touchez pour <span class="text-marine underline">choisir un fichier</span></span>
-                        <span class="hidden sm:inline">
-                            Glissez un fichier ici, ou
-                            <span class="text-marine underline">parcourez vos fichiers</span>
-                        </span>
-                    </span>
-                    <span class="text-sm text-muted-foreground">PDF texte, DOCX ou TXT · 20 Mo maximum</span>
-                </span>
-            </button>
-        </Apparition>
+                <div v-if="resultats.length === 0">
+                    <p class="text-slate-600">Aucun document ne correspond à «&nbsp;{{ recherche.trim() }}&nbsp;».</p>
+                    <button type="button" class="lien-action mt-1" @click="effacerRecherche">Effacer la recherche</button>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <div
+        v-if="survol"
+        aria-hidden="true"
+        class="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-indigo-50/90 p-6 text-center text-2xl font-semibold tracking-tight text-indigo-800"
+    >
+        Déposez le fichier ici
     </div>
 
     <DepotDialog v-model:open="depotOuvert" :fichier-depose="fichierDepose" @depose="surDepose" />
-    <ModifierDocumentDialog v-model:open="modificationOuverte" :document="documentAModifier" @enregistre="surModifie" />
-    <SupprimerDocumentDialog v-model:open="suppressionOuverte" :document="documentASupprimer" @supprime="surSupprime" />
+    <ModifierDocumentDialog v-model:open="modificationOuverte" :document="choisi" @enregistre="surModifie" />
+    <ConfirmationDialog
+        v-model:open="suppressionOuverte"
+        :titre="'Supprimer ce document\u00a0?'"
+        action="Supprimer"
+        @confirme="supprimer"
+        @fermeture="replacerFocus"
+    >
+        <strong class="font-semibold text-slate-900">{{ choisi?.titre }}</strong> sera effacé définitivement. Sourcia ne pourra plus
+        s’en servir pour répondre.
+    </ConfirmationDialog>
 </template>
-
-<style scoped>
-/* Rangées qui défilent au doigt : on garde le défilement, sans la barre grise */
-.sans-barre {
-    scrollbar-width: none;
-}
-
-.sans-barre::-webkit-scrollbar {
-    display: none;
-}
-
-/* Chaque ligne arrive en glissant légèrement, l'une après l'autre */
-.ligne {
-    animation: arriver 500ms ease-out both;
-}
-
-@keyframes arriver {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .ligne {
-        animation: none;
-    }
-}
-</style>
