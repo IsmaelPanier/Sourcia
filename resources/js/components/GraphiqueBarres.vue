@@ -40,14 +40,14 @@ const positionBulle = computed(() => {
         <div aria-hidden="true" class="relative pt-14" @pointerleave="actif = null">
             <div
                 v-if="actif !== null"
-                class="pointer-events-none absolute top-0 z-10 flex flex-col rounded-xl bg-marine-fonce px-3 py-1.5 whitespace-nowrap text-white shadow-[0_8px_18px_rgba(38,56,106,0.3)]"
+                class="pointer-events-none absolute top-0 z-10 flex flex-col rounded-xl bg-marine-fonce px-3 py-1.5 whitespace-nowrap text-white "
                 :style="positionBulle"
             >
                 <span class="text-sm font-semibold">{{ format(points[actif].valeur) }}</span>
                 <span class="text-xs text-[#dce4f6]">{{ points[actif].libelle }}</span>
             </div>
 
-            <div class="flex h-32 items-stretch border-b border-[#d5ddec]">
+            <div class="flex h-32 items-stretch border-b border-input">
                 <div
                     v-for="(point, index) in points"
                     :key="point.libelle"
@@ -58,7 +58,7 @@ const positionBulle = computed(() => {
                     <!-- Seul le jour le plus fort porte son chiffre, les autres sont dans la bulle et le tableau -->
                     <div
                         class="barre relative w-full max-w-7 rounded-t-[4px] transition-colors motion-reduce:transition-none"
-                        :class="actif === index ? 'bg-marine-fonce' : 'bg-[#4a64a8]'"
+                        :class="actif === index ? 'bg-marine-fonce' : 'bg-marine'"
                         :style="{ height: `${hauteur(point.valeur)}%` }"
                     >
                         <span
